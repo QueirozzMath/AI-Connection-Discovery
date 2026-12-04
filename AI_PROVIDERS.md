@@ -34,3 +34,7 @@ All providers share the existing bibliographic gate, temporal cutoff, citation w
 - https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 - https://docs.litellm.ai/docs/proxy/client_setup/overview
 - https://github.com/mnfst/awesome-free-llm-apis (discovery only; not a runtime dependency)
+
+## Validation on 2026-12-04
+
+Anonymous calls now use bounded SSE transport, with complete-output and JSON validation before display. Fragmented UTF-8, incomplete output, truncation, malformed events and quota responses are covered by tests. A live full-report attempt returned quota; scientific generation over this transport remains unverified. Streaming does not increase the provider allowance. Personal-provider calls retain their existing transport.

@@ -1,4 +1,5 @@
 import { efetch, esearch } from "./pubmed.server.ts";
+import { isRetracted, usableEvidence } from "./evidence-quality.ts";
 import {
   assessArms,
   type EvidenceTerm,
@@ -28,19 +29,27 @@ export async function retrieveArm(
   let articles: Awaited<ReturnType<typeof efetch>> = [],
     failed = false;
   const methods = new Set<string>();
+  const queries: string[] = [];
   const add = (items: typeof articles, method: string) => {
     const ids = new Set(articles.map((x) => x.pmid));
     for (const item of items)
-      if (item.year != null && item.year <= cutoff && item.year >= 1800 && !ids.has(item.pmid)) {
+      if (
+        item.year != null &&
+        item.year <= cutoff &&
+        item.year >= 1800 &&
+        !isRetracted(item) &&
+        !ids.has(item.pmid)
+      ) {
         articles.push(item);
         ids.add(item.pmid);
         methods.add(method);
       }
   };
-  const usable = () => articles.filter((a) => a.abstract.trim().length >= 80).length;
+  const usable = () => articles.filter(usableEvidence).length;
   // Recover actual abstracts for corpus references, and independently validate their MeSH endpoints.
   if (localIds.length)
     try {
+      queries.push("PMID " + localIds.slice(0, 8).join(", "));
       const rows = await efetch(localIds.slice(0, 8));
       const has = (row: (typeof rows)[number], term: EvidenceTerm) =>
         row.mesh?.some(
@@ -57,8 +66,9 @@ export async function retrieveArm(
     [`${exact(a)} AND ${exact(b)}`, "MeSH"],
     [`${broad(a)} AND ${broad(b)}`, "MeSH + sinônimos em título/resumo"],
   ] as const) {
-    if (usable() >= 2) break;
+    if (usable() >= 4) break;
     try {
+      queries.push(query + ' AND ("1800"[dp] : "' + cutoff + '"[dp])');
       const ids = await esearch(`${query} AND ("1800"[dp] : "${cutoff}"[dp])`, 8);
       add(await efetch(ids), method);
     } catch {
@@ -66,12 +76,18 @@ export async function retrieveArm(
     }
   }
   articles = articles
-    .sort((x, y) => Number(Boolean(y.abstract)) - Number(Boolean(x.abstract)))
+    .sort(
+      (x, y) =>
+        Number(usableEvidence(y)) - Number(usableEvidence(x)) ||
+        Number(Boolean(x.publication_types?.includes("Review"))) -
+          Number(Boolean(y.publication_types?.includes("Review"))),
+    )
     .slice(0, 8);
   const value: EvidenceArm = {
     from: a.label,
     to: b.label,
     articles,
+    queries,
     method: [...methods].join("; ") || "Nenhum registro recuperado",
     failed,
     error: failed ? fmtError : null,
@@ -136,8 +152,10 @@ export async function assessPlans(
 
 export function validateCitations(value: unknown, allowed: Set<string>) {
   const text = JSON.stringify(value);
-  for (const match of text.matchAll(/\bPMID[\s:#]*(\d{1,10})\b/gi))
-    if (!allowed.has(match[1]!))
+  for (const match of text.matchAll(
+    /\bPMID[\s:#]*(\d{1,10})\b|https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d{1,10})(?:\/|\b)/gi,
+  ))
+    if (!allowed.has((match[1] ?? match[2])!))
       throw new Error(
         "O agente citou um identificador que não está nas referências recuperadas. Gere novamente.",
       );

@@ -31,6 +31,17 @@ export function validateTranslation(
         .join("|");
     if (!translated[key]?.trim() || ids(source[key]!) !== ids(translated[key]!))
       throw new Error("A tradução alterou as referências. Tente novamente.");
+    const measurements = (text: string) =>
+      [
+        ...text
+          .replace(/\u2212/g, "-")
+          .matchAll(/(?<![\w\d])[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?(?:\s*%)?/g),
+      ]
+        .map((match) => match[0].replace(/\s/g, ""))
+        .sort()
+        .join("|");
+    if (measurements(source[key]!) !== measurements(translated[key]!))
+      throw new Error("A tradução alterou valores numéricos. Tente novamente.");
   }
   return translated;
 }

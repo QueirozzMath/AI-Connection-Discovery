@@ -104,3 +104,23 @@ test("changing evidence exploration mode preserves the open outputs", () => {
   assert.equal(next.results[selectionKey(active)], result);
   assert.equal(next.active.expanded, true);
 });
+test("scientific translation cannot change measurements, signs or percentages", () => {
+  for (const value of [
+    "The effect was 20% in 2018",
+    "The effect was 10 in 2018",
+    "The effect was -10% in 2018",
+  ])
+    assert.throws(
+      () => validateTranslation({ hypothesis: "O efeito foi 10% em 2018" }, { hypothesis: value }),
+      /numéricos/,
+    );
+  assert.doesNotThrow(() =>
+    validateTranslation(
+      { hypothesis: "Efeito de 0.5 em 2018–2020" },
+      { hypothesis: "Effect of 0.5 during 2018-2020" },
+    ),
+  );
+  assert.doesNotThrow(() =>
+    validateTranslation({ hypothesis: "PMID 123456: −2.5%" }, { hypothesis: "PMID 123456: -2.5%" }),
+  );
+});

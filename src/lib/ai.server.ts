@@ -181,7 +181,7 @@ function request(target: Target, system: string, prompt: string, schema?: Record
     body = {
       model: target.model,
       messages,
-      stream: false,
+      stream: target.free,
       response_format: schema
         ? {
             type: "json_schema",
@@ -233,6 +233,7 @@ async function readPayload(response: Response): Promise<any> {
   const reader = response.body?.getReader();
   if (!reader) throw new AiError("empty", "A API retornou uma resposta vazia.");
   const decoder = new TextDecoder();
+  const streaming = response.headers.get("content-type")?.includes("text/event-stream");
   let text = "",
     bytes = 0;
   try {
@@ -240,14 +241,39 @@ async function readPayload(response: Response): Promise<any> {
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BODY) {
+      if (bytes > MAX_BODY * (streaming ? 4 : 1)) {
         await reader.cancel();
         throw new AiError("size", "A resposta da API excedeu o limite de tamanho.");
       }
       text += decoder.decode(value, { stream: true });
     }
     text += decoder.decode();
-    return JSON.parse(text);
+    if (!streaming) return JSON.parse(text);
+    let content = "",
+      model: unknown,
+      finish: unknown;
+    for (const event of text.replace(/\r\n/g, "\n").split("\n\n")) {
+      const data = event
+        .split("\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice(5).trimStart())
+        .join("\n");
+      if (!data) continue;
+      if (data.trim() === "[DONE]") break;
+      const chunk = JSON.parse(data);
+      if (chunk.error) {
+        if (Number(chunk.error.code) === 429)
+          freeNotBefore = Math.max(freeNotBefore, Date.now() + 60000);
+        throw httpError(Number(chunk.error.code) || 502);
+      }
+      if (chunk.model) model = chunk.model;
+      const choice = chunk.choices?.[0];
+      if (typeof choice?.delta?.content === "string") content += choice.delta.content;
+      if (content.length > MAX_BODY)
+        throw new AiError("size", "A resposta da API excedeu o limite de tamanho.");
+      if (choice?.finish_reason) finish = choice.finish_reason;
+    }
+    return { model, choices: [{ message: { content }, finish_reason: finish }] };
   } catch (error) {
     if (
       error instanceof AiError ||

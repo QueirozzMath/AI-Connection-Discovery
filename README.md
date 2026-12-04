@@ -22,7 +22,7 @@ O seletor de pontes exige suporte em ambos os braços e descarta intermediários
 
 O teste retrospectivo avaliou 80 mil pares em cada um dos cortes 2006, 2010, 2014 e 2018, com quatro anos de acompanhamento. Restringir as pontes reteve aproximadamente 6% dos candidatos e 42–49% das futuras coocorrências. Essa restrição reduziu a precisão média frente a Resource Allocation nos quatro cortes. O estudo mede a formação de ligações bibliográficas. A avaliação cega dos pareceres por pesquisadores segue em aberto.
 
-[Manuscrito em PDF](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
+[Manuscrito em PDF](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Pacote Overleaf](research/icml2027/overleaf.zip) · [Resultados completos em CSV](research/icml2027/results_all.csv) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
 
 ## O que a plataforma oferece
 
@@ -58,6 +58,8 @@ O modo ampliado permite explorar caminhos com três ou quatro ligações. Esses 
 - Respostas incompletas, fora do formato esperado ou com referências não fornecidas são rejeitadas.
 - O relatório identifica o modelo utilizado e preserva o ano de corte e a avaliação das evidências.
 - Falhas de recuperação são diferenciadas de ausência de evidências.
+- Consultas exatas, data da recuperação e tipos de publicação acompanham as referências e o PDF. Registros identificados como retratados e resumos insuficientes não contam para o piso bibliográfico.
+- O veredito exige referências compatíveis com sua conclusão; a tradução preserva números, sinais e percentuais.
 
 O limiar de dois artigos é uma regra operacional experimental. Ele não comprova independência entre estudos, qualidade metodológica, replicação nem compatibilidade entre espécies, tecidos, doses ou intervenções. Esses aspectos precisam ser examinados na avaliação científica.
 

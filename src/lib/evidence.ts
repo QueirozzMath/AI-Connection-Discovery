@@ -1,4 +1,5 @@
 import { rareBridgeInformation } from "./discovery.ts";
+import { usableEvidence } from "./evidence-quality.ts";
 import type { BundledCorpus, MeshVocabulary } from "./bundled-articles";
 import type { ScienceGraph, Candidate } from "./science-data";
 
@@ -16,12 +17,14 @@ export type EvidenceArticle = {
   title: string;
   abstract: string;
   mesh?: { id: string; label: string }[];
+  publication_types?: string[];
 };
 export type EvidenceArm = {
   from: string;
   to: string;
   articles: EvidenceArticle[];
   method: string;
+  queries?: string[];
   failed: boolean;
   error: string | null;
 };
@@ -156,9 +159,7 @@ export function assessArms(
   checkedAt: string,
   pathsChecked = 1,
 ): EvidenceAssessment {
-  const usable = arms.map((arm) =>
-    arm.articles.filter((a) => a.year != null && a.abstract.trim().length >= 80),
-  );
+  const usable = arms.map((arm) => arm.articles.filter(usableEvidence));
   const good =
     arms.length >= 2 &&
     usable.every((list) => new Set(list.map((a) => a.pmid)).size >= MIN_ARM_ARTICLES) &&

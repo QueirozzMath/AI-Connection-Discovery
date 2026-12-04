@@ -70,7 +70,7 @@ const output = {
   falsification: "Control",
   evidence_limitations: "Limited",
 };
-function load(status = "ready", response = output) {
+function load(status = "ready", response = output, verificationArticles = []) {
   let calls = 0;
   let lastSystem = "";
   const module = { exports: {} };
@@ -108,7 +108,7 @@ function load(status = "ready", response = output) {
           askAiJson: async (system, prompt) => {
             calls++;
             lastSystem = system;
-            assert.match(system, /INTERNAL/);
+            if (!system.includes("avaliador científico")) assert.match(system, /INTERNAL/);
             assert.match(prompt, /123456/);
             return {
               data: response,
@@ -116,18 +116,26 @@ function load(status = "ready", response = output) {
             };
           },
         };
+      if (id === "./evidence-quality.ts") return require("../src/lib/evidence-quality.ts");
+      if (id === "./pubmed.server")
+        return { coOccurrenceArticles: async () => verificationArticles };
       if (id === "./discovery-manifesto.server")
         return { manifestoPrompt: () => "INTERNAL INSTRUCTIONS" };
       if (id === "./evidence.server")
         return {
           assessPlans: async () => ({ ...assessment, status }),
-          validateCitations: () => {},
+          validateCitations: require("../src/lib/evidence.server.ts").validateCitations,
         };
       return require(id);
     },
   };
   vm.runInNewContext(js, context);
-  return { fn: module.exports.generateHypothesis, calls: () => calls, system: () => lastSystem };
+  return {
+    verify: module.exports.verifyHypothesis,
+    fn: module.exports.generateHypothesis,
+    calls: () => calls,
+    system: () => lastSystem,
+  };
 }
 test("generation rechecks the evidence gate on the server before calling the LLM", async () => {
   const app = load("pending");
@@ -214,4 +222,59 @@ test("rejects an invented quotation or a quotation attributed to another arm", a
     load("ready", { ...output, readings: [{ ...r[0], arm: 2 }, r[1]] }).fn(input),
     /trecho/,
   );
+});
+
+const verificationInput = {
+  a: "Alpha",
+  c: "Omega",
+  cutoffYear: 2014,
+  hypothesis: "Test hypothesis",
+  mechanism: "Test mechanism",
+  prediction: "Test prediction",
+};
+const laterArticles = [paper("123456"), paper("123457")].map((a) => ({ ...a, year: 2016 }));
+const confirmed = {
+  verdict: "confirmada",
+  rationale: "PMID 123456 supports the specified finding.",
+  supporting_pmids: ["123456"],
+  contradicting_pmids: [],
+  first_year: 2015,
+};
+test("later verification requires documentary support and derives the date from that support", async () => {
+  const app = load("ready", confirmed, laterArticles);
+  const r = await app.verify(verificationInput);
+  assert.equal(r.first_year, 2016);
+  await assert.rejects(
+    load("ready", { ...confirmed, supporting_pmids: [] }, laterArticles).verify(verificationInput),
+    /veredito/,
+  );
+  await assert.rejects(
+    load("ready", { ...confirmed, verdict: "refutada" }, laterArticles).verify(verificationInput),
+    /veredito/,
+  );
+});
+test("later verification rejects narrative hallucinations and contradictory citation attribution", async () => {
+  await assert.rejects(
+    load("ready", { ...confirmed, rationale: "PMID 999999 supports this." }, laterArticles).verify(
+      verificationInput,
+    ),
+    /identificador/,
+  );
+  await assert.rejects(
+    load("ready", { ...confirmed, contradicting_pmids: ["123456"] }, laterArticles).verify(
+      verificationInput,
+    ),
+    /mesma referência/,
+  );
+});
+test("later verification excludes unavailable abstracts, future-ineligible dates and retracted records before calling AI", async () => {
+  const app = load("ready", confirmed, [
+    { ...laterArticles[0], abstract: "" },
+    { ...laterArticles[1], publication_types: ["Retracted Publication"] },
+    { ...laterArticles[0], year: 2010 },
+  ]);
+  const r = await app.verify(verificationInput);
+  assert.equal(r.verdict, "sem_evidencia");
+  assert.equal(app.calls(), 0);
+  assert.match(r.rationale, /limitada/);
 });

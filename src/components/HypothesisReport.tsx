@@ -173,6 +173,19 @@ export function HypothesisReport({
                     <Localized value={" → "} />
                     <Localized value={arm.to} />
                   </p>
+                  {arm.queries?.length ? (
+                    <details className="mt-2 text-xs text-muted-foreground">
+                      <summary className="cursor-pointer">
+                        {_uiLanguage === "en" ? "Search provenance" : "Proveniência da busca"}
+                      </summary>
+                      <ul className="mt-2 space-y-1 break-words">
+                        {arm.queries.map((query, index) => (
+                          <li key={index}>{query}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-2">{result.evidence_assessment.checkedAt}</p>
+                    </details>
+                  ) : null}
                   <ul className="mt-2 space-y-2">
                     <Localized
                       value={arm.articles.map((a) => (
@@ -185,6 +198,11 @@ export function HypothesisReport({
                           >
                             <Localized value={a.title || `PMID ${a.pmid}`} />
                           </a>
+                          {a.publication_types?.length ? (
+                            <p className="mt-1 text-muted-foreground">
+                              {a.publication_types.join(" · ")}
+                            </p>
+                          ) : null}
                           <span className="text-muted-foreground">
                             <Localized value={" "} />
                             <Localized value={" · PMID "} />

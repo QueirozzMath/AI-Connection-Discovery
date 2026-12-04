@@ -39,6 +39,7 @@ export interface PubmedArticle {
   title: string;
   abstract: string;
   mesh?: { id: string; label: string }[];
+  publication_types?: string[];
 }
 
 function withKey(params: Record<string, string>) {
@@ -64,13 +65,26 @@ export async function esearch(term: string, retmax = 20): Promise<string[]> {
   return json.esearchresult.idlist;
 }
 
+export function decodeXmlText(text: string): string {
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (original, entity: string) => {
+    if (!entity.startsWith("#")) return named[entity.toLowerCase()] ?? original;
+    const n =
+      entity[1]?.toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
+    return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff)
+      ? String.fromCodePoint(n)
+      : original;
+  });
+}
 function tagText(xml: string, tag: string): string {
   const m = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`));
   if (!m) return "";
-  return m[1]!
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return decodeXmlText(
+    m[1]!
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
 }
 
 export async function efetch(pmids: string[]): Promise<PubmedArticle[]> {
@@ -93,10 +107,32 @@ export async function efetch(pmids: string[]): Promise<PubmedArticle[]> {
       pmid: tagText(c, "PMID"),
       year: yearRaw ? Number(yearRaw) : null,
       title: tagText(c, "ArticleTitle"),
-      abstract: tagText(c, "Abstract").slice(0, 8000),
+      abstract: (() => {
+        const abstract = c.match(/<Abstract(?:\s[^>]*)?>([\s\S]*?)<\/Abstract>/)?.[1] ?? "";
+        const parts = [...abstract.matchAll(/<AbstractText\b([^>]*)>([\s\S]*?)<\/AbstractText>/g)];
+        return (
+          parts.length
+            ? parts
+                .map((m) => {
+                  const label = m[1]?.match(/\bLabel="([^"]*)"/)?.[1];
+                  const text = decodeXmlText(
+                    m[2]!
+                      .replace(/<[^>]+>/g, "")
+                      .replace(/\s+/g, " ")
+                      .trim(),
+                  );
+                  return (label ? decodeXmlText(label) + ": " : "") + text;
+                })
+                .join("\n")
+            : tagText(c, "Abstract")
+        ).slice(0, 8000);
+      })(),
+      publication_types: [
+        ...c.matchAll(/<PublicationType\b[^>]*>([\s\S]*?)<\/PublicationType>/g),
+      ].map((m) => decodeXmlText(m[1]!.replace(/<[^>]+>/g, "").trim())),
       mesh: [
         ...c.matchAll(/<DescriptorName\b[^>]*UI="([^"]+)"[^>]*>([\s\S]*?)<\/DescriptorName>/g),
-      ].map((m) => ({ id: m[1]!, label: m[2]!.replace(/<[^>]+>/g, "") })),
+      ].map((m) => ({ id: m[1]!, label: decodeXmlText(m[2]!.replace(/<[^>]+>/g, "")) })),
     };
   });
 }
@@ -122,7 +158,8 @@ export async function coOccurrenceArticles(
   cutoffYear: number,
   n = 12,
 ): Promise<PubmedArticle[]> {
-  const q = `"${a}"[MeSH Terms] AND "${c}"[MeSH Terms] AND ("${cutoffYear + 1}"[dp] : "3000"[dp])`;
+  const clean = (term: string) => term.replace(/["\\\[\]()]/g, " ").trim();
+  const q = `"${clean(a)}"[MeSH Terms] AND "${clean(c)}"[MeSH Terms] AND ("${cutoffYear + 1}"[dp] : "3000"[dp])`;
   const ids = await esearch(q, n);
   return efetch(ids);
 }
