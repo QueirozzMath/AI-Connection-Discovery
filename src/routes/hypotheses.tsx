@@ -927,6 +927,7 @@ function HypothesesPage() {
             value={
               result && (
                 <HypothesisReport
+                  check={check}
                   result={result}
                   onUpdate={(updated) =>
                     setResults((r) => ({

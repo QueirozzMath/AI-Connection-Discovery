@@ -1,4 +1,7 @@
-import { printReport } from "@/lib/print-report";
+import { useState } from "react";
+import { toast } from "sonner";
+import type { VerificationResult } from "@/lib/hypothesis.functions";
+import { downloadReportPdf } from "@/lib/report-pdf";
 import { NeuricoPanel } from "./NeuricoPanel";
 import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
@@ -10,10 +13,13 @@ import { Badge } from "./ui/badge";
 export function HypothesisReport({
   result,
   onUpdate,
+  check,
 }: {
   result: HypothesisResult;
+  check?: VerificationResult | undefined;
   onUpdate?: ((result: HypothesisResult) => void) | undefined;
 }) {
+  const [exporting, setExporting] = useState(false);
   const _uiLanguage = useLanguage().language;
 
   const articles = new Map(
@@ -43,14 +49,29 @@ export function HypothesisReport({
         <button
           type="button"
           className="float-right rounded border px-3 py-1.5 text-sm hover:bg-secondary"
-          onClick={(e) =>
-            printReport(
-              e.currentTarget.closest("article")!,
-              document.getElementById("literature-verdict"),
-            )
-          }
+          disabled={exporting}
+          onClick={async () => {
+            setExporting(true);
+            try {
+              await downloadReportPdf(result, check);
+            } catch {
+              toast.error(
+                _uiLanguage === "en"
+                  ? "Unable to export PDF. Please try again."
+                  : "Não foi possível exportar o PDF. Tente novamente.",
+              );
+            } finally {
+              setExporting(false);
+            }
+          }}
         >
-          {_uiLanguage === "en" ? "Export PDF" : "Exportar PDF"}
+          {exporting
+            ? _uiLanguage === "en"
+              ? "Exporting…"
+              : "Exportando…"
+            : _uiLanguage === "en"
+              ? "Export PDF"
+              : "Exportar PDF"}
         </button>
         <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">
           <Localized value={" Hipótese científica "} />

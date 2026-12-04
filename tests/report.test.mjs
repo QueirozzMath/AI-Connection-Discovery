@@ -41,7 +41,7 @@ const { NeuricoPanel } = component("../src/components/NeuricoPanel.tsx", {
 });
 const { HypothesisReport } = component("../src/components/HypothesisReport.tsx", {
   "./NeuricoPanel": { NeuricoPanel },
-  "@/lib/print-report": require("../src/lib/print-report.ts"),
+  "@/lib/report-pdf": { downloadReportPdf: () => {} },
   "./CitationText": { CitationText },
   "./ui/badge": { Badge: ({ children }) => React.createElement("span", null, children) },
 });
