@@ -285,3 +285,54 @@ test("free quota honors Retry-After and never rotates models to evade the limit"
   await assert.rejects(app.askAiJson("S", "second"), /Aguarde 1\d\d segundos/);
   assert.equal(calls, 1);
 });
+const eventStream = (chunks) =>
+  new Response(chunks.join("\r\n\r\n") + "\r\n\r\n", {
+    headers: { "content-type": "text/event-stream" },
+  });
+test("free streaming preserves JSON, Unicode, provenance and completion checks", async () => {
+  const app = load(async (_, init) => {
+    assert.equal(JSON.parse(init.body).stream, true);
+    return eventStream([
+      ": keepalive",
+      'data: {"model":"actual-stream-model","choices":[{"delta":{"content":"{\\"value\\":\\"α"}}]}',
+      'data: {"choices":[{"delta":{"content":" β\\"}"},"finish_reason":"stop"}]}',
+      "data: [DONE]",
+    ]);
+  });
+  const r = await app.askAiJson("S", "P");
+  assert.equal(r.data.value, "α β");
+  assert.equal(r.provenance.model, "actual-stream-model");
+});
+test("stream errors, incomplete outputs and malformed events cannot become scientific results", async () => {
+  for (const frames of [
+    ['data: {"choices":[{"delta":{"content":"{\\"ok\\":true}"}}]}', "data: [DONE]"],
+    [
+      'data: {"choices":[{"delta":{"content":"{\\"ok\\":true}"},"finish_reason":"length"}]}',
+      "data: [DONE]",
+    ],
+    ["data: broken", "data: [DONE]"],
+  ])
+    await assert.rejects(load(async () => eventStream(frames)).askAiJson("S", "P"));
+  const quota = load(async () => eventStream(['data: {"error":{"code":429,"message":"secret"}}']));
+  await assert.rejects(quota.askAiJson("S", "P"), /quota/);
+  await assert.rejects(quota.askAiJson("S", "P"), /Aguarde/);
+});
+test("SSE parsing tolerates transport chunks split inside UTF-8 characters and event delimiters", async () => {
+  const content =
+    'data: {"model":"stream-model","choices":[{"delta":{"content":"{\\\"label\\\":\\\"α\\\"}"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
+  const bytes = new TextEncoder().encode(content.replace(/\\\\/g, "\\"));
+  const app = load(
+    async () =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            for (const byte of bytes) controller.enqueue(new Uint8Array([byte]));
+            controller.close();
+          },
+        }),
+        { headers: { "content-type": "text/event-stream" } },
+      ),
+  );
+  const result = await app.askAiJson("S", "P");
+  assert.equal(result.data.label, "α");
+});

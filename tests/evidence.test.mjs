@@ -169,3 +169,12 @@ test("fallback expands MeSH queries with aliases without removing the temporal c
   assert.match(queries[1], /Alias A/);
   assert.ok(queries.every((q) => q.includes("2017") && q.includes("[dp]")));
 });
+test("canonical article URLs also obey the evidence whitelist", () => {
+  assert.throws(
+    () => validateCitations("https://pubmed.ncbi.nlm.nih.gov/999999/", new Set(["123456"])),
+    /identificador/,
+  );
+  assert.doesNotThrow(() =>
+    validateCitations("[Paper](https://pubmed.ncbi.nlm.nih.gov/123456/)", new Set(["123456"])),
+  );
+});

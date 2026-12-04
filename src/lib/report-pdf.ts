@@ -43,13 +43,26 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
       (en ? "Reading for link " : "Leitura da ligação ") + r.arm + " · PMID " + r.pmid,
       r.excerpt + "\n\n" + r.observation + "\n\n" + r.limitation,
     );
+  for (const arm of result.evidence_assessment.arms) {
+    if (arm.queries?.length)
+      add(
+        (en ? "Search provenance" : "Proveniência da busca") + " · " + arm.from + " → " + arm.to,
+        arm.queries.join("\n") + "\n" + result.evidence_assessment.checkedAt,
+      );
+  }
   const articles = new Map(
     result.evidence_assessment.arms.flatMap((a) => a.articles).map((a) => [a.pmid, a]),
   );
   for (const a of articles.values())
     blocks.push({
       title: "PMID " + a.pmid,
-      text: (a.year ?? "") + " · " + a.title,
+      text:
+        (a.year ?? "") +
+        " · " +
+        a.title +
+        ("publication_types" in a && Array.isArray(a.publication_types)
+          ? "\n" + a.publication_types.join(" · ")
+          : ""),
       url: `https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`,
     });
   if (check) {
@@ -60,7 +73,13 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
     for (const a of check.articles)
       blocks.push({
         title: "PMID " + a.pmid,
-        text: (a.year ?? "") + " · " + a.title,
+        text:
+          (a.year ?? "") +
+          " · " +
+          a.title +
+          ("publication_types" in a && Array.isArray(a.publication_types)
+            ? "\n" + a.publication_types.join(" · ")
+            : ""),
         url: `https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`,
       });
   }

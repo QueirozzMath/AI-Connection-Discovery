@@ -13,3 +13,9 @@ The generation gate experimentally requires two distinct PMIDs with abstracts >=
 Successful retrievals are cached for five minutes in a bounded in-memory cache (80 arm entries). Failures are not cached as absence. Changing the cutoff or the path changes the cache key. The server repeats the evidence gate at generation and validates references against supplied PMIDs. A model may reject a proposal even after the bibliographic gate passes. Claims, extrapolations, context compatibility and contradictions are separate output fields.
 
 Calibration should compare completion, rejection, citation accuracy and hypothesis usefulness across cutoffs and thresholds using held-out literature. The present 2-reference threshold and ranking weights are experimental defaults, not validated optimal settings.
+
+## Curadoria e proveniência da recuperação
+
+O piso por ligação contabiliza registros com ano conhecido, resumo de pelo menos 80 caracteres e sem tipo de publicação que indique retratação. A recuperação procura até quatro resumos utilizáveis por ligação antes de encerrar a expansão, mantendo o piso de dois artigos. Quando disponível, o tipo de publicação é preservado. A seleção não demonstra independência entre estudos. Consultas e data da recuperação ficam registradas no relatório e no PDF.
+
+A triagem utiliza os metadados atuais do PubMed. Uma retratação ou indexação conhecida hoje pode não ter sido conhecida no corte histórico; isso impede interpretar a recuperação como uma reconstrução perfeita do conhecimento disponível naquela data. O veredito posterior requer referências fornecidas e coerentes com a categoria. Uma busca limitada sem artigos elegíveis permanece inconclusiva.
