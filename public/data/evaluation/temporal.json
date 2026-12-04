@@ -1,0 +1,1024 @@
+{
+  "corpus_sha256": "9f27d01aecd16b4338630ab915f1207bf1e0333da9c28997da7e9abd5a92f07f",
+  "vocabulary_sha256": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e",
+  "articles": 105051,
+  "years": [
+    1985,
+    2025
+  ],
+  "mesh_edition": 2026,
+  "features": [
+    "common_neighbors",
+    "adamic_adar",
+    "ra",
+    "jaccard",
+    "log_degree_product",
+    "weighted_cosine",
+    "log_min_publications",
+    "log_max_publications",
+    "min_growth",
+    "max_growth"
+  ],
+  "horizon": 4,
+  "seed": 17,
+  "sample_per_origin": 80000,
+  "min_prior_articles": 12,
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "sklearn": "1.8.0"
+  },
+  "snapshots": [
+    {
+      "cutoff": 1998,
+      "label_years": [
+        1999,
+        2002
+      ],
+      "pre_articles": 36334,
+      "followup_articles": 10000,
+      "nodes": 2555,
+      "edges": 136193,
+      "degree_p90": 192.5999999999999,
+      "nodes_above_p90": 256,
+      "sample": 80000,
+      "positives": 639,
+      "prevalence": 0.0079875
+    },
+    {
+      "cutoff": 2002,
+      "label_years": [
+        2003,
+        2006
+      ],
+      "pre_articles": 46334,
+      "followup_articles": 10000,
+      "nodes": 3093,
+      "edges": 185642,
+      "degree_p90": 221.80000000000018,
+      "nodes_above_p90": 310,
+      "sample": 80000,
+      "positives": 457,
+      "prevalence": 0.0057125
+    },
+    {
+      "cutoff": 2006,
+      "label_years": [
+        2007,
+        2010
+      ],
+      "pre_articles": 56334,
+      "followup_articles": 10000,
+      "nodes": 3576,
+      "edges": 237537,
+      "degree_p90": 248.0,
+      "nodes_above_p90": 355,
+      "sample": 80000,
+      "positives": 321,
+      "prevalence": 0.0040125
+    },
+    {
+      "cutoff": 2010,
+      "label_years": [
+        2011,
+        2014
+      ],
+      "pre_articles": 66334,
+      "followup_articles": 10000,
+      "nodes": 3953,
+      "edges": 280540,
+      "degree_p90": 270.60000000000036,
+      "nodes_above_p90": 396,
+      "sample": 80000,
+      "positives": 240,
+      "prevalence": 0.003
+    },
+    {
+      "cutoff": 2014,
+      "label_years": [
+        2015,
+        2018
+      ],
+      "pre_articles": 76334,
+      "followup_articles": 10217,
+      "nodes": 4290,
+      "edges": 318471,
+      "degree_p90": 286.0,
+      "nodes_above_p90": 428,
+      "sample": 80000,
+      "positives": 234,
+      "prevalence": 0.002925
+    },
+    {
+      "cutoff": 2018,
+      "label_years": [
+        2019,
+        2022
+      ],
+      "pre_articles": 86551,
+      "followup_articles": 10000,
+      "nodes": 4657,
+      "edges": 362224,
+      "degree_p90": 304.0,
+      "nodes_above_p90": 462,
+      "sample": 80000,
+      "positives": 138,
+      "prevalence": 0.001725
+    }
+  ],
+  "folds": [
+    {
+      "train_cutoff": 1998,
+      "calibration_cutoff": 2002,
+      "test_cutoff": 2006,
+      "metrics": {
+        "common_neighbors": {
+          "ap": 0.04639833740145596,
+          "auroc": 0.8696132914002793,
+          "precision_at_100": 0.12,
+          "calibrated": {
+            "brier": 0.00414946280534689,
+            "ece_quantile_10": 0.0023915673290165595,
+            "mean_prediction": 0.00640406732901656
+          }
+        },
+        "adamic_adar": {
+          "ap": 0.04874148065549623,
+          "auroc": 0.8767827324585382,
+          "precision_at_100": 0.12,
+          "calibrated": {
+            "brier": 0.004132188371758,
+            "ece_quantile_10": 0.002402832630408183,
+            "mean_prediction": 0.006229312664919456
+          }
+        },
+        "ra": {
+          "ap": 0.05413408325282088,
+          "auroc": 0.8907338827888023,
+          "precision_at_100": 0.13,
+          "calibrated": {
+            "brier": 0.004079082991809153,
+            "ece_quantile_10": 0.003451830720498653,
+            "mean_prediction": 0.005693986919877799
+          }
+        },
+        "jaccard": {
+          "ap": 0.02213974924978619,
+          "auroc": 0.7755081829704619,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.003969133086046253,
+            "ece_quantile_10": 0.0013892234892802406,
+            "mean_prediction": 0.00540172348928024
+          }
+        },
+        "log_degree_product": {
+          "ap": 0.022684414311581035,
+          "auroc": 0.787624596028011,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.003973253814368567,
+            "ece_quantile_10": 0.002774100393926595,
+            "mean_prediction": 0.006786600393926594
+          }
+        },
+        "weighted_cosine": {
+          "ap": 0.014774998821191963,
+          "auroc": 0.7287195870314371,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.003986458106635177,
+            "ece_quantile_10": 0.0014859766878840617,
+            "mean_prediction": 0.005475430519966476
+          }
+        },
+        "ra_supported": {
+          "ap": 0.05109635350749607,
+          "auroc": 0.8387880865743265,
+          "precision_at_100": 0.12,
+          "calibrated": {
+            "brier": 0.004031042938762899,
+            "ece_quantile_10": 0.003686034239334599,
+            "mean_prediction": 0.005676272697150684
+          }
+        },
+        "ra_degree_filtered": {
+          "ap": 0.03850822675420024,
+          "auroc": 0.6906486224574234,
+          "precision_at_100": 0.12,
+          "calibrated": {
+            "brier": 0.003991891114817843,
+            "ece_quantile_10": 0.0032131842877147214,
+            "mean_prediction": 0.005690196412060536
+          }
+        },
+        "ra_specific": {
+          "ap": 0.034853057332665374,
+          "auroc": 0.6837940937388218,
+          "precision_at_100": 0.12,
+          "calibrated": {
+            "brier": 0.004002114568860939,
+            "ece_quantile_10": 0.00316380283494892,
+            "mean_prediction": 0.005678523640607601
+          }
+        },
+        "node2vec": {
+          "ap": 0.014936694689840706,
+          "auroc": 0.7436060518375152,
+          "precision_at_100": 0.03,
+          "calibrated": {
+            "brier": 0.003986066443753978,
+            "ece_quantile_10": 0.002712439052831324,
+            "mean_prediction": 0.006000678619272569
+          }
+        },
+        "gcn": {
+          "ap": 0.03731536374873245,
+          "auroc": 0.8187990800626455,
+          "precision_at_100": 0.11,
+          "calibrated": {
+            "brier": 0.004021541373429378,
+            "ece_quantile_10": 0.0022637308896594254,
+            "mean_prediction": 0.006276230889659427
+          }
+        },
+        "transe_one_relation": {
+          "ap": 0.01584299934359351,
+          "auroc": 0.7464744733726945,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.003983727425938976,
+            "ece_quantile_10": 0.0014522326004571047,
+            "mean_prediction": 0.005375567280504718
+          }
+        },
+        "drnl_subgraph_gcn": {
+          "ap": 0.013016592751413023,
+          "auroc": 0.7076528136124393,
+          "precision_at_100": 0.03,
+          "calibrated": {
+            "brier": 0.003985537692812149,
+            "ece_quantile_10": 0.0017558477801864697,
+            "mean_prediction": 0.005768347780186469
+          }
+        },
+        "gbm": {
+          "ap": 0.048402534655473416,
+          "auroc": 0.8934768984850779,
+          "precision_at_100": 0.1,
+          "calibrated": {
+            "brier": 0.003908680530573339,
+            "ece_quantile_10": 0.00163602159003899,
+            "mean_prediction": 0.00564852159003899
+          },
+          "uncalibrated": {
+            "brier": 0.0040972618814178715,
+            "ece_quantile_10": 0.004016864432414568,
+            "mean_prediction": 0.008013943338416927
+          }
+        },
+        "logistic": {
+          "ap": 0.058652191335650125,
+          "auroc": 0.8676890008698845,
+          "precision_at_100": 0.17,
+          "calibrated": {
+            "brier": 0.0038915478857477824,
+            "ece_quantile_10": 0.0016586590998755207,
+            "mean_prediction": 0.00567115909987552
+          },
+          "uncalibrated": {
+            "brier": 0.003936777937964627,
+            "ece_quantile_10": 0.004115814441194529,
+            "mean_prediction": 0.008128314441194528
+          }
+        },
+        "previous_prevalence": {
+          "calibrated": {
+            "brier": 0.003999289843749999,
+            "ece_quantile_10": 0.0016999999999999986,
+            "mean_prediction": 0.0057125000000000006
+          }
+        }
+      },
+      "filter": {
+        "retained_n": 4733,
+        "retained_positives": 134,
+        "retention": 0.0591625,
+        "outcome_recall": 0.4174454828660436,
+        "retained_prevalence": 0.02831185294739066,
+        "prevalence_after_degree_only": 0.02796780684104628,
+        "only_hub_bridges_fraction": 0.937875,
+        "ap_on_retained": {
+          "ra": 0.096869514862497,
+          "ra_supported": 0.09494972091272627,
+          "ra_specific": 0.0778917455506387,
+          "gbm": 0.08484382292018258
+        }
+      },
+      "uncertainty": {
+        "replicates": 500,
+        "ap_ci95": {
+          "ra": [
+            0.033870518318872896,
+            0.0976216576191684
+          ],
+          "gbm": [
+            0.03250494058713542,
+            0.07918193234762261
+          ],
+          "gcn": [
+            0.022089114327526787,
+            0.07128557808886521
+          ],
+          "node2vec": [
+            0.00995177115529761,
+            0.027895039254706627
+          ],
+          "ra_specific": [
+            0.017808476324565035,
+            0.07511116797543127
+          ]
+        },
+        "ap_gbm_minus_ra_ci95": [
+          -0.039520546975304244,
+          0.015703690140422565
+        ]
+      },
+      "paired_delong_gbm_minus_ra": {
+        "delta_auc": 0.0027430156962757017,
+        "standard_error": 0.003229402552877282,
+        "p": 0.3956654419006449
+      }
+    },
+    {
+      "train_cutoff": 2002,
+      "calibration_cutoff": 2006,
+      "test_cutoff": 2010,
+      "metrics": {
+        "common_neighbors": {
+          "ap": 0.03615983574332918,
+          "auroc": 0.8832740669926447,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.0032662522536891308,
+            "ece_quantile_10": 0.0016668940356741769,
+            "mean_prediction": 0.004666894035674177
+          }
+        },
+        "adamic_adar": {
+          "ap": 0.0369755737957203,
+          "auroc": 0.8864725687479104,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.0032377842372912453,
+            "ece_quantile_10": 0.0015628633406025584,
+            "mean_prediction": 0.004511496405979179
+          }
+        },
+        "ra": {
+          "ap": 0.03650827114287427,
+          "auroc": 0.8887364437061184,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.003130187724615115,
+            "ece_quantile_10": 0.0024083649915427018,
+            "mean_prediction": 0.00405677119223809
+          }
+        },
+        "jaccard": {
+          "ap": 0.020249753656055674,
+          "auroc": 0.7834819040454698,
+          "precision_at_100": 0.07,
+          "calibrated": {
+            "brier": 0.002972194036173881,
+            "ece_quantile_10": 0.000906357500526142,
+            "mean_prediction": 0.0038903029098083927
+          }
+        },
+        "log_degree_product": {
+          "ap": 0.015979446238614792,
+          "auroc": 0.7986524155800736,
+          "precision_at_100": 0.02,
+          "calibrated": {
+            "brier": 0.0029869166205195477,
+            "ece_quantile_10": 0.0016223550315892404,
+            "mean_prediction": 0.004622355031589241
+          }
+        },
+        "weighted_cosine": {
+          "ap": 0.012709709598912903,
+          "auroc": 0.7644684574557004,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.00297845311226808,
+            "ece_quantile_10": 0.0009117603056962036,
+            "mean_prediction": 0.003911760305696203
+          }
+        },
+        "ra_supported": {
+          "ap": 0.036493912607444556,
+          "auroc": 0.8668619922266799,
+          "precision_at_100": 0.09,
+          "calibrated": {
+            "brier": 0.0031149765151791842,
+            "ece_quantile_10": 0.0029553664222781192,
+            "mean_prediction": 0.0040908606987766615
+          }
+        },
+        "ra_degree_filtered": {
+          "ap": 0.02266845715685799,
+          "auroc": 0.7063939474674023,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0030504683349261335,
+            "ece_quantile_10": 0.002291369352415049,
+            "mean_prediction": 0.004004345017401019
+          }
+        },
+        "ra_specific": {
+          "ap": 0.020978540313001864,
+          "auroc": 0.6984279923102641,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0030363434308757257,
+            "ece_quantile_10": 0.002299055095594899,
+            "mean_prediction": 0.0039937363423065576
+          }
+        },
+        "node2vec": {
+          "ap": 0.011613331930849857,
+          "auroc": 0.7284466942494149,
+          "precision_at_100": 0.01,
+          "calibrated": {
+            "brier": 0.0029852798406930026,
+            "ece_quantile_10": 0.001921750430571701,
+            "mean_prediction": 0.00451752047212476
+          }
+        },
+        "gcn": {
+          "ap": 0.027132088475845167,
+          "auroc": 0.8248134768890004,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0031269099746889083,
+            "ece_quantile_10": 0.0017450896103550497,
+            "mean_prediction": 0.00474508961035505
+          }
+        },
+        "transe_one_relation": {
+          "ap": 0.010773673187970312,
+          "auroc": 0.7628646355733868,
+          "precision_at_100": 0.0,
+          "calibrated": {
+            "brier": 0.0029815010021234036,
+            "ece_quantile_10": 0.0009436352148568641,
+            "mean_prediction": 0.0035783826333869477
+          }
+        },
+        "drnl_subgraph_gcn": {
+          "ap": 0.008313521219820437,
+          "auroc": 0.7213376849297894,
+          "precision_at_100": 0.01,
+          "calibrated": {
+            "brier": 0.002985848729161495,
+            "ece_quantile_10": 0.0010150991337109683,
+            "mean_prediction": 0.004015099133710969
+          }
+        },
+        "gbm": {
+          "ap": 0.03873086515677611,
+          "auroc": 0.8836114593781343,
+          "precision_at_100": 0.09,
+          "calibrated": {
+            "brier": 0.002947302175332471,
+            "ece_quantile_10": 0.0006764924679893411,
+            "mean_prediction": 0.0036362160586579577
+          },
+          "uncalibrated": {
+            "brier": 0.002972382939092211,
+            "ece_quantile_10": 0.0016541243243416845,
+            "mean_prediction": 0.004651844824009902
+          }
+        },
+        "logistic": {
+          "ap": 0.04555533346093394,
+          "auroc": 0.8826054204279505,
+          "precision_at_100": 0.14,
+          "calibrated": {
+            "brier": 0.002927456921019955,
+            "ece_quantile_10": 0.0007074300598834478,
+            "mean_prediction": 0.003428207949087077
+          },
+          "uncalibrated": {
+            "brier": 0.002931742440884196,
+            "ece_quantile_10": 0.0019525736748491624,
+            "mean_prediction": 0.004952573674849164
+          }
+        },
+        "previous_prevalence": {
+          "calibrated": {
+            "brier": 0.0029920251562499996,
+            "ece_quantile_10": 0.0010125000000000012,
+            "mean_prediction": 0.0040125
+          }
+        }
+      },
+      "filter": {
+        "retained_n": 5019,
+        "retained_positives": 108,
+        "retention": 0.0627375,
+        "outcome_recall": 0.45,
+        "retained_prevalence": 0.021518230723251645,
+        "prevalence_after_degree_only": 0.02127659574468085,
+        "only_hub_bridges_fraction": 0.9342,
+        "ap_on_retained": {
+          "ra": 0.05860160317506353,
+          "ra_supported": 0.058151967915147096,
+          "ra_specific": 0.042952311806670807,
+          "gbm": 0.06979177814766575
+        }
+      },
+      "uncertainty": {
+        "replicates": 500,
+        "ap_ci95": {
+          "ra": [
+            0.024541446178629682,
+            0.06928245673304306
+          ],
+          "gbm": [
+            0.022468658912293334,
+            0.07282883047664035
+          ],
+          "gcn": [
+            0.016991519735332635,
+            0.06071473847912962
+          ],
+          "node2vec": [
+            0.007476632891434252,
+            0.02283760315779685
+          ],
+          "ra_specific": [
+            0.011991406988057587,
+            0.0453653609122238
+          ]
+        },
+        "ap_gbm_minus_ra_ci95": [
+          -0.020741969203371256,
+          0.031470813805669885
+        ]
+      },
+      "paired_delong_gbm_minus_ra": {
+        "delta_auc": -0.005124984327983956,
+        "standard_error": 0.0040851176991613955,
+        "p": 0.2096421712812896
+      }
+    },
+    {
+      "train_cutoff": 2006,
+      "calibration_cutoff": 2010,
+      "test_cutoff": 2014,
+      "metrics": {
+        "common_neighbors": {
+          "ap": 0.03213590234089984,
+          "auroc": 0.8756059658261097,
+          "precision_at_100": 0.09,
+          "calibrated": {
+            "brier": 0.0031323547424048867,
+            "ece_quantile_10": 0.0013241973424786518,
+            "mean_prediction": 0.003281625410050583
+          }
+        },
+        "adamic_adar": {
+          "ap": 0.032834320595703355,
+          "auroc": 0.8783935264923405,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0031276278824601315,
+            "ece_quantile_10": 0.001549207827631446,
+            "mean_prediction": 0.0032377389072332065
+          }
+        },
+        "ra": {
+          "ap": 0.033791603479219404,
+          "auroc": 0.8802972251528027,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.003106620994955548,
+            "ece_quantile_10": 0.0019572193901069845,
+            "mean_prediction": 0.0030476781539617182
+          }
+        },
+        "jaccard": {
+          "ap": 0.013297459825203606,
+          "auroc": 0.7789983082996397,
+          "precision_at_100": 0.02,
+          "calibrated": {
+            "brier": 0.002913655640038718,
+            "ece_quantile_10": 0.0006768760819663724,
+            "mean_prediction": 0.0028877281664521494
+          }
+        },
+        "log_degree_product": {
+          "ap": 0.01573780039991063,
+          "auroc": 0.7866525613059224,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.0029031231185282494,
+            "ece_quantile_10": 0.0005038422448050088,
+            "mean_prediction": 0.003305365987829522
+          }
+        },
+        "weighted_cosine": {
+          "ap": 0.01050345053641943,
+          "auroc": 0.7853724280271932,
+          "precision_at_100": 0.01,
+          "calibrated": {
+            "brier": 0.0029070532267788814,
+            "ece_quantile_10": 0.0006028048159041901,
+            "mean_prediction": 0.002998943870797264
+          }
+        },
+        "ra_supported": {
+          "ap": 0.032886464122321775,
+          "auroc": 0.8516335227120524,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.0031014642533946117,
+            "ece_quantile_10": 0.0022522563813521307,
+            "mean_prediction": 0.0030733707716823293
+          }
+        },
+        "ra_degree_filtered": {
+          "ap": 0.01940756050973316,
+          "auroc": 0.6966308075051149,
+          "precision_at_100": 0.06,
+          "calibrated": {
+            "brier": 0.0030187712899387947,
+            "ece_quantile_10": 0.0014694614906174163,
+            "mean_prediction": 0.0030364342432434755
+          }
+        },
+        "ra_specific": {
+          "ap": 0.018819595524592947,
+          "auroc": 0.6910883136593339,
+          "precision_at_100": 0.06,
+          "calibrated": {
+            "brier": 0.00301315595594828,
+            "ece_quantile_10": 0.0014570031518790305,
+            "mean_prediction": 0.003037513644050876
+          }
+        },
+        "node2vec": {
+          "ap": 0.0101238341096149,
+          "auroc": 0.7009132588890882,
+          "precision_at_100": 0.0,
+          "calibrated": {
+            "brier": 0.002910978290939967,
+            "ece_quantile_10": 0.0010736348598262473,
+            "mean_prediction": 0.0031736781500378832
+          }
+        },
+        "gcn": {
+          "ap": 0.019564525254803757,
+          "auroc": 0.7776258912018508,
+          "precision_at_100": 0.05,
+          "calibrated": {
+            "brier": 0.0029883311299541246,
+            "ece_quantile_10": 0.0005619512341554076,
+            "mean_prediction": 0.003071461071393868
+          }
+        },
+        "transe_one_relation": {
+          "ap": 0.008680806759419605,
+          "auroc": 0.7364794963301846,
+          "precision_at_100": 0.03,
+          "calibrated": {
+            "brier": 0.002909261184600168,
+            "ece_quantile_10": 0.00040932607325801034,
+            "mean_prediction": 0.0027966478042098838
+          }
+        },
+        "drnl_subgraph_gcn": {
+          "ap": 0.008742445634473068,
+          "auroc": 0.7174488852114658,
+          "precision_at_100": 0.02,
+          "calibrated": {
+            "brier": 0.002908429982666528,
+            "ece_quantile_10": 0.0004433682861203378,
+            "mean_prediction": 0.002906570011903647
+          }
+        },
+        "gbm": {
+          "ap": 0.03415778393510512,
+          "auroc": 0.8819202149192371,
+          "precision_at_100": 0.09,
+          "calibrated": {
+            "brier": 0.0028698204657509785,
+            "ece_quantile_10": 0.0004089974345150969,
+            "mean_prediction": 0.002955819789450432
+          },
+          "uncalibrated": {
+            "brier": 0.0028922253173411855,
+            "ece_quantile_10": 0.0007810805881389443,
+            "mean_prediction": 0.003423350209037113
+          }
+        },
+        "logistic": {
+          "ap": 0.03413996936526415,
+          "auroc": 0.875503207994495,
+          "precision_at_100": 0.07,
+          "calibrated": {
+            "brier": 0.0028857228751542835,
+            "ece_quantile_10": 0.0002967762751210465,
+            "mean_prediction": 0.0030117562195798083
+          },
+          "uncalibrated": {
+            "brier": 0.0028850406992294813,
+            "ece_quantile_10": 0.0006634518145489062,
+            "mean_prediction": 0.003588451814548906
+          }
+        },
+        "previous_prevalence": {
+          "calibrated": {
+            "brier": 0.0029164500000000006,
+            "ece_quantile_10": 0.0004250000000000002,
+            "mean_prediction": 0.003
+          }
+        }
+      },
+      "filter": {
+        "retained_n": 5022,
+        "retained_positives": 102,
+        "retention": 0.062775,
+        "outcome_recall": 0.4358974358974359,
+        "retained_prevalence": 0.02031063321385902,
+        "prevalence_after_degree_only": 0.01985627836611195,
+        "only_hub_bridges_fraction": 0.9339,
+        "ap_on_retained": {
+          "ra": 0.0548824700297506,
+          "ra_supported": 0.05465071600531085,
+          "ra_specific": 0.039389072085830874,
+          "gbm": 0.06167218603267441
+        }
+      },
+      "uncertainty": {
+        "replicates": 500,
+        "ap_ci95": {
+          "ra": [
+            0.02126706945961051,
+            0.07071136981693725
+          ],
+          "gbm": [
+            0.020683875139555427,
+            0.07410294717958717
+          ],
+          "gcn": [
+            0.011580643027268493,
+            0.05071101481533101
+          ],
+          "node2vec": [
+            0.006440508856534752,
+            0.019665676881057643
+          ],
+          "ra_specific": [
+            0.00998855394357497,
+            0.04436225718667123
+          ]
+        },
+        "ap_gbm_minus_ra_ci95": [
+          -0.021213596717549223,
+          0.026537248160982102
+        ]
+      },
+      "paired_delong_gbm_minus_ra": {
+        "delta_auc": 0.0016229897664343392,
+        "standard_error": 0.003774741023099422,
+        "p": 0.667224330722147
+      }
+    },
+    {
+      "train_cutoff": 2010,
+      "calibration_cutoff": 2014,
+      "test_cutoff": 2018,
+      "metrics": {
+        "common_neighbors": {
+          "ap": 0.03708719260422197,
+          "auroc": 0.8813469992984274,
+          "precision_at_100": 0.1,
+          "calibrated": {
+            "brier": 0.0017651025415650328,
+            "ece_quantile_10": 0.0014024461601674434,
+            "mean_prediction": 0.003067235453268575
+          }
+        },
+        "adamic_adar": {
+          "ap": 0.03760194001178675,
+          "auroc": 0.8878754256890237,
+          "precision_at_100": 0.09,
+          "calibrated": {
+            "brier": 0.0017575701774859053,
+            "ece_quantile_10": 0.0014969576070769416,
+            "mean_prediction": 0.0029879609894371477
+          }
+        },
+        "ra": {
+          "ap": 0.0393254796812956,
+          "auroc": 0.9009199383429168,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0017349358359626838,
+            "ece_quantile_10": 0.0019113219256498885,
+            "mean_prediction": 0.0028344140040909693
+          }
+        },
+        "jaccard": {
+          "ap": 0.013201195322229076,
+          "auroc": 0.7664062446125364,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.0017178395192361585,
+            "ece_quantile_10": 0.0011273608313770126,
+            "mean_prediction": 0.0028523608313770128
+          }
+        },
+        "log_degree_product": {
+          "ap": 0.019646134726312724,
+          "auroc": 0.8206364765452289,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.0017133964125307934,
+            "ece_quantile_10": 0.0014634897146643588,
+            "mean_prediction": 0.003188489714664359
+          }
+        },
+        "weighted_cosine": {
+          "ap": 0.010051624722418696,
+          "auroc": 0.7540002881782669,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.00172216577582423,
+            "ece_quantile_10": 0.0012217931373523481,
+            "mean_prediction": 0.00292200511492938
+          }
+        },
+        "ra_supported": {
+          "ap": 0.03829314359435641,
+          "auroc": 0.8714049398255469,
+          "precision_at_100": 0.1,
+          "calibrated": {
+            "brier": 0.0017198842143253813,
+            "ece_quantile_10": 0.002240519354606878,
+            "mean_prediction": 0.0028245504990360216
+          }
+        },
+        "ra_degree_filtered": {
+          "ap": 0.028406242988660367,
+          "auroc": 0.7265546654936288,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0017127136566535133,
+            "ece_quantile_10": 0.001999477998784162,
+            "mean_prediction": 0.0028589954100744605
+          }
+        },
+        "ra_specific": {
+          "ap": 0.027881673835249133,
+          "auroc": 0.721001608208943,
+          "precision_at_100": 0.08,
+          "calibrated": {
+            "brier": 0.0017164016775881397,
+            "ece_quantile_10": 0.0019671658277652807,
+            "mean_prediction": 0.002858025553254534
+          }
+        },
+        "node2vec": {
+          "ap": 0.011203861805952684,
+          "auroc": 0.7587200692934443,
+          "precision_at_100": 0.03,
+          "calibrated": {
+            "brier": 0.001721413474705122,
+            "ece_quantile_10": 0.0018050736336722648,
+            "mean_prediction": 0.0032224579699999547
+          }
+        },
+        "gcn": {
+          "ap": 0.025996457339788788,
+          "auroc": 0.8127613430268663,
+          "precision_at_100": 0.04,
+          "calibrated": {
+            "brier": 0.0017367519198253647,
+            "ece_quantile_10": 0.0014601950994296458,
+            "mean_prediction": 0.003185195099429646
+          }
+        },
+        "transe_one_relation": {
+          "ap": 0.004487748721896419,
+          "auroc": 0.7344129674413,
+          "precision_at_100": 0.01,
+          "calibrated": {
+            "brier": 0.0017219432975253486,
+            "ece_quantile_10": 0.0011607343501531906,
+            "mean_prediction": 0.0028502550372738974
+          }
+        },
+        "drnl_subgraph_gcn": {
+          "ap": 0.004909346744801403,
+          "auroc": 0.7324535185513852,
+          "precision_at_100": 0.0,
+          "calibrated": {
+            "brier": 0.0017221759893933943,
+            "ece_quantile_10": 0.0011343266562794873,
+            "mean_prediction": 0.0028405760632188417
+          }
+        },
+        "gbm": {
+          "ap": 0.031222003202408914,
+          "auroc": 0.8922544015237879,
+          "precision_at_100": 0.09,
+          "calibrated": {
+            "brier": 0.0017052537445110406,
+            "ece_quantile_10": 0.0014099985892581056,
+            "mean_prediction": 0.003134998589258106
+          },
+          "uncalibrated": {
+            "brier": 0.0017235906259554983,
+            "ece_quantile_10": 0.001373394375156331,
+            "mean_prediction": 0.00302887536591495
+          }
+        },
+        "logistic": {
+          "ap": 0.04454473588023714,
+          "auroc": 0.8810797357325445,
+          "precision_at_100": 0.1,
+          "calibrated": {
+            "brier": 0.0016996237123333422,
+            "ece_quantile_10": 0.0015864778680790576,
+            "mean_prediction": 0.0033025769217452927
+          },
+          "uncalibrated": {
+            "brier": 0.0017106101357564172,
+            "ece_quantile_10": 0.0018010681925530701,
+            "mean_prediction": 0.0035125458822067527
+          }
+        },
+        "previous_prevalence": {
+          "calibrated": {
+            "brier": 0.001723464375,
+            "ece_quantile_10": 0.001199999999999999,
+            "mean_prediction": 0.0029250000000000005
+          }
+        }
+      },
+      "filter": {
+        "retained_n": 4840,
+        "retained_positives": 68,
+        "retention": 0.0605,
+        "outcome_recall": 0.4927536231884058,
+        "retained_prevalence": 0.014049586776859505,
+        "prevalence_after_degree_only": 0.013706677109849227,
+        "only_hub_bridges_fraction": 0.9361625,
+        "ap_on_retained": {
+          "ra": 0.06849686279992528,
+          "ra_supported": 0.06709145824972908,
+          "ra_specific": 0.054807661606829115,
+          "gbm": 0.05322077038872469
+        }
+      },
+      "uncertainty": {
+        "replicates": 500,
+        "ap_ci95": {
+          "ra": [
+            0.016614491032307856,
+            0.10317029863618939
+          ],
+          "gbm": [
+            0.017949538401580718,
+            0.07985274872334881
+          ],
+          "gcn": [
+            0.006466451232613339,
+            0.07526901661042132
+          ],
+          "node2vec": [
+            0.005115445537130633,
+            0.04353636117926854
+          ],
+          "ra_specific": [
+            0.009333520567374957,
+            0.08617714135462878
+          ]
+        },
+        "ap_gbm_minus_ra_ci95": [
+          -0.06493249704486051,
+          0.03392861989791077
+        ]
+      },
+      "paired_delong_gbm_minus_ra": {
+        "delta_auc": -0.008665536819128936,
+        "standard_error": 0.006708086692822872,
+        "p": 0.19642484403874777
+      }
+    }
+  ]
+}

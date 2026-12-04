@@ -153,12 +153,8 @@ export const graphQuery = (cutoff: number) =>
 export const candidatesQuery = (cutoff: number) =>
   queryOptions({
     queryKey: ["science", "candidates", cutoff],
-    queryFn: async () => {
-      const { dynamicCutoffBundle, isPublishedCutoff } = await import("./dynamic-cutoff");
-      return isPublishedCutoff(cutoff)
-        ? getJson<{ cutoff_year: number; items: Candidate[] }>(`/data/candidates-${cutoff}.json`)
-        : (await dynamicCutoffBundle(cutoff)).candidates;
-    },
+    queryFn: () =>
+      getJson<{ cutoff_year: number; items: Candidate[] }>(`/data/discovery/${cutoff}.json`),
     staleTime: Infinity,
   });
 

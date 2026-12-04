@@ -1,5 +1,13 @@
 import { z } from "zod";
+export const ReadingSchema = z.object({
+  arm: z.number().int().min(1).max(4),
+  pmid: z.string().regex(/^\d{1,10}$/),
+  excerpt: z.string().trim().min(10).max(220),
+  observation: z.string().trim().min(1),
+  limitation: z.string().trim().min(1),
+});
 export const HypothesisSchema = z.object({
+  readings: z.array(ReadingSchema).max(8).optional(),
   decision: z.enum(["propose", "reject"]),
   documented_evidence: z.string(),
   extrapolations: z.string(),
@@ -49,15 +57,32 @@ export function normalizeHypothesis(value: unknown): unknown {
 const properties = Object.fromEntries(
   Object.keys(HypothesisSchema.shape).map((key) => [
     key,
-    key === "references"
-      ? { type: "array", items: { type: "string", pattern: "^\\d{1,10}$" }, minItems: 1 }
-      : key === "confidence"
-        ? { type: "number", minimum: 0, maximum: 1 }
-        : key === "decision"
-          ? { type: "string", enum: ["propose", "reject"] }
-          : key === "novelty"
-            ? { type: "string", enum: ["alta", "media", "baixa"] }
-            : { type: "string", minLength: 1 },
+    key === "readings"
+      ? {
+          type: "array",
+          maxItems: 8,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["arm", "pmid", "excerpt", "observation", "limitation"],
+            properties: {
+              arm: { type: "integer", minimum: 1, maximum: 4 },
+              pmid: { type: "string" },
+              excerpt: { type: "string", minLength: 10, maxLength: 220 },
+              observation: { type: "string" },
+              limitation: { type: "string" },
+            },
+          },
+        }
+      : key === "references"
+        ? { type: "array", items: { type: "string", pattern: "^\\d{1,10}$" }, minItems: 1 }
+        : key === "confidence"
+          ? { type: "number", minimum: 0, maximum: 1 }
+          : key === "decision"
+            ? { type: "string", enum: ["propose", "reject"] }
+            : key === "novelty"
+              ? { type: "string", enum: ["alta", "media", "baixa"] }
+              : { type: "string", minLength: 1 },
   ]),
 );
 export const hypothesisJsonSchema = {

@@ -1,4 +1,4 @@
-import { bridgeInformation } from "./discovery.ts";
+import { rareBridgeInformation } from "./discovery.ts";
 import type { BundledCorpus, MeshVocabulary } from "./bundled-articles";
 import type { ScienceGraph, Candidate } from "./science-data";
 
@@ -123,7 +123,15 @@ export function planEvidence(
     if (arms.length >= maxEdges) return;
     // Complete a path before exploring more branches; bound branching for browser responsiveness.
     const next = [...(adjacency.get(end) ?? [])]
-      .sort((x, y) => Number(y.i === c) - Number(x.i === c) || y.w - x.w)
+      .filter(
+        (x) => x.i === c || (x.w >= MIN_ARM_ARTICLES && rareBridgeInformation(graph, x.i) > 0),
+      )
+      .sort(
+        (x, y) =>
+          Number(y.i === c) - Number(x.i === c) ||
+          y.w / Math.sqrt(Math.max(1, graph.nodes[y.i]!.deg)) -
+            x.w / Math.sqrt(Math.max(1, graph.nodes[x.i]!.deg)),
+      )
       .slice(0, 32);
     for (const { i } of next) {
       if (
@@ -131,7 +139,7 @@ export function planEvidence(
         (i !== c &&
           (!informative(graph.nodes[i]!.label) ||
             ["Z", "M", "V", "X"].includes(graph.nodes[i]!.cat) ||
-            bridgeInformation(graph, i) <= 0))
+            rareBridgeInformation(graph, i) <= 0))
       )
         continue;
       const ids = index.arm(graph.nodes[end]!.id, graph.nodes[i]!.id);

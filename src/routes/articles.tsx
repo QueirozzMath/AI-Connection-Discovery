@@ -1,9 +1,11 @@
-import { t, getLocale } from "@/lib/ui-language";
+import { t } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { MeshHierarchyExplorer } from "@/components/MeshHierarchyExplorer";
+import { PubmedIndexSearch } from "@/components/PubmedIndexSearch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { indexQuery } from "@/lib/science-data";
 
 export const Route = createFileRoute("/articles")({
@@ -11,8 +13,30 @@ export const Route = createFileRoute("/articles")({
   component: ArticlesPage,
 });
 function ArticlesPage() {
-  const _uiLanguage = useLanguage().language;
+  const en = useLanguage().language === "en";
+  return (
+    <div
+      data-tour="article-explorer"
+      className="mx-auto h-full max-w-[1600px] overflow-auto p-3 sm:p-5"
+    >
+      <h1 className="mb-3 text-xl font-semibold">{en ? "Articles" : "Artigos"}</h1>
+      <Tabs defaultValue="graph">
+        <TabsList aria-label={en ? "Article source" : "Fonte dos artigos"}>
+          <TabsTrigger value="graph">{en ? "Graph corpus" : "Corpus do grafo"}</TabsTrigger>
+          <TabsTrigger value="pubmed">{en ? "Full PubMed index" : "PubMed completo"}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="graph">
+          <GraphArticles />
+        </TabsContent>
+        <TabsContent value="pubmed">
+          <PubmedIndexSearch />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
 
+function GraphArticles() {
   const index = useQuery(indexQuery);
   const [from, setFrom] = useState<number | null>(null);
   const [to, setTo] = useState<number | null>(null);
@@ -38,15 +62,9 @@ function ArticlesPage() {
   const end = Math.max(start, Math.min(max, to ?? max));
   const years = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
-    <div
-      className="mx-auto flex h-full max-w-[1600px] flex-col p-3 sm:p-5"
-      data-tour="article-explorer"
-    >
+    <div className="flex flex-col">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold">
-            <Localized value={"Artigos"} />
-          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             <Localized
               value={" Explore a árvore MeSH e consulte as publicações do corpus no PubMed. "}

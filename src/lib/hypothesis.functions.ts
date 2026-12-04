@@ -1,3 +1,4 @@
+import { RESEARCH_INTENTS, INTENT_LABELS, type ResearchIntent } from "./research-intent.ts";
 import {
   HypothesisSchema as Schema,
   normalizeHypothesis,
@@ -54,6 +55,7 @@ export const checkEvidence = createServerFn({ method: "POST" })
   });
 
 const Input = z.object({
+  research_intent: z.enum(RESEARCH_INTENTS).optional(),
   a: z.string(),
   c: z.string(),
   intermediaries: z.array(z.string().max(200)).max(6),
@@ -67,6 +69,7 @@ const Input = z.object({
 });
 
 export type HypothesisResult = z.infer<typeof Schema> & {
+  research_intent?: ResearchIntent;
   neurico_report?: { name: string; text: string };
   language?: "pt" | "en";
   pair: [string, string];
@@ -145,7 +148,7 @@ export const generateHypothesis = createServerFn({ method: "POST" })
         (arm, i) =>
           `LIGAÇÃO ${i + 1}: ${arm.from} → ${arm.to}\nRecuperação: ${arm.method}\n${fmt(arm.articles)}`,
       ),
-      `Probabilidade estimada pelo modelo de ligação: ${(data.prob * 100).toFixed(1)}%`,
+      `Objetivo de pesquisa: ${INTENT_LABELS[data.research_intent ?? "exploratory"]}. Avalie a adequação e rejeite a premissa se necessário.`,
     ].join("\n\n");
 
     const system = [
@@ -162,6 +165,7 @@ export const generateHypothesis = createServerFn({ method: "POST" })
 
     const shape = [
       "{",
+      '  "readings": array of article-level readings, one per arm. Each object contains arm (1-based integer), pmid, excerpt (one exact continuous phrase of 5 to 16 words from that abstract in its original language, up to 220 characters), observation (the result and study context), limitation (what this study cannot establish). Cite each selected PMID in references.',
       '  "decision": "propose" | "reject",',
       '  "documented_evidence": string com fatos e PMIDs,',
       '  "extrapolations": string com suposições sem suporte direto,',
@@ -187,7 +191,7 @@ export const generateHypothesis = createServerFn({ method: "POST" })
     ].join("\n");
 
     const completion = await askAiJson(
-      `${system}\n\nResponda SOMENTE com um objeto JSON valido nesta forma:\n${shape}\nOUTPUT LANGUAGE: ${data.language === "en" ? "English" : "Portuguese"}. Translate all prose fields; retain enum values. Be concise: use 2–4 specific sentences per prose field, preserving citations, caveats and all required fields.`,
+      `${system}\n\nResponda SOMENTE com um objeto JSON valido nesta forma:\n${shape}\nOUTPUT LANGUAGE: ${data.language === "en" ? "English" : "Portuguese"}. Translate all prose fields; retain enum values. Write an academic referee report. In documented_evidence, analyze each arm separately, identify design, actual observation and methodological limits with inline PMIDs. Compare the strongest observation with the weakest transfer. Explain one rival account and the observation that distinguishes it; state what the available abstracts leave unresolved. Prefer documentary or computational validation. Do not provide operational biological engineering instructions.`,
       context,
       data.ai,
       data.apiKey,
@@ -211,10 +215,29 @@ export const generateHypothesis = createServerFn({ method: "POST" })
       )
     )
       throw new Error("A proposta não cita suporte para todas as ligações. Gere novamente.");
+    const readings = parsed.data.readings ?? [];
+    const clean = (text: string) => text.replace(/\s+/g, " ").trim();
+    for (const reading of readings) {
+      const article = assessment.arms[reading.arm - 1]?.articles.find(
+        (p) => p.pmid === reading.pmid,
+      );
+      if (
+        !article ||
+        !parsed.data.references.includes(reading.pmid) ||
+        !clean(article.abstract).includes(clean(reading.excerpt))
+      )
+        throw new Error("O trecho citado não corresponde ao resumo recuperado para esta ligação.");
+    }
+    if (
+      parsed.data.decision === "propose" &&
+      assessment.arms.some((_, i) => !readings.some((r) => r.arm === i + 1))
+    )
+      throw new Error("A proposta precisa de uma leitura documentada para cada ligação.");
     validateCitations(parsed.data, allowed);
     return {
       ...parsed.data,
       language: data.language,
+      ...(data.research_intent ? { research_intent: data.research_intent } : {}),
       evidence_assessment: assessment,
       pair: [data.a, data.c],
       model: completion.provenance.model,
@@ -314,7 +337,7 @@ export const verifyHypothesis = createServerFn({ method: "POST" })
 const TranslationInput = z.object({
   fields: z
     .record(z.string().max(16000))
-    .refine((v) => Object.keys(v).length > 0 && Object.keys(v).length <= 20),
+    .refine((v) => Object.keys(v).length > 0 && Object.keys(v).length <= 36),
   language: z.enum(["pt", "en"]),
   apiKey: z.string().trim().min(1).max(4096).optional(),
   ai: AiSettingsSchema.optional(),

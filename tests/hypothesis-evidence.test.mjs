@@ -42,6 +42,13 @@ const input = {
   ],
 };
 const output = {
+  readings: [1, 2].map((arm, i) => ({
+    arm,
+    pmid: ["123456", "123457"][i],
+    excerpt: "Evidence Evidence",
+    observation: "Context",
+    limitation: "Unknown",
+  })),
   decision: "propose",
   documented_evidence: "PMID 123456",
   extrapolations: "Assumption",
@@ -92,6 +99,7 @@ function load(status = "ready", response = output) {
           },
         };
       if (id === "./hypothesis-schema") return require("../src/lib/hypothesis-schema.ts");
+      if (id === "./research-intent.ts") return require("../src/lib/research-intent.ts");
       if (id === "./ai-settings") return require("../src/lib/ai-settings.ts");
       if (id === "./ai.server")
         return {
@@ -192,5 +200,18 @@ test("missing fields are identified instead of publishing an incomplete report",
   await assert.rejects(
     load("ready", { ...output, mechanism: undefined, confidence: 45 }).fn(input),
     /mechanism.*confidence/,
+  );
+});
+test("rejects an invented quotation or a quotation attributed to another arm", async () => {
+  const r = output.readings;
+  await assert.rejects(
+    load("ready", { ...output, readings: [{ ...r[0], excerpt: "Invented quotation" }, r[1]] }).fn(
+      input,
+    ),
+    /trecho/,
+  );
+  await assert.rejects(
+    load("ready", { ...output, readings: [{ ...r[0], arm: 2 }, r[1]] }).fn(input),
+    /trecho/,
   );
 });
