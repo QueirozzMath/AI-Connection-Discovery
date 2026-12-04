@@ -1,3 +1,11 @@
+import {
+  pubmedTerm,
+  PUBMED_PAGE_SIZE,
+  PUBMED_SEARCH_WINDOW,
+  type PubmedSearchInput,
+  type PubmedSearchPage,
+} from "./pubmed-search.ts";
+
 let lastRequest = 0;
 let requestQueue = Promise.resolve();
 async function ncbiFetch(url: string) {
@@ -117,4 +125,83 @@ export async function coOccurrenceArticles(
   const q = `"${a}"[MeSH Terms] AND "${c}"[MeSH Terms] AND ("${cutoffYear + 1}"[dp] : "3000"[dp])`;
   const ids = await esearch(q, n);
   return efetch(ids);
+}
+
+/** Page the live NLM index independently of the graph snapshot and experimental cutoffs. */
+export async function searchPubmedIndex(input: PubmedSearchInput): Promise<PubmedSearchPage> {
+  const term = pubmedTerm(input);
+  const search = await ncbiFetch(
+    `${EUTILS}/esearch.fcgi?${withKey({
+      db: "pubmed",
+      term,
+      retstart: String(input.offset),
+      retmax: String(PUBMED_PAGE_SIZE),
+      retmode: "json",
+      sort: "relevance",
+    })}`,
+  );
+  if (!search.ok) throw new Error(`PubMed ESearch HTTP ${search.status}`);
+  const { esearchresult } = (await search.json()) as {
+    esearchresult?: {
+      count?: string;
+      idlist?: unknown[];
+      ERROR?: string;
+      errorlist?: { fieldsnotfound?: string[] };
+    };
+  };
+  if (
+    !esearchresult ||
+    esearchresult.ERROR ||
+    esearchresult.errorlist?.fieldsnotfound?.length ||
+    !/^\d+$/.test(esearchresult.count ?? "") ||
+    !Array.isArray(esearchresult.idlist) ||
+    esearchresult.idlist.length > PUBMED_PAGE_SIZE ||
+    !esearchresult.idlist.every((id) => typeof id === "string" && /^\d+$/.test(id))
+  )
+    throw new Error("Invalid response or unrecognized query field in PubMed.");
+  const ids = esearchresult.idlist as string[];
+  const total = Number(esearchresult.count);
+  const end = input.offset + ids.length;
+  const next =
+    ids.length === PUBMED_PAGE_SIZE && end < Math.min(total, PUBMED_SEARCH_WINDOW) ? end : null;
+  const page: PubmedSearchPage = {
+    term,
+    total,
+    offset: input.offset,
+    next,
+    records: [],
+    retrievedAt: new Date().toISOString(),
+  };
+  if (!ids.length) return page;
+  const summary = await ncbiFetch(
+    `${EUTILS}/esummary.fcgi?${withKey({
+      db: "pubmed",
+      id: ids.join(","),
+      retmode: "json",
+    })}`,
+  );
+  if (!summary.ok) throw new Error(`PubMed ESummary HTTP ${summary.status}`);
+  type Entry = {
+    uid?: string;
+    title?: string;
+    fulljournalname?: string;
+    source?: string;
+    pubdate?: string;
+    error?: string;
+  };
+  const { result } = (await summary.json()) as { result?: Record<string, Entry | undefined> };
+  if (!result || !Array.isArray(result["uids"])) throw new Error("Invalid PubMed summary.");
+  for (const pmid of new Set(ids)) {
+    const item = result[pmid];
+    // Deleted records may disappear between ESearch and ESummary.
+    if (!item || item.error) continue;
+    if (item.uid !== pmid) throw new Error("Invalid PubMed identifier in summary.");
+    page.records.push({
+      pmid,
+      title: item.title?.replace(/<[^>]+>/g, "") || `PMID ${pmid}`,
+      journal: item.fulljournalname || item.source || "",
+      date: item.pubdate || "",
+    });
+  }
+  return page;
 }

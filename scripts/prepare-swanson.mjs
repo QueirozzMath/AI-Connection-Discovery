@@ -1,5 +1,6 @@
+import { researchIntents } from "../src/lib/research-intent.ts";
 import ts from "typescript";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gzipSync, gunzipSync } from "node:zlib";
 import vm from "node:vm";
 
@@ -34,9 +35,37 @@ for (const year of requestedYears.length ? requestedYears : index.cutoffs) {
     mode: "global",
     sampleNodes: 200,
     randomSeed: year,
-    limit: 300,
+    limit: Infinity,
   });
-  const items = pairs
+  // Remove pre-existing links from the complete local incidence table before truncating.
+  const eligible = pairs.filter((pair) => {
+    const first = firstYears.get([graph.nodes[pair.a].id, graph.nodes[pair.c].id].sort().join("|"));
+    return first === undefined || first > year;
+  });
+  const selected = new Set(),
+    bridgeCounts = new Map(),
+    intentCounts = new Map();
+  function keep(pair) {
+    const b = pair.bridges[0];
+    if (selected.has(pair) || (bridgeCounts.get(b) ?? 0) >= 6) return;
+    selected.add(pair);
+    bridgeCounts.set(b, (bridgeCounts.get(b) ?? 0) + 1);
+    for (const intent of researchIntents(graph.nodes[pair.a], graph.nodes[pair.c]))
+      intentCounts.set(intent, (intentCounts.get(intent) ?? 0) + 1);
+  }
+  for (const pair of eligible)
+    if (
+      researchIntents(graph.nodes[pair.a], graph.nodes[pair.c]).some(
+        (id) => (intentCounts.get(id) ?? 0) < 18,
+      )
+    )
+      keep(pair);
+  for (const pair of eligible) {
+    if (selected.size >= 300) break;
+    keep(pair);
+  }
+  const items = eligible
+    .filter((pair) => selected.has(pair))
     .map((pair, rank) => {
       const a = graph.nodes[pair.a],
         c = graph.nodes[pair.c];
@@ -50,21 +79,18 @@ for (const year of requestedYears.length ? requestedYears : index.cutoffs) {
         prob: pair.prob,
         priority: pair.priority,
         bridgeSpecificity: pair.bridgeSpecificity,
-        selection_method: "swanson-rare-bridges-v1",
+        selection_method: "rare-bridges-v2",
         confirmed: first != null && first > year,
         first_year: first,
         lead_time_years: first != null && first > year ? first - year : null,
         intermediaries: pair.bridges.map((b) => graph.nodes[b].label),
-        features: Object.fromEntries(graph.features.map((name, i) => [name, pair.features[i]])),
+        features: {},
       };
     })
     .filter((pair) => pair.first_year == null || pair.first_year > year)
     .map((pair, rank) => ({ ...pair, rank: rank + 1 }));
-  const candidates = { cutoff_year: year, selection_method: "swanson-rare-bridges-v1", items };
-  if (published) writeFileSync(path, JSON.stringify(candidates));
-  else {
-    bundle.candidates = candidates;
-    writeFileSync(path, gzipSync(JSON.stringify(bundle)));
-  }
-  console.log(JSON.stringify({ year, pairs: items.length, top: items[0]?.intermediaries }));
+  const candidates = { cutoff_year: year, selection_method: "rare-bridges-v2", items };
+  mkdirSync("public/data/discovery", { recursive: true });
+  writeFileSync(`public/data/discovery/${year}.json`, JSON.stringify(candidates));
+  console.log(year, items.length);
 }

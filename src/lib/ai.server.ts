@@ -8,6 +8,11 @@ const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
 const OR = "https://openrouter.ai/api/v1";
 const FREE_MODEL = "Meta-Llama-3_3-70B-Instruct";
 const MAX_BODY = 1_000_000;
+// Per-isolate coalescing: repeated clicks/retries share the same free request.
+// Never cache personal credentials or personal-provider results.
+const freeRequests = new Map<string, Promise<{ data: unknown; provenance: AiProvenance }>>();
+let freeNotBefore = 0;
+
 class AiError extends Error {
   constructor(
     public code: string,
@@ -148,7 +153,7 @@ function targets(settings: AiSettings, key?: string): Target[] {
     },
   ];
 }
-function request(target: Target, system: string, prompt: string) {
+function request(target: Target, system: string, prompt: string, schema?: Record<string, unknown>) {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const messages = [
     { role: "system", content: system },
@@ -177,7 +182,12 @@ function request(target: Target, system: string, prompt: string) {
       model: target.model,
       messages,
       stream: false,
-      response_format: { type: "json_object" },
+      response_format: schema
+        ? {
+            type: "json_schema",
+            json_schema: { name: "scientific_hypothesis", strict: true, schema },
+          }
+        : { type: "json_object" },
       ...(target.provider === "openai" ? { max_completion_tokens: 8192 } : { max_tokens: 8192 }),
       ...(target.provider === "openrouter" && target.free
         ? { provider: { max_price: { prompt: 0, completion: 0 }, require_parameters: true } }
@@ -295,27 +305,32 @@ function extract(payload: any, target: Target) {
     );
   }
 }
-export async function askAiJson(
+async function executeAiJson(
   system: string,
   prompt: string,
   raw?: AiSettings,
   apiKey?: string,
+  schema?: Record<string, unknown>,
 ): Promise<{ data: unknown; provenance: AiProvenance }> {
   const settings = AiSettingsSchema.parse(raw ?? {});
   const pool = targets(settings, apiKey);
+  if (settings.mode === "free" && Date.now() < freeNotBefore)
+    throw new Error(
+      `O provedor gratuito atingiu o limite compartilhado. Aguarde ${Math.ceil((freeNotBefore - Date.now()) / 1000)} segundos e tente novamente. Sua conexão foi mantida.`,
+    );
   const attempts: AiAttempt[] = [];
   let last: AiError = new AiError("unavailable", "Nenhum modelo disponível.");
-  for (let i = 0; i < Math.min(2, pool.length === 1 && !pool[0]!.free ? 2 : pool.length); i++) {
+  for (let i = 0; i < Math.min(2, pool.length === 1 ? 2 : pool.length); i++) {
     const target = pool[Math.min(i, pool.length - 1)]!;
     const start = Date.now();
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), target.free ? 65000 : 120000);
+      const timer = setTimeout(() => controller.abort(), target.free ? 180000 : 120000);
       let payload: any;
       try {
         const response = await fetch(target.url, {
           method: "POST",
-          ...request(target, system, prompt),
+          ...request(target, system, prompt, schema),
           signal: controller.signal,
           redirect: "manual",
         });
@@ -329,6 +344,18 @@ export async function askAiJson(
         }
         if (!response.ok) {
           await response.body?.cancel();
+          if (target.free && response.status === 429) {
+            const value = response.headers.get("retry-after");
+            const seconds =
+              value && /^\d+$/.test(value)
+                ? Number(value)
+                : value
+                  ? Math.ceil((Date.parse(value) - Date.now()) / 1000)
+                  : 60;
+            freeNotBefore =
+              Date.now() +
+              Math.min(3600, Math.max(60, Number.isFinite(seconds) ? seconds : 60)) * 1000;
+          }
           throw httpError(response.status);
         }
         payload = await readPayload(response);
@@ -382,11 +409,33 @@ export async function askAiJson(
         code: last.code,
         elapsedMs: Date.now() - start,
       });
+      if (target.free && (last.code === "quota" || last.code === "timeout")) break;
+      if (target.free && !last.retryable && pool.length === 1) break;
       if (!target.free && (!last.retryable || last.code === "timeout" || last.code === "quota"))
         break;
-      if (i === 0 && pool.length === 1 && !target.free)
+      if (i === 0 && pool.length === 1)
         await new Promise((r) => setTimeout(r, 750 + Math.random() * 500));
     }
   }
-  throw new Error(last.message);
+  throw new Error(`${last.message} [${attempts.at(-1)?.provider ?? "api"}: ${last.code}]`);
+}
+
+export async function askAiJson(
+  system: string,
+  prompt: string,
+  raw?: AiSettings,
+  apiKey?: string,
+  schema?: Record<string, unknown>,
+): Promise<{ data: unknown; provenance: AiProvenance }> {
+  const settings = AiSettingsSchema.parse(raw ?? {});
+  if (settings.mode !== "free") return executeAiJson(system, prompt, settings, apiKey, schema);
+  const id = JSON.stringify([system, prompt, schema]);
+  const existing = freeRequests.get(id);
+  if (existing) return existing;
+  const pending = executeAiJson(system, prompt, settings, undefined, schema).finally(() => {
+    freeRequests.delete(id);
+  });
+  // Bound stored dossiers; coalescing is best-effort across Worker isolates.
+  if (freeRequests.size < 8) freeRequests.set(id, pending);
+  return pending;
 }

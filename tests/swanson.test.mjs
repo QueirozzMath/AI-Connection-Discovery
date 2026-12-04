@@ -66,3 +66,8 @@ test("Swanson priority rewards evidence in both arms and is deterministic", () =
     discover(graph, buildAdjacency(graph), opts),
   );
 });
+test("above-decile bridges cannot qualify even below the old absolute coverage ceiling", () => {
+  const graph = fixture();
+  graph.nodes[2].deg = 5;
+  assert.equal(scorePair(graph, buildAdjacency(graph), 0, 1), null);
+});

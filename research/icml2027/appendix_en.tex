@@ -1,0 +1,161 @@
+\section{Research Release and Algorithm Scope}
+The generalized search and provider-injected agent interface are implemented in \code{pipeline/recombination.py}, with tests in \code{tests/test\_recombination.py} and an integration guide in {\small\nolinkurl{docs/ANCHORED_EXPLORATION.md}}. The research branch is \code{research/anchored-exploration}, commit {\small\nolinkurl{3203d8eaf81f91566b7798db149413c2886c8371}}. The following appendices document the earlier application baseline separately. Neither the website nor its main branch was changed by this research release.
+
+\section{Implemented System}
+\subsection{Corpus and Graph Construction}
+The audit fixes the repository's \code{main} snapshot to commit \auditsha{}. Metadata report 105,051 articles from 1985--2025, a 2026 MeSH vocabulary of 31,110 descriptors and 267,012 terms, and 16,659 descriptors occurring in the corpus. These are repository metadata, not a newly verified PubMed census. The corpus is a stratified sample by year and MeSH branch. Vocabulary coverage must not be confused with empirical graph coverage.
+
+The corpus pipeline aggregates pair counts by year and records first observed co-occurrence. In \code{build\_from\_corpus.py}, articles with more than 25 distinct descriptors contribute to node counts but are skipped for pair construction. Default graph eligibility requires 12 publications; offline candidates require at least three common neighbors and are capped at 120,000. These choices change the candidate population and must be included in reproducibility manifests and sensitivity analyses.
+
+The implementation has three distinct paths. The corpus pipeline trains histogram gradient boosting and standardized logistic regression on 14 features. It exports GBM-ranked candidate files and metrics, but exports logistic parameters for interactive inference. Browser discovery uses those coefficients and a separate heuristic priority. The older \code{build\_mesh\_graph.py} uses a random pair split within a cutoff and is not interchangeable with the corpus pipeline's temporal split. A paper must identify which path produced each result.
+
+\subsection{Predictive Features and Discovery Priority}
+For neighbors $\Gamma(u)$ and common neighbors $I=\Gamma(u)\cap\Gamma(v)$, features comprise common-neighbor count, a modified Adamic--Adar sum $\sum_{b\in I}1/\log(d_b+1.5)$, resource allocation $\sum_{b\in I}1/d_b$, Jaccard overlap, log preferential attachment, log-weighted profile cosine, log total and maximum bottleneck support, degree ratio, same MeSH branch, normalized tree distance, minimum and maximum publication growth, and a drug--disease category indicator. Interactive inference computes
+\begin{equation}
+\widehat p(u,v)=\sigma\!\left(\beta_0+\sum_{j=1}^{14}\beta_j\frac{x_j-\mu_j}{s_j}\right).
+\end{equation}
+The corpus training path uses $s_j=\operatorname{sd}(x_j)+10^{-6}$; browser code protects zero scales. The outputs require out-of-time calibration before being interpreted probabilistically.
+
+The browser additionally removes generic or highly prevalent endpoints and bridges, restricts endpoint categories, and excludes pairs with profile cosine above 0.65. For a permitted bridge $b$, define specificity $I_b$ as the product of linearly decreasing degree coverage and publication prevalence factors, with exclusion thresholds 0.18 and 0.12. It calculates
+\begin{equation}
+\begin{gathered}
+a_b=\min\{w_{ub}/n_u,w_{vb}/n_v\},\quad m_b=\min(w_{ub},w_{vb}),\\
+q_b=I_b\sqrt{a_b}(1-e^{-m_b/2}).
+\end{gathered}
+\end{equation}
+For the three best bridges, $z=\sum_{i=1}^3q_{b_i}/i$. The priority is
+\begin{equation}
+\begin{gathered}
+h=(1-e^{-4z})(0.45+0.55\delta),\\
+r(u,v)=\min\{1,h(1-\cos(u,v))^3\}.
+\end{gathered}
+\end{equation}
+where $\delta$ is capped tree separation with an additional cross-branch bonus. Interactive ordering uses $r$ first, best-bridge specificity second, and $\widehat p$ third. Thus the current product does \emph{not} primarily rank by predicted probability. These hand-set constants have not been shown optimal and are explicitly ablated in the proposed evaluation.
+
+\subsection{Evidence Retrieval and Abstention}
+For a chosen pair, the system seeks A--B--C paths, or explicitly exploratory paths with three or four edges. Local path enumeration is bounded; it excludes generic bridges and discounts longer paths by $2/L$ for $L$ edges. Server-side retrieval first validates corpus PMID hints against both descriptors, then tries MeSH and title/abstract alias queries, preserving the recovery method. Unknown or post-cutoff publication years are rejected. Each edge retains at most eight retrieved records.
+
+Generation requires at least two distinct PMIDs with abstracts of at least 80 characters per edge, plus at least $L+1$ unique PMIDs across a path. This is an operational availability rule, not independent replication: two papers may report the same cohort or repeat the same unsupported claim. The server repeats the gate at generation time; network errors are distinguished from insufficient evidence. Successful retrievals are cached briefly, while outages are not cached as absence.
+
+\subsection{Scientific Roles and Output Validation}
+The current generation function makes one structured LLM request. Its instructions combine proposing a mechanism, separating evidence from extrapolation, checking context, criticizing the proposal, and defining a test. These are roles within a single completion, not independently communicating agents. A separate user-triggered verification call examines later literature. The output schema includes a propose/reject decision, documented evidence, extrapolations, context compatibility, contradictions, hypothesis, mechanism, bridge reasoning, prediction, experiment, applications, next steps, skeptic critique, confidence, novelty, innovation value, falsification, and limitations.
+
+Every cited PMID must belong to the supplied dossier; accepted proposals must reference support for every edge. Citation membership does not establish that a source entails a claim. Context comparison and causal interpretation remain model-generated judgments requiring expert review. Provider identity and cutoff are preserved; the inspected source does not establish which provider is live in production.
+
+The new research module provides separately logged scientific roles; its live-provider and web-application integration remain separate from this pinned baseline.
+
+
+\section{Archived Diagnostics and Audit Findings}
+Table~\ref{tab:archive} transcribes versioned JSON artifacts. We did not rerun training, regenerate candidates, or independently reproduce the intervals. The records use varying post-cutoff horizons ending in 2025, so they are not directly comparable estimates of a fixed-horizon task.
+
+\begin{table}[h]
+\caption{Archived link-prediction diagnostics, not validated hypothesis quality. Each cutoff has 120,000 sampled candidates. RA: resource allocation. P@100: GBM precision.}
+\label{tab:archive}
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule Cutoff & Positives & GBM AUC & RA AUC & P@100\\\midrule
+2006 & 2369 & .8751 & .8671 & .34\\
+2010 & 1256 & .8520 & .8569 & .12\\
+2014 & 632 & .8392 & .8586 & .04\\
+2018 & 228 & .8080 & .8489 & .02\\\bottomrule
+\end{tabular}
+\end{table}
+
+RA exceeds GBM AUC in three of four artifacts. In 2018, GBM has P@10 of zero and P@100 of 0.02 despite AUC 0.8080. Its archived Brier score is 0.002428; always predicting zero would give 228/120000 = 0.001900 on those labels. This comparison does not recommend the zero predictor for ranking; it shows why a small absolute Brier score alone is insufficient evidence of useful calibration under extreme imbalance. The recorded 16 later-observed pairs among the top 500 are bibliographic observations, not 16 verified scientific mechanisms.
+
+The source audit identifies four barriers to prospective claims. First, the corpus pipeline computes publication growth and node eligibility at the evaluation cutoff and reuses them for the earlier training graph: for the 2018 evaluation, the training graph ends in 2012, but these features can use 2013--2018 data. That contaminates the historical training simulation, though it is not itself use of 2019--2025 test labels. Second, dynamic cutoffs reuse the nearest published model, which can come from a later cutoff. Third, exported graphs discard weak edges and cap edges for rendering; a missing visual edge can be present in the analytical graph, and recomputed features need not match training. Fourth, the 2026 ontology and current PubMed retrieval do not reconstruct the vocabulary and indexing state available at each historical date.
+
+These findings motivate corrected experiments. The archived values are useful diagnostics but cannot establish state-of-the-art performance, prospective novelty, or the effectiveness of a graph-to-agent pipeline. No head-to-head agent results are available in the inspected artifacts.
+
+
+\section{Implementation Provenance}\label{app:audit}
+The historical audit uses a frozen source snapshot. The accompanying evaluation records hashes of the corpus and vocabulary.
+
+\begin{table}[h]
+\caption{Traceability of implementation claims. Paths are relative to the pinned repository. Source inspection establishes behavior in code, not successful live execution.}
+\centering\small
+\begin{tabularx}{\textwidth}{p{.44\textwidth}X}
+\toprule Source & Supported observation\\\midrule
+\code{public/data/corpus-stats.json} & Sample size, year range, vocabulary counts, and observed descriptor count.\\
+\code{pipeline/build\_from\_corpus.py} & Annual pair construction, 14 features, rolling split, GBM/logistic training, visual export limits.\\
+\code{pipeline/build\_mesh\_graph.py} & Separate legacy pipeline with random pair split; not equivalent evaluation.\\
+\code{src/lib/discovery.ts} & Interactive logistic score, bridge specificity, heuristic priority, filters and sorting order.\\
+\code{src/lib/dynamic-cutoff.ts} & Nearest exported model reuse and dynamic graph reconstruction.\\
+\code{src/lib/evidence.ts} & Bounded path search and operational evidence assessment.\\
+\code{src/lib/evidence.server.ts} & PMID retrieval, date checks, source-method tracking, cache and server gate.\\
+\code{src/lib/hypothesis.functions.ts} & Single generation call, structured output, citation checks, separate later-literature verification.\\
+\code{public/data/metrics-YYYY.json} & Archived diagnostics for 2006, 2010, 2014 and 2018.\\
+\code{pipeline/EVIDENCE\_POLICY.md} & Documented scope and rationale of bibliographic thresholds.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The inspected main tree contains a SQLite-backed optional map service and static JSON artifacts. It does not establish that a DuckDB/Parquet engine, full PubMed baseline, embeddings service, NeuriCo integration, or independent multi-agent orchestration is deployed. Earlier development plans must not be merged into the implementation description without inspecting the corresponding source revision. UI visualization in 2D/3D and language translation assist exploration but are not evidence of predictive performance.
+
+\section{Reproducible Algorithm Contract}
+\begin{algorithm}[h]
+\caption{Proposed temporally controlled evaluation wrapper}
+\begin{algorithmic}[1]
+\REQUIRE Corpus snapshots, origin $t$, horizon $\Delta$, budget $B$, frozen policy
+\STATE Build $G_t$ using only records and metadata eligible at $t$.
+\STATE Fit selector on earlier origins with outcomes available by $t$.
+\STATE Form candidates with no direct analytical edge; log exclusions.
+\STATE Rank or sample with a preregistered selector; log all scores.
+\FOR{candidate $(u,v)$ while budget remains}
+\STATE Retrieve dated edge evidence; account for retrieval cost.
+\IF{evidence gate fails}
+\STATE Record insufficiency or outage separately; continue.
+\ENDIF
+\STATE Generate with frozen model and prompt; log all inference cost.
+\STATE Check schema, citation membership, and per-edge citation coverage.
+\STATE Preserve proposal, rejection, or error without hidden retries.
+\ENDFOR
+\STATE Freeze outputs before exposing any post-$t$ documents.
+\STATE Obtain blinded expert assessments; evaluate future links separately.
+\STATE \textbf{Return:} All attempts, hypotheses, abstentions, costs, and provenance.
+\end{algorithmic}
+\end{algorithm}
+The wrapper is a protocol to implement, not a claim that the application currently enforces every temporal constraint. A future release should record corpus and prompt hashes, model revision, provider, temperature, seed when supported, input/output tokens, latency, retries, graph version, path IDs, retrieval queries, retrieved dates, failure category, and per-claim sources. API credentials must never enter experiment logs.
+
+\section{What Each Comparison Can Establish}
+\begin{table}[h]
+\caption{Prior-art positioning. These are methodological contrasts, not matched performance comparisons.}
+\centering\small
+\begin{tabularx}{\textwidth}{p{.18\textwidth}p{.35\textwidth}X}
+\toprule Line of work & Relevant overlap & Question remaining for this project\\\midrule
+MeSH link prediction & Supervised and heuristic prediction over biomedical co-occurrence \citep{kastrin2016}. & Does a selector improve downstream hypothesis utility, not only future co-indexing?\\
+ResearchLink & Prediction using scientific graph, text and bibliometric features \citep{researchlink2025}. & What additional benefit comes from dated PMID evidence and abstention?\\
+SciAgents & Graph-conditioned scientific multi-agent hypothesis development \citep{sciagents2024}. & Does temporal prioritization beat path sampling at fixed cost?\\
+GraphRAG & Graph-indexed retrieval and synthesis \citep{graphrag2024}. & Does explicit prediction improve discovery beyond retrieval alone?\\
+EO-Agents & Learned graph pair selection before filtering, generation and judging \citep{eoagents2026}. & Can the biomedical evidence gate yield a measurable incremental gain?\\
+Hakken & Temporal biomedical relation prediction with explanations \citep{hakken2026}. & What is gained or lost by a lightweight co-occurrence substrate and auditable evidence contract?\\
+AI co-scientist & Iterative generation, critique and ranking \citep{coscientist2025}. & Is preselection useful under the same total inference budget?\\
+HypoAgent & Agentic refinement of logical KG explanations \citep{hypoagent2026}. & How does forecasting unobserved literature links differ from explaining observed entity sets?\\\bottomrule
+\end{tabularx}
+\end{table}
+
+A matched comparison must share corpus, information cutoff, candidate eligibility, backbone model and resource accounting. If a competitor cannot be reproduced, report an inspired baseline with its deviations; never relabel an approximate reimplementation as the original system. Report extraction and indexing costs for native graph methods as well as per-query inference. Keep the number of generated hypotheses and acceptance denominators visible, since high average quality after discarding most outputs can conceal poor yield.
+
+\section{Review Rubric and Missing Experiments}
+The proposed human rubric uses ordinal scores from 0 (absent or incorrect), 1 (weak), 2 (adequate), to 3 (strong) for evidence entailment, context compatibility, mechanism coherence, testability and novelty. A provisional acceptance rule requires at least 2 on the first four dimensions, no fabricated source, and no unresolved fatal contradiction. Reviewers also record global usefulness and whether novelty is unassessable. These thresholds are proposals to calibrate in a pilot before locking the study, not validated measurement instruments. Include at least two independent reviewers per item and a separate adjudicator for major disagreements.
+
+No results currently fill the central experimental matrix: random versus learned versus heuristic selection; text versus graph representation; one call versus independent agents; evidence gate on versus off; score shown versus hidden. Every cell must report generated, rejected, invalid and reviewed counts, aggregate tokens/cost, and uncertainty intervals. A small hand-selected showcase cannot replace this matrix. Historical Swanson examples may serve as interface sanity checks, but their notoriety makes them weak evidence of novel discovery by pretrained models.
+
+
+\section{Four-Year Forecast Benchmark}\label{app:fixed}
+Training, calibration and evaluation use distinct temporal origins. Negatives are sampled from absent pairs, with labels determined only during the ensuing four years. For the last origin, 138 of 80,000 pairs acquired a co-indexing. We evaluate average precision (AP), which weights precision by increments in recall. Results are conditional on this sampled corpus and modern descriptor mapping. The specific-bridge RA ablation changes admissible intermediaries and requires support in both arms. It isolates a design choice and is not the full application ranking.
+\begin{center}\begin{tabular}{lrrrr}\toprule
+Method (AP) & 2006 & 2010 & 2014 & 2018 \\\midrule
+Resource allocation & .0541 & .0365 & .0338 & .0393 \\
+Specific-bridge RA & .0349 & .0210 & .0188 & .0279 \\
+Gradient boosting & .0484 & .0387 & .0342 & .0312 \\
+Logistic regression & .0587 & .0456 & .0341 & .0445 \\
+GCN & .0373 & .0271 & .0196 & .0260 \\
+node2vec & .0149 & .0116 & .0101 & .0112 \\TransE (single relation) & 0.0158 & 0.0108 & 0.0087 & 0.0045 \\
+DRNL subgraph GCN & 0.0130 & 0.0083 & 0.0087 & 0.0049 \\
+\bottomrule
+\end{tabular}\end{center}
+These methods share the evaluation pairs at each origin. Training on retrospective snapshots and post hoc comparison of methods limits generalization. High-degree bridges remain informative about later indexing. Whether removing them improves expert-rated novelty or usefulness requires blinded evaluation. The machine-readable results also contain calibration, candidate coverage and provenance.
+\paragraph{Recent comparators.}
+ConceptDrift integrates spatial, temporal and semantic changes in biomedical concepts (doi:10.1093/bioinformatics/btaf563). SciMuse compared graph-conditioned ideas with a titles-only baseline in an expert study and found no improvement in interest from supplying concept pairs (doi:10.1073/pnas.2611349123). This motivates matching the evidence budget across generation conditions and scoring interest separately from subsequent co-indexing.
+
+At each origin the paired vertex-bootstrap interval for the GBM minus resource allocation AP included zero. Platt calibration on the preceding period reduced GBM Brier score at all four origins. The evaluation archive gives per-model calibration, paired DeLong covariance-based comparisons and 500-replicate intervals. The DRNL baseline uses a mean graph readout and is an adaptation of SEAL. TransE uses a single symmetric co-indexing relation.

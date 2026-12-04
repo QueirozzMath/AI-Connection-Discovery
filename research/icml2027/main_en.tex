@@ -1,0 +1,162 @@
+\input{preamble}
+
+\renewcommand{\today}{26 November 2026}
+\begin{document}
+\twocolumn[
+\icmltitle{AI Connection Discovery: Anchored Exploration of Knowledge Networks with Scientific Multi-Agent Systems}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{usp}
+\end{icmlauthorlist}
+\icmlcorrespondingauthor{Anonymous Author}{anonymous@example.org}
+\icmlaffiliation{usp}{Anonymous Institution}
+\icmlkeywords{scientific discovery, knowledge graphs, link prediction, literature-based discovery, AI scientists}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\hypersetup{pdfsubject={Methodological preprint draft; not submitted or accepted}}
+\begin{abstract}
+Scientific discovery depends not only on evaluating ideas, but on deciding which combinations of knowledge deserve consideration. Language-model agents can articulate mechanisms and design tests, yet their search requires an explicit policy for traversing familiar and unfamiliar scientific territory. We propose AI Connection Discovery, a framework in which a temporal knowledge network serves as a shared search space and evidence interface for a multi-agent research system. The method generalizes A--B--C literature-based discovery to bounded paths, intermediate targets, and candidate subgraphs that combine documented support with a limited number of explicitly hypothetical links. Motivated by research on conventionality and atypical recombination, we separate evidential grounding, structural atypicality, predicted link formation, and portfolio diversity rather than treating them as interchangeable measures of novelty. Specialized agents develop competing mechanisms, critique context transfer, and specify discriminating experiments over the selected evidence. We provide an executable research prototype and formulate a controlled evaluation of useful novelty, coverage, and inference cost. In four fixed-horizon tests of 80,000 previously unlinked pairs each, suppressing common bridges reduced average precision for future co-indexing. The trade-off motivates a separate evaluation of expert-rated hypotheses.
+\end{abstract}
+
+\section{Introduction}
+A scientific idea can be difficult to discover even when its ingredients are already known. Relevant observations may be distributed across disciplines that use different vocabularies, study different organisms, or evaluate different outcomes. Researchers must choose where to search under constraints on attention, expertise, resources, and institutional incentives. A system that helps articulate a hypothesis after its key connection has been supplied addresses only part of this problem. The complementary problem is to expose a useful connection that would otherwise remain outside the searcher's immediate neighborhood.
+
+Network studies of biomedical research associate problem selection with persistent preferences for established knowledge and show how local exploration can differ from efficient collective exploration \citep{foster2015,rzhetsky2015}. These findings motivate a computational research question: \emph{can an explicit policy over a knowledge network broaden the scientific possibilities considered by language-model agents while preserving enough support to produce testable hypotheses?} We treat this as an exploration problem, not simply a task of producing fluent research proposals.
+
+Knowledge networks and multi-agent systems provide complementary capabilities. A graph exposes neighborhoods, bridges, missing relations, alternative routes, and source provenance. Agents can examine what those structures mean: whether two studies concern compatible contexts, whether a proposed transfer has a mechanism, what alternative explains the observations, and which experiment would distinguish them. Their relationship is therefore more than retrieval followed by summarization. The graph defines candidate research directions; agents interpret and challenge them; bounded requests for additional evidence can revise the research agenda.
+
+We develop this relationship through \method{}, initially grounded in PubMed articles and stable MeSH descriptors. Our design hypothesis is \emph{anchored exploration}: an unusual connection is most useful when embedded in a sufficiently well-supported reasoning structure. We do not equate unusual combinations with true mechanisms. Rather, the framework makes the balance between established support and exploratory links an inspectable, adjustable component of the method.
+
+The paper contributes (1) a generalized A--B--C search formulation that promotes intermediate nodes to research targets and keeps speculative links separate from observations; (2) an operational policy combining grounding, atypicality, and diversity to allocate agent attention; and (3) an executable research interface for independent mechanism proposals, criticism, and experimental design. A controlled evaluation protocol connects these components to measurable hypotheses about useful novelty. The current release establishes implementation behavior; scientific effectiveness remains the target of the proposed experiments.
+
+\section{Foundations and Related Work}
+\paragraph{Discovery through disconnected literatures.}
+Swanson's A--B--C formulation links two literatures through a shared intermediate concept \citep{swanson1986}. MeSH co-occurrence link prediction provides a natural computational substrate \citep{kastrin2016}; scientific knowledge-graph hypothesis generation also integrates graph, textual, and bibliometric signals \citep{researchlink2025}. Our extension asks which \emph{paths and intermediate targets} deserve agent investigation, including paths with an explicit unresolved step. Multi-hop traversal alone is not a novelty claim: the research object is the combined search policy, evidence contract, and downstream evaluation.
+
+\paragraph{Conventionality and atypical combinations.}
+\citet{uzzi2013} associate highly cited work with strong conventional foundations and a tail of unusual combinations. Their measure compares journal co-citations with randomized networks. We adapt the principle to article--descriptor incidence, not the original measurement unit. Citation impact is not biological truth or disruption, and an observational association does not establish a universal optimal mixture. Our hypothesis is that a controlled amount of structural atypicality can complement evidential support; its value must be measured against grounded-only and novelty-only policies.
+
+\paragraph{Graphs and scientific agents.}
+SciAgents combines graph reasoning with scientific multi-agent development \citep{sciagents2024}. EO-Agents uses graph-based selection before agent filtering, generation, and judgment \citep{eoagents2026}. Hakken studies prediction of future biomedical discoveries with explanations \citep{hakken2026}. These provide direct methodological foundations. Our proposed emphasis is the joint evaluation of intermediate-target expansion, bounded speculation, and evidence-conditioned agent disagreement. We do not establish that no earlier system contains any one of these ingredients.
+
+GraphRAG studies graph-supported retrieval and synthesis \citep{graphrag2024}; compressed graph context raises the related question of which graph facts matter \citep{compressive2026}. AI co-scientist develops iterative scientific reasoning \citep{coscientist2025}, while AI Scientist and its second version emphasize research workflows and experimental execution \citep{aiscientist2024,aiscientistv2}. MOOSE-Chem addresses hypothesis rediscovery in chemistry \citep{moose2025}, and HypoAgent studies agentic refinement of abductive explanations \citep{hypoagent2026}. Together these works make possible a modular research program: improved selectors can be paired with improved agents without conflating their effects.
+
+\section{Problem: Allocating Attention over a Knowledge Network}
+Let $D_t$ be the documents eligible at time $t$, and $M(d)$ the descriptors of document $d$. The initial analytical graph $G_t=(V_t,E_t)$ uses
+\begin{equation}
+ \begin{gathered}w_t(u,v)=\sum_{d\in D_t}\ind\{u,v\in M(d)\},\\ E_t=\{(u,v):w_t(u,v)>0\}.\end{gathered}
+\end{equation}
+The graph is a source-linked \emph{knowledge network}: its edges initially represent co-indexing, not typed causal claims. A later relation layer can add direction, polarity, organism, tissue, intervention, and source statements. This distinction matters because even a completely observed path is only a candidate explanation until its context and semantics have been assessed.
+
+A research candidate is $h=(u,v,H,U)$, where $(u,v)\notin E_t$ is the target connection, $H$ is a connected support structure, and $U$ contains explicitly hypothetical links used within it. The absent target is the hypothesis under investigation; internal speculative links in $U$ are \emph{additional} assumptions. A search policy chooses a portfolio $S$ under budget $B$:
+\begin{equation}
+ \begin{gathered}
+ \max_{S}\ \sum_{h\in S}\widehat{U}(h)+\lambda\operatorname{Div}(S),\\
+ \text{s.t.}\quad\sum_{h\in S}c(h)\le B.
+ \end{gathered}
+\end{equation}
+Here utility is a research objective, not an observed outcome available at selection time. We approximate it using transparent structural scores and later evaluate it with blinded expert judgments. Cost includes search, evidence retrieval, model calls, and failed attempts.
+
+Four signals remain distinct: \textbf{grounding} measures available support for a path; \textbf{atypicality} measures rarity relative to a specified network null; \textbf{forecastability} estimates later literature linkage; and \textbf{diversity} measures redundancy within the selected portfolio. High forecastability can favor the field's expected next steps. A discovery-oriented policy should retain a separately controlled exploration component rather than discard every low-probability connection.
+
+\section{Generalizing A--B--C through Anchored Exploration}
+\subsection{Paths, Intermediate Targets, and Explicit Gaps}
+Classical A--B--C is the length-two case of a simple path $p=(v_0,\ldots,v_L)$. We enumerate paths up to $L_{\max}$ and a finite state budget. Every contiguous segment $(v_i,\ldots,v_j)$ with $j-i\ge2$ and absent endpoint relation becomes a candidate. Thus A--B--C--D yields A--C, B--D, and A--D when absent. B and C are not permanently relegated to supporting roles: the method can select a question involving either as an endpoint. Multiple paths for the same target form an evidence bundle; the prototype selects a representative path per target, while multi-path aggregation is a subsequent extension.
+
+Let $O(p)$ be documented path edges and $U(p)$ be internal hypothetical edges. We require
+\begin{equation}
+ |O(p)|\ge2,\quad |U(p)|\le k,\quad
+ \frac{|U(p)|}{|O(p)|+|U(p)|}\le\rho.
+\end{equation}
+The prototype uses $L_{\max}=4$, $k=1$, and $\rho=1/3$ as revisable engineering defaults. These are not values inferred from \citet{uzzi2013}. Proposed links can come from semantic retrieval, analogy, a learned selector, or an agent suggestion, but must resolve to existing concept identifiers. They are supplied explicitly and never inserted into the observed graph.
+
+For example, documented A--B and C--D can support examination of A--B--C--D when B--C is explicitly proposed. The agent must explain and test B--C as an unresolved step. If that step fails, the compound A--D mechanism may fail even when both documented arms remain valid. In contrast, A--B--C--D with all three edges observed tests the transfer across contexts without an internal missing edge. Both cases differ from inventing a fully unsupported chain.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},arr/.style={-{Latex},thick}]
+\node[draw,circle] (a) at (0,0) {A};\node[draw,circle] (b) at (1.7,0) {B};
+\node[draw,circle] (c) at (3.4,0) {C};\node[draw,circle] (d) at (5.1,0) {D};
+\draw[thick] (a)--node[above,font=\scriptsize]{evidence}(b);
+\draw[dashed,thick] (b)--node[above,font=\scriptsize]{proposal}(c);
+\draw[thick] (c)--node[above,font=\scriptsize]{evidence}(d);
+\draw[arr] (a) to[bend right=30] node[below,font=\scriptsize]{target hypothesis} (d);
+\end{tikzpicture}
+\caption{An illustrative candidate with one explicitly unresolved internal link. Solid edges denote bibliographic support, not causal certainty. Intermediate concepts can become targets in other admissible paths.}
+\end{figure}
+
+\subsection{Measuring Grounding and Atypicality Separately}
+For observed edges, $n_e$ counts distinct source articles. A conservative structural grounding proxy uses the weakest supported arm:
+\begin{equation}
+ G(p)=1-\exp\{-\min_{e\in O(p)}n_e/2\}.
+\end{equation}
+Before generation, the prototype requires two distinct articles with usable abstracts per observed arm and at least $|O(p)|+1$ distinct articles overall. These floors establish source availability, not independent replication or semantic entailment. A speculative arm receives no fabricated evidence and is listed separately.
+
+To estimate combinational typicality, we randomize the article--descriptor incidence matrix through within-year bipartite edge swaps that preserve each article's descriptor count and each descriptor's yearly frequency. For each concept pair,
+\begin{equation}
+ z_t(u,v)=\frac{w_t(u,v)-\mu_t^{\mathrm{null}}(u,v)}{\sigma_t^{\mathrm{null}}(u,v)}.
+\end{equation}
+Zero null variance yields an undefined score, not infinite novelty. Across all unordered pairs in a path's node set, define $C(p)$ as the upper median of defined $z$ values and $T(p)$ as the empirical lower 10\% quantile using index $\lfloor .1(m-1)\rfloor$ for $m$ defined values. The implementation reports coverage because undefined values can change interpretation. Small paths provide a coarse tail statistic; a future evidence-bundle version should assess its stability.
+
+Our initial heuristic is deliberately reproducible:
+\begin{equation}
+\begin{split}
+R(p)={}&G(p)+.25\,[C(p)/3]_0^1[-T(p)/3]_0^1\\
+ &-.1(L-2)-.5|U(p)|,
+\end{split}
+\end{equation}
+where $[x]_0^1$ clips to $[0,1]$ and an unavailable statistic contributes zero to its bonus. The product rewards atypicality only when accompanied by positive conventionality. It is a design choice to compare with additive, learned, and Pareto-based policies, not a fitted law or probability. Null chains use finite swap effort; convergence and sensitivity to randomization must precede substantive interpretation.
+
+\subsection{Selecting a Diverse Research Portfolio}
+A greedy selector chooses the next path by $R(p)-\lambda\max_{q\in S}J(V(p),V(q))$, where $J$ is node-set Jaccard similarity; it then excludes duplicate endpoint targets. The prototype uses $\lambda=.3$ and an item-count budget. A token-aware scheduler is proposed for the full cost-constrained objective. This policy discourages repeatedly sending closely related questions to the agents, but does not guarantee globally optimal coverage. Beam limits, seed selection, and alphabetical tie breaking are logged and require sensitivity checks because bounded search itself introduces bias.
+
+\section{Knowledge Networks as an Interface for Multi-Agent Research}
+The graph exposes a \emph{shared evidence interface}; the agent system supplies differentiated scientific operations. Two initial agents independently receive the same dossier: a mechanism proposer and an alternative-mechanism proposer. The latter includes a null explanation and does not see the former's output. A skeptic then receives both and examines incompatible contexts, unsupported transfers, and the weakest link. An experimental designer specifies a comparator, measurable outcome, and falsifier that distinguish competing mechanisms. Finally, a synthesis agent preserves disagreements and produces a provisional research proposal.
+
+This organization supports useful diversity through different tasks and information access, rather than merely assigning different names to sections of one answer. It does not ensure statistical independence, since agents may share a model and training data. A common dossier prevents divergent citation sets from masquerading as independent confirmation. Each call has a role, validated response schema, and allowed citation set; membership checks are necessary but do not establish entailment. Human review remains the scientific adjudicator.
+
+The experimental Python interface executes these five roles as separate provider-injected calls, stops on budget exhaustion or invalid output, and records outputs. It makes no provider choice or paid request by default. The existing web application uses a single generation call with several scientific roles; the new research module is therefore a separately testable orchestration path. Token accounting, live-provider integration, and automated counterevidence retrieval remain integration tasks. Evidence requests can eventually return to the selector as bounded search actions; this closed loop is proposed rather than claimed as deployed.
+
+Why use a graph before invoking agents? It makes structural alternatives enumerable and inspectable, supports interventions on bridge choice, and allows selection without generating a complete proposal for every pair. Dense retrieval remains useful for finding semantic analogies; lexical retrieval is useful for exact evidence; both can supply graph expansion. Graphs are especially useful when the question involves relationships distributed across documents. They can be harmful when indexing is sparse, context is lost, or hubs dominate. We therefore test the graph's added value with identical documents shown as text, as paths, and with shuffled topology.
+
+\section{Research Prototype and Evaluation}
+\subsection{Implementation and Reproducibility}
+The PubMed--MeSH application provides graph construction, link features, evidence retrieval, and hypothesis reporting. The new standard-library research module accepts its JSONL corpus schema, removes duplicate identifiers, rejects conflicting record versions, builds a cutoff graph, enumerates generalized candidates, estimates the null, selects a portfolio, and exports evidence dossiers. A strict mode requires availability years; otherwise the output explicitly reports publication-year filtering only. Neither mode reconstructs missing historical indexing information.
+
+Twelve synthetic unit tests pass for temporal filtering, duplicate and conflicting records, intermediate targets, nonedge checks against the full graph, speculative-link limits, deterministic bounded search, null-score degeneracy, dossier gates, independent initial calls, invalid citations, call limits, and duplicate-target removal. These establish engineering properties, not improved scientific discovery. The prototype is intended to make the proposed method concrete and reproducible while the following study is prepared.
+
+\subsection{Research Questions and Experimental Matrix}
+\textbf{RQ1: useful exploration.} Does intermediate-target expansion increase the number and thematic coverage of expert-acceptable hypotheses relative to A--B--C under the same total budget? Compare two-hop search, observed multi-hop search, and bounded-speculation search, reporting both candidate-pool size and the fraction actually investigated.
+
+\textbf{RQ2: grounded atypicality.} Does conditioning atypicality on support outperform grounding alone, atypicality alone, link-probability ranking, and uniform sampling? Vary $k$, $\rho$, $L_{\max}$, null model, and portfolio penalty. Equalize seed sets and corpus access. Separate the effect of larger search spaces from the effect of better ranking by resampling equal-sized pools.
+
+\textbf{RQ3: agent complementarity.} Do independent mechanism proposals and explicit disagreement yield better testable mechanisms than a single call with all roles, at equal aggregate inference cost? Ablate the alternative proposer, hide selector scores from agents, and use identical evidence. Count all failures and abstentions. Compare graph-conditioned systems inspired by SciAgents and EO-Agents with precise implementation differences, not unsupported claims of reproducing the original systems.
+
+Freeze rolling temporal origins, equal forecast horizons, ontology versions where available, model versions, prompts, seeds, and selection parameters before evaluation. Future labels must not enter candidate generation, features, null fitting, or agent context. Pretraining contamination is reported separately; prospective evaluation is needed to test previously unavailable outcomes. Historical link appearance is a secondary bibliographic outcome, not a substitute for hypothesis quality.
+
+\subsection{Outcomes and Scientific Interpretation}
+The primary outcome is the number of nonduplicate, expert-acceptable hypotheses per fixed total resource budget. At least two blinded reviewers score evidence entailment, context compatibility, mechanism coherence, testability, and novelty; an adjudicator resolves major disagreements. Novelty must be assessed against a dated search and may remain unassessable. Report acceptance counts alongside coverage of concept neighborhoods, redundancy, unsupported-claim rate, failure categories, and cost. Use paired tasks and cluster-aware uncertainty intervals rather than treating related paths as independent observations.
+
+A credible result would show that expanded search finds \emph{different and defensible} research directions, not merely more remote concepts or longer answers. Useful negative results also refine the method: speculation may harm entailment, strict gates may suppress emerging topics, or graph structure may add little once the same evidence is supplied. The evaluation is designed to distinguish these explanations.
+
+\section{Fixed-Horizon Results}
+Using the same frozen corpus, we drew 80,000 nonedges per test origin and evaluated first co-indexing over the next four years. Appendix~\ref{app:fixed} gives the results. At all four origins, requiring specific, supported intermediaries reduced average precision relative to unrestricted resource allocation. In 2018, the logistic model achieved 0.0445 AP, compared with 0.0393 for resource allocation and 0.0260 for the graph convolutional network. A future article joining two descriptors is a bibliographic outcome. It cannot settle whether the proposed mechanism is credible or interesting.
+\section{Discussion and Future Research}
+The framework treats a knowledge network as an external representation of the research frontier: where evidence accumulates, where literatures meet, and where an explicit assumption is required. Its potential lies in making scientific exploration controllable and discussable. Human researchers can inspect why a candidate was selected, which links support it, and what observation would reject it. Agents can turn these structural possibilities into competing, testable accounts.
+
+Promising extensions include typed context-sensitive relations, higher-order evidence bundles, uncertainty-aware selection, active learning from expert feedback, and experimental results that update belief without rewriting historical evidence. Negative findings should be recorded alongside positive results. A multi-agent planner could allocate effort to unresolved intermediate links when testing them would eliminate several downstream hypotheses; this value-of-information scheduler is a research extension, not part of the current heuristic.
+
+The method does not remove data coverage biases, publication incentives, or the biological difficulty of experiments. Its contribution is a concrete approach to studying how graph structure and agent specialization jointly influence exploration. Establishing empirical gains, robust calibration, and domain transfer is the next step toward a full ICML research submission.
+
+\section*{Impact Statement}
+This work supports scientific inquiry rather than clinical decision-making. Generated mechanisms and experimental proposals require qualified review. Rare combinations are not inherently valuable; poorly supported suggestions can consume resources or amplify biased coverage. Traceable evidence, explicit uncertainty, and recorded rejections support responsible evaluation.
+\section*{AI Disclosure Statement}
+ChatGPT/Codex assisted repository inspection, literature discovery, method formulation, implementation, testing, manuscript drafting, and translation. Software tests and a four-origin retrospective link benchmark were executed; no new biomedical validation or comparative agent benchmark is reported. The author remains responsible for reviewing claims, citations, code, and any eventual submission.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{appendix_en}
+\end{document}

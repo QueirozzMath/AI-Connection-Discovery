@@ -99,6 +99,17 @@ export function bridgeInformation(graph: ScienceGraph, b: number): number {
   return Math.max(0, 1 - coverage / 0.18) * Math.max(0, 1 - prevalence / 0.12);
 }
 
+const degreeLimits = new WeakMap<ScienceGraph, number>();
+export function rareBridgeInformation(graph: ScienceGraph, i: number) {
+  let limit = degreeLimits.get(graph);
+  if (limit === undefined) {
+    const degrees = graph.nodes.map((n) => n.deg).sort((a, b) => a - b);
+    limit = degrees[Math.floor((degrees.length - 1) * 0.9)] ?? 0;
+    degreeLimits.set(graph, limit);
+  }
+  return graph.nodes[i]!.deg > limit ? 0 : bridgeInformation(graph, i);
+}
+
 const log1p = Math.log1p;
 const normCache = new WeakMap<Adjacency, Float64Array>();
 function profileNorms(adj: Adjacency) {
@@ -131,7 +142,7 @@ export function scorePair(
   if (!shared.length) return null;
   const informative = shared
     .map((b) => {
-      const specificity = bridgeInformation(graph, b);
+      const specificity = rareBridgeInformation(graph, b);
       const support = Math.min(ma.get(b)!, mc.get(b)!);
       const association = Math.min(
         ma.get(b)! / Math.max(1, graph.nodes[a]!.pubs),
@@ -140,7 +151,11 @@ export function scorePair(
       return {
         b,
         specificity,
-        value: specificity * Math.sqrt(association) * (1 - Math.exp(-support / 2)),
+        value:
+          support < 2
+            ? 0
+            : (specificity * Math.sqrt(association) * (1 - Math.exp(-support / 2))) /
+              Math.sqrt(Math.max(1, graph.nodes[b]!.deg)),
       };
     })
     .filter((bridge) => bridge.specificity > 0 && bridge.value > 0)
@@ -270,15 +285,12 @@ export function discover(
       ? opts.seeds.filter((i) => !opts.allowed || opts.allowed.has(i))
       : (() => {
           const rnd = mulberry32(opts.randomSeed ?? 42);
-          const order = Array.from({ length: n }, (_, i) => i)
-            .filter(
-              (i) =>
-                (!opts.allowed || opts.allowed.has(i)) &&
-                adj.map[i]!.size >= 1 &&
-                bridgeInformation(graph, i) > 0,
-            )
-            .sort((x, y) => adj.map[y]!.size - adj.map[x]!.size)
-            .slice(0, Math.min(n, 4000));
+          const order = Array.from({ length: n }, (_, i) => i).filter(
+            (i) =>
+              (!opts.allowed || opts.allowed.has(i)) &&
+              adj.map[i]!.size >= 1 &&
+              bridgeInformation(graph, i) > 0,
+          );
           for (let i = order.length - 1; i > 0; i--) {
             const j = Math.floor(rnd() * (i + 1));
             [order[i], order[j]] = [order[j]!, order[i]!];
@@ -290,7 +302,7 @@ export function discover(
     const counts = new Map<number, number>();
     for (const b of adj.map[a]!.keys()) {
       if (opts.allowed && !opts.allowed.has(b)) continue;
-      if (!bridgeInformation(graph, b)) continue;
+      if (!rareBridgeInformation(graph, b)) continue;
       for (const c of adj.map[b]!.keys()) {
         if (opts.allowed && !opts.allowed.has(c)) continue;
         if (c === a || adj.map[a]!.has(c)) continue;

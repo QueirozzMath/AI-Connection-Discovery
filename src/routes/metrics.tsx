@@ -1,7 +1,7 @@
 import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
 import {
   Bar,
@@ -110,6 +110,21 @@ function MetricsPage({
   const _uiLanguage = useLanguage().language;
 
   const { data: m } = useSuspenseQuery(metricsQuery(cutoff));
+  const benchmark = useQuery({
+    queryKey: ["fixed-horizon-evaluation"],
+    queryFn: async () => {
+      const r = await fetch("/data/evaluation/temporal.json");
+      if (!r.ok) throw Error("Benchmark unavailable");
+      return r.json() as Promise<{
+        folds: {
+          test_cutoff: number;
+          metrics: Record<string, { ap: number; auroc: number; calibrated?: { brier: number } }>;
+        }[];
+      }>;
+    },
+    staleTime: Infinity,
+  });
+  const fold = benchmark.data?.folds.find((f) => f.test_cutoff === cutoff);
   const axis = { stroke: "oklch(0.7 0.024 246)", fontSize: 11 };
   const tooltip = {
     contentStyle: {
@@ -122,10 +137,80 @@ function MetricsPage({
 
   return (
     <div data-tour="validation" className="mx-auto max-w-6xl space-y-6 p-6">
+      <section className="panel overflow-x-auto p-5">
+        <h2 className="text-lg font-semibold">
+          {_uiLanguage === "en"
+            ? "Four-year forecast benchmark"
+            : "Avaliação com horizonte de quatro anos"}
+        </h2>
+        <p className="my-3 text-sm text-muted-foreground">
+          {_uiLanguage === "en"
+            ? "80,000 eligible pairs per origin. AP evaluates future co-indexing. The specific-bridge RA ablation tests the bridge restriction. Scientific report quality requires expert assessment."
+            : "80 mil pares elegíveis por corte. A precisão média (AP) avalia a coindexação futura. A ablação RA específica testa a restrição das pontes. A qualidade dos pareceres exige avaliação por especialistas."}
+        </p>
+        {fold ? (
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr>
+                <th className="py-2">{_uiLanguage === "en" ? "Method" : "Método"}</th>
+                <th>AP</th>
+                <th>AUROC</th>
+                <th>Brier</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Resource allocation", "ra"],
+                ["RA · pontes específicas", "ra_specific"],
+                ["GBM", "gbm"],
+                ["Regressão logística", "logistic"],
+                ["GCN", "gcn"],
+                ["node2vec", "node2vec"],
+                ["TransE", "transe_one_relation"],
+                ["DRNL · subgrafos GCN", "drnl_subgraph_gcn"],
+              ].map(([label, key]) => {
+                const r = fold.metrics[key!];
+                return r ? (
+                  <tr className="border-t" key={key}>
+                    <td className="py-2">{label}</td>
+                    <td>{r.ap.toFixed(4)}</td>
+                    <td>{r.auroc.toFixed(4)}</td>
+                    <td>{r.calibrated?.brier.toFixed(5) ?? "—"}</td>
+                  </tr>
+                ) : null;
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <p role="status">
+            {benchmark.isError
+              ? _uiLanguage === "en"
+                ? "Unable to load benchmark."
+                : "Não foi possível carregar a avaliação."
+              : benchmark.isPending
+                ? _uiLanguage === "en"
+                  ? "Loading…"
+                  : "Carregando…"
+                : _uiLanguage === "en"
+                  ? "Available for 2006, 2010, 2014 and 2018."
+                  : "Disponível para 2006, 2010, 2014 e 2018."}
+          </p>
+        )}
+        <a
+          className="mt-3 inline-block text-sm text-primary underline"
+          href="/data/evaluation/temporal.json"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {_uiLanguage === "en"
+            ? "Download results and provenance"
+            : "Baixar resultados e proveniência"}
+        </a>
+      </section>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-4xl">
           <h1 className="font-display text-2xl font-semibold">
-            <Localized value={"Validação do modelo"} />
+            <Localized value={"Avaliação histórica do GBM"} />
           </h1>
           <p className="mt-2 text-xs text-muted-foreground">
             <Localized

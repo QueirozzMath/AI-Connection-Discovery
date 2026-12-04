@@ -6,9 +6,23 @@ O AI Connection Discovery organiza artigos do PubMed e descritores MeSH em redes
 
 O projeto se inspira na descoberta baseada em literatura desconexa e no modelo A–B–C de Swanson: duas linhas de pesquisa podem compartilhar um conceito intermediário sem que a relação entre seus extremos tenha sido investigada diretamente. Essa estrutura orienta a busca; não demonstra, por si só, uma relação causal.
 
-[**Acessar a plataforma**](https://ia-connection-discovery-main.telus-digita-3218.chatgpt.site) · [Política de evidências](pipeline/EVIDENCE_POLICY.md) · [Provedores de IA](AI_PROVIDERS.md)
+[**Acessar a plataforma**](https://ia-connection-discovery-agentes.telus-digita-3218.chatgpt.site) · [Política de evidências](pipeline/EVIDENCE_POLICY.md) · [Provedores de IA](AI_PROVIDERS.md)
 
 > Plataforma experimental de apoio à pesquisa. As hipóteses geradas exigem revisão das fontes e validação independente; não constituem recomendações clínicas nem descobertas comprovadas. O acesso ao Site depende das permissões configuradas pelo proprietário.
+
+## Do grafo ao parecer
+
+Na aba **Agentes**, escolha o corte e o objetivo da pesquisa. O filtro oferece investigação de doença, mecanismo, aplicação de técnica, transferência entre áreas, reposicionamento e exploração aberta. Um descritor de doença junto a uma substância mapeada a um uso terapêutico no MeSH permite investigar reposicionamento. Uma indicação aprovada prévia e a plausibilidade para outra doença precisam ser conferidas nas fontes. A classificação usa a edição 2026 do vocabulário, inclusive ao explorar cortes históricos.
+
+O seletor de pontes exige suporte em ambos os braços e descarta intermediários acima do percentil 90 de grau do grafo do corte. A lista pré-calculada reserva candidatos para os objetivos disponíveis e limita a seis os pares que repetem a mesma ponte principal. O agente registra, por ligação, uma observação, sua limitação e um trecho do resumo. O servidor confere o trecho e o PMID. A opção **Exportar PDF** abre a impressão do parecer com referências, plano NeuriCo e veredito posterior, quando disponível. Escolha “Salvar como PDF” no navegador.
+
+**Artigos → PubMed completo** consulta o índice remoto do NCBI por termo e período. Os visitantes podem pesquisar fora da amostra de 105.051 artigos usada no mapa. O espelho Parquet opcional armazena os metadados de cada lote com ZSTD. As consultas ao índice remoto funcionam independentemente desse espelho.
+
+### Pesquisa e resultados
+
+O teste retrospectivo avaliou 80 mil pares em cada um dos cortes 2006, 2010, 2014 e 2018, com quatro anos de acompanhamento. Restringir as pontes reteve aproximadamente 6% dos candidatos e 42–49% das futuras coocorrências. Essa restrição reduziu a precisão média frente a Resource Allocation nos quatro cortes. O estudo mede a formação de ligações bibliográficas. A avaliação cega dos pareceres por pesquisadores segue em aberto.
+
+[Manuscrito em PDF](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
 
 ## O que a plataforma oferece
 
@@ -177,3 +191,16 @@ O objetivo da plataforma é tornar a exploração e a formulação de hipóteses
 Contribuições podem incluir correções, melhorias de visualização, ampliação documentada da base, novos adaptadores de IA e avaliações reproduzíveis. Descreva o problema, a mudança proposta e como ela foi verificada ao abrir uma issue ou pull request.
 
 Mudanças na inferência ou nos agentes devem preservar a separação temporal, a rastreabilidade dos PMIDs, a distinção entre evidência e especulação e o isolamento das credenciais.
+
+## Armazenamento analítico opcional
+
+Para analisar lotes XML oficiais já baixados, execute os comandos abaixo em um ambiente Python isolado. Cada diretório de saída corresponde a uma edição anual. A inclusão de um novo lote dispensa a reconstrução dos anteriores. O checksum identifica lotes repetidos. A visão escolhe a última revisão por PMID e aplica exclusões.
+
+```sh
+python -m pip install duckdb==2.0.1
+python pipeline/pubmed_parquet.py --output pipeline/data/2026 arquivos/pubmed26n*.xml.gz
+```
+
+Abra DuckDB no diretório de saída e carregue [pubmed_current.sql](pipeline/pubmed_current.sql). Os lotes contêm metadados de artigos e descritores. Registros de livros e textos integrais ficam fora da conversão. Uma cobertura nacional integral requer a baseline completa e todos os incrementos subsequentes, com armazenamento fora do navegador. [Distribuição oficial do PubMed](https://pubmed.ncbi.nlm.nih.gov/download/)
+
+A classificação terapêutica pode ser reconstruída com `python pipeline/mesh_therapeutic_actions.py pa2026.xml`. [Arquivo de ações farmacológicas do MeSH](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/pa2026.xml)

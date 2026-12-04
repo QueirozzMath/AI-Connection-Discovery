@@ -1,3 +1,5 @@
+import { printReport } from "@/lib/print-report";
+import { NeuricoPanel } from "./NeuricoPanel";
 import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { Lightbulb, Link2, ShieldAlert, FlaskConical, Globe2, type LucideIcon } from "lucide-react";
@@ -5,7 +7,13 @@ import type { HypothesisResult } from "@/lib/hypothesis.functions";
 import { CitationText } from "./CitationText";
 import { Badge } from "./ui/badge";
 
-export function HypothesisReport({ result }: { result: HypothesisResult }) {
+export function HypothesisReport({
+  result,
+  onUpdate,
+}: {
+  result: HypothesisResult;
+  onUpdate?: ((result: HypothesisResult) => void) | undefined;
+}) {
   const _uiLanguage = useLanguage().language;
 
   const articles = new Map(
@@ -32,6 +40,18 @@ export function HypothesisReport({ result }: { result: HypothesisResult }) {
   return (
     <article className="space-y-4" aria-label={t("Hipótese científica")}>
       <header className="panel p-5 sm:p-6">
+        <button
+          type="button"
+          className="float-right rounded border px-3 py-1.5 text-sm hover:bg-secondary"
+          onClick={(e) =>
+            printReport(
+              e.currentTarget.closest("article")!,
+              document.getElementById("literature-verdict"),
+            )
+          }
+        >
+          {_uiLanguage === "en" ? "Export PDF" : "Exportar PDF"}
+        </button>
         <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">
           <Localized value={" Hipótese científica "} />
         </p>
@@ -99,6 +119,24 @@ export function HypothesisReport({ result }: { result: HypothesisResult }) {
         <Localized value={field("Evidências documentadas", result.documented_evidence)} />
         <Localized value={field("Construção da conexão científica", result.bridge_reasoning)} />
         <Localized value={field("Extrapolações e pressupostos", result.extrapolations)} />
+        {result.readings?.map((r, i) => (
+          <section className="mt-4 rounded-md border p-4 text-sm" key={i}>
+            <h4 className="font-semibold">
+              {_uiLanguage === "en" ? "Evidence for link" : "Evidência da ligação"} {r.arm} ·{" "}
+              <a
+                className="text-primary underline"
+                href={`https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                PMID {r.pmid}
+              </a>
+            </h4>
+            <blockquote className="my-2 border-l-2 pl-3 italic">{r.excerpt}</blockquote>
+            <p>{r.observation}</p>
+            <p className="mt-2 text-muted-foreground">{r.limitation}</p>
+          </section>
+        ))}
         <details className="mt-5 rounded-lg border border-border p-3">
           <summary className="cursor-pointer text-sm font-medium">
             <Localized value={" Referências por ligação ("} />
@@ -160,6 +198,7 @@ export function HypothesisReport({ result }: { result: HypothesisResult }) {
         <Localized value={field("Aplicações potenciais", result.potential_applications)} />
         <Localized value={field("Próximos passos de investigação", result.next_steps)} />
       </ReportSection>
+      <NeuricoPanel result={result} onUpdate={onUpdate} />
     </article>
   );
 }

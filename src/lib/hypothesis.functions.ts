@@ -1,3 +1,9 @@
+import { RESEARCH_INTENTS, INTENT_LABELS, type ResearchIntent } from "./research-intent.ts";
+import {
+  HypothesisSchema as Schema,
+  normalizeHypothesis,
+  hypothesisJsonSchema,
+} from "./hypothesis-schema";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AiSettingsSchema, type AiProvenance } from "./ai-settings";
@@ -49,6 +55,7 @@ export const checkEvidence = createServerFn({ method: "POST" })
   });
 
 const Input = z.object({
+  research_intent: z.enum(RESEARCH_INTENTS).optional(),
   a: z.string(),
   c: z.string(),
   intermediaries: z.array(z.string().max(200)).max(6),
@@ -61,30 +68,9 @@ const Input = z.object({
   expanded: z.boolean().default(false),
 });
 
-const Schema = z.object({
-  decision: z.enum(["propose", "reject"]),
-  documented_evidence: z.string(),
-  extrapolations: z.string(),
-  context_compatibility: z.string(),
-  contradictions: z.string(),
-  references: z.array(z.string().regex(/^\d{1,10}$/)).min(3),
-  title: z.string(),
-  hypothesis: z.string(),
-  mechanism: z.string(),
-  bridge_reasoning: z.string(),
-  testable_prediction: z.string(),
-  experiment: z.string().min(1),
-  potential_applications: z.string().min(1),
-  next_steps: z.string().min(1),
-  skeptic_critique: z.string(),
-  confidence: z.number().min(0).max(1),
-  novelty: z.enum(["alta", "media", "baixa"]),
-  innovation_value: z.string(),
-  falsification: z.string(),
-  evidence_limitations: z.string(),
-});
-
 export type HypothesisResult = z.infer<typeof Schema> & {
+  research_intent?: ResearchIntent;
+  neurico_report?: { name: string; text: string };
   language?: "pt" | "en";
   pair: [string, string];
   model: string;
@@ -162,7 +148,7 @@ export const generateHypothesis = createServerFn({ method: "POST" })
         (arm, i) =>
           `LIGAÇÃO ${i + 1}: ${arm.from} → ${arm.to}\nRecuperação: ${arm.method}\n${fmt(arm.articles)}`,
       ),
-      `Probabilidade estimada pelo modelo de ligação: ${(data.prob * 100).toFixed(1)}%`,
+      `Objetivo de pesquisa: ${INTENT_LABELS[data.research_intent ?? "exploratory"]}. Avalie a adequação e rejeite a premissa se necessário.`,
     ].join("\n\n");
 
     const system = [
@@ -179,6 +165,7 @@ export const generateHypothesis = createServerFn({ method: "POST" })
 
     const shape = [
       "{",
+      '  "readings": array of article-level readings, one per arm. Each object contains arm (1-based integer), pmid, excerpt (one exact continuous phrase of 5 to 16 words from that abstract in its original language, up to 220 characters), observation (the result and study context), limitation (what this study cannot establish). Cite each selected PMID in references.',
       '  "decision": "propose" | "reject",',
       '  "documented_evidence": string com fatos e PMIDs,',
       '  "extrapolations": string com suposições sem suporte direto,',
@@ -198,18 +185,26 @@ export const generateHypothesis = createServerFn({ method: "POST" })
       '  "novelty": "alta" | "media" | "baixa"',
       '  ,"innovation_value": string descrevendo a lacuna científica e a função transferida; não repetir aplicações potenciais,',
       '  "falsification": string com hipótese alternativa e resultado que refutaria a proposta,',
-      '  "evidence_limitations": string com lacunas de cada braço A–B e B–C e limites da extrapolação',
+      '  "evidence_limitations": string com lacunas de cada braço A–B e B–C e limites da extrapolação,',
+      '  "research_plan": string: plano de investigação inspirado no fluxo NeuriCo, com sub-hipóteses, recursos realmente disponíveis versus recursos a buscar, baseline e comparadores, variáveis e métricas, plano estatístico sem inventar parâmetros, reprodutibilidade, etapas de execução futura e decisão humana. Nunca declare experimentos executados. Não use literatura posterior ao corte.',
       "}",
     ].join("\n");
 
     const completion = await askAiJson(
-      `${system}\n\nResponda SOMENTE com um objeto JSON valido nesta forma:\n${shape}\nOUTPUT LANGUAGE: ${data.language === "en" ? "English" : "Portuguese"}. Translate all prose fields; retain enum values.`,
+      `${system}\n\nResponda SOMENTE com um objeto JSON valido nesta forma:\n${shape}\nOUTPUT LANGUAGE: ${data.language === "en" ? "English" : "Portuguese"}. Translate all prose fields; retain enum values. Write an academic referee report. In documented_evidence, analyze each arm separately, identify design, actual observation and methodological limits with inline PMIDs. Compare the strongest observation with the weakest transfer. Explain one rival account and the observation that distinguishes it; state what the available abstracts leave unresolved. Prefer documentary or computational validation. Do not provide operational biological engineering instructions.`,
       context,
       data.ai,
       data.apiKey,
+      hypothesisJsonSchema,
     );
-    const parsed = Schema.safeParse(completion.data);
-    if (!parsed.success) throw new Error("Resposta do agente fora do formato esperado.");
+    const parsed = Schema.safeParse(normalizeHypothesis(completion.data));
+    if (!parsed.success) {
+      const fields = [...new Set(parsed.error.issues.map((i) => i.path.join(".")))].join(", ");
+      console.warn("hypothesis_schema_invalid", { model: completion.provenance.model, fields });
+      throw new Error(
+        `Resposta científica incompleta ou inválida nos campos: ${fields}. Nenhuma hipótese foi publicada; tente novamente.`,
+      );
+    }
     const allowed = new Set(assessment.arms.flatMap((a) => a.articles.map((p) => p.pmid)));
     if (parsed.data.references.some((id) => !allowed.has(id)))
       throw new Error("Referência fora das evidências recuperadas. Gere novamente.");
@@ -220,10 +215,29 @@ export const generateHypothesis = createServerFn({ method: "POST" })
       )
     )
       throw new Error("A proposta não cita suporte para todas as ligações. Gere novamente.");
+    const readings = parsed.data.readings ?? [];
+    const clean = (text: string) => text.replace(/\s+/g, " ").trim();
+    for (const reading of readings) {
+      const article = assessment.arms[reading.arm - 1]?.articles.find(
+        (p) => p.pmid === reading.pmid,
+      );
+      if (
+        !article ||
+        !parsed.data.references.includes(reading.pmid) ||
+        !clean(article.abstract).includes(clean(reading.excerpt))
+      )
+        throw new Error("O trecho citado não corresponde ao resumo recuperado para esta ligação.");
+    }
+    if (
+      parsed.data.decision === "propose" &&
+      assessment.arms.some((_, i) => !readings.some((r) => r.arm === i + 1))
+    )
+      throw new Error("A proposta precisa de uma leitura documentada para cada ligação.");
     validateCitations(parsed.data, allowed);
     return {
       ...parsed.data,
       language: data.language,
+      ...(data.research_intent ? { research_intent: data.research_intent } : {}),
       evidence_assessment: assessment,
       pair: [data.a, data.c],
       model: completion.provenance.model,
@@ -323,7 +337,7 @@ export const verifyHypothesis = createServerFn({ method: "POST" })
 const TranslationInput = z.object({
   fields: z
     .record(z.string().max(16000))
-    .refine((v) => Object.keys(v).length > 0 && Object.keys(v).length <= 20),
+    .refine((v) => Object.keys(v).length > 0 && Object.keys(v).length <= 36),
   language: z.enum(["pt", "en"]),
   apiKey: z.string().trim().min(1).max(4096).optional(),
   ai: AiSettingsSchema.optional(),

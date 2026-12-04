@@ -1,3 +1,9 @@
+import {
+  researchIntents,
+  RESEARCH_INTENTS,
+  INTENT_LABELS,
+  type ResearchIntent,
+} from "@/lib/research-intent";
 import { AiSettingsPanel } from "@/components/AiSettingsPanel";
 import { selectionKey } from "@/lib/agent-session";
 import { reportTextFields } from "@/lib/translation-validation";
@@ -104,6 +110,7 @@ function HypothesesPage() {
   const queryClient = useQueryClient();
   const runEvidence = useServerFn(checkEvidence);
 
+  const [intent, setIntent] = useState<ResearchIntent | "all">("all");
   const [evidenceFilter, setEvidenceFilter] = useState("all");
   const [assessments, setAssessments] = useState<Record<string, EvidenceAssessment>>({});
   const [batchChecking, setBatchChecking] = useState(false);
@@ -122,9 +129,19 @@ function HypothesesPage() {
     () => (corpusQuery.data ? evidenceIndex(corpusQuery.data, cutoff) : null),
     [corpusQuery.data, cutoff],
   );
+  const nodeLookup = useMemo(
+    () => new Map(graph.data?.nodes.map((n) => [n.label, n])),
+    [graph.data],
+  );
+  const intentsFor = (pair: Candidate) => {
+    const a = nodeLookup.get(pair.a),
+      c = nodeLookup.get(pair.c);
+    return a && c ? researchIntents(a, c) : ["exploratory" as const];
+  };
   const recommendations = useMemo(
     () =>
       data.items
+        .filter((p) => intent === "all" || intentsFor(p).some((v) => v === intent))
         .slice(0, 120)
         .map((candidate) => {
           const plans =
@@ -140,7 +157,7 @@ function HypothesesPage() {
         .sort(
           (a, b) => Number(b.plans.length > 0) - Number(a.plans.length > 0) || b.score - a.score,
         ),
-    [data.items, graph.data, index, vocabularyQuery.data],
+    [data.items, graph.data, index, vocabularyQuery.data, intent, nodeLookup],
   );
   const runGenerate = useServerFn(generateHypothesis);
   const runVerify = useServerFn(verifyHypothesis);
@@ -194,6 +211,8 @@ function HypothesesPage() {
   }, [data.items, recommendations, search.a, search.c, search.b, session.state.active, cutoff]);
 
   const pair = initial;
+  const pairIntent =
+    intent !== "all" && intentsFor(pair).some((v) => v === intent) ? intent : intentsFor(pair)[0]!;
   const expanded =
     session.state.active?.cutoff === cutoff &&
     session.state.active.pair.a === pair.a &&
@@ -310,6 +329,11 @@ function HypothesesPage() {
       if (originalResult && (originalResult.language ?? "pt") !== language)
         for (const field of reportTextFields)
           if (originalResult[field]) fields[field] = originalResult[field];
+      if (originalResult && (originalResult.language ?? "pt") !== language)
+        originalResult.readings?.forEach((r, i) => {
+          fields[`obs_${i}`] = r.observation;
+          fields[`lim_${i}`] = r.limitation;
+        });
       if (originalCheck && (originalCheck.language ?? "pt") !== language)
         fields["rationale"] = originalCheck.rationale;
       const text = await runTranslate({
@@ -327,6 +351,15 @@ function HypothesesPage() {
             ? {
                 result: {
                   ...originalResult,
+                  ...(originalResult.readings
+                    ? {
+                        readings: originalResult.readings.map((r, i) => ({
+                          ...r,
+                          observation: text[`obs_${i}`] ?? r.observation,
+                          limitation: text[`lim_${i}`] ?? r.limitation,
+                        })),
+                      }
+                    : {}),
                   ...Object.fromEntries(
                     reportTextFields.filter((f) => text[f]).map((f) => [f, text[f]]),
                   ),
@@ -380,6 +413,7 @@ function HypothesesPage() {
           language,
           a: pair.a,
           c: pair.c,
+          research_intent: pairIntent,
           intermediaries: pair.intermediaries,
           prob: pair.prob,
           cutoffYear: cutoff,
@@ -464,6 +498,21 @@ function HypothesesPage() {
             }
           />
         </p>
+        <label className="mt-3 block text-xs">
+          {t("Objetivo da pesquisa")}
+          <select
+            className="mt-1 w-full rounded border border-border bg-background p-2"
+            value={intent}
+            onChange={(e) => setIntent(e.target.value as typeof intent)}
+          >
+            <option value="all">{t("Todos os objetivos")}</option>
+            {RESEARCH_INTENTS.map((id) => (
+              <option key={id} value={id}>
+                {t(INTENT_LABELS[id])}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="mt-3 block text-xs">
           <Localized value={" Estado das evidências "} />
           <select
@@ -639,6 +688,7 @@ function HypothesesPage() {
                 <Localized value={cutoff} />
               </Badge>
             </div>
+            <p className="mt-3 text-sm text-primary">{pair.a && t(INTENT_LABELS[pairIntent])}</p>
             <h2 className="mt-3 font-display text-xl font-semibold">
               <Localized value={pair.a} />{" "}
               <span className="text-muted-foreground">
@@ -873,12 +923,26 @@ function HypothesesPage() {
               )}
             </div>
           )}
-          <Localized value={result && <HypothesisReport result={result} />} />
+          <Localized
+            value={
+              result && (
+                <HypothesisReport
+                  result={result}
+                  onUpdate={(updated) =>
+                    setResults((r) => ({
+                      ...r,
+                      [outputKey]: { ...r[outputKey]!, neurico_report: updated.neurico_report! },
+                    }))
+                  }
+                />
+              )
+            }
+          />
 
           <Localized
             value={
               check && (
-                <section className="panel p-5">
+                <section id="literature-verdict" className="panel p-5">
                   <h3 className="flex items-center gap-2 font-display text-base font-semibold">
                     <SearchCheck className="size-4 text-primary" />
                     <Localized value={" Veredito na literatura real "} />
