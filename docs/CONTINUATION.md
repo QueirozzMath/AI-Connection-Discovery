@@ -1,6 +1,6 @@
 # Estado da implementação — 3 de dezembro de 2026
 
-O escopo completo foi estimado em 68%. A plataforma ainda exige testes reais de geração e avaliação humana dos pareceres para sustentar afirmações de qualidade científica.
+O escopo completo foi estimado em 72%. A plataforma ainda exige testes reais de geração e avaliação humana dos pareceres para sustentar afirmações de qualidade científica.
 
 ## Implementado e verificado
 - Filtro por seis objetivos de pesquisa, usando MeSH e mapeamentos oficiais de ações terapêuticas de 2026.
@@ -28,3 +28,16 @@ O escopo completo foi estimado em 68%. A plataforma ainda exige testes reais de 
 - O teste real recuperou cinco artigos com resumos para ligações de materiais odontológicos até 2018. O provedor gratuito retornou limite de uso após falha transitória. A validação de geração completa permanece pendente.
 - A nova avaliação temporal foi ligada à interface de Métricas, com AP, AUROC e Brier por método.
 - O acesso de escrita ao GitHub voltou a responder. Confirmar o estado final do merge pelo histórico de commits.
+
+
+## Encerramento técnico da rodada atual
+- Merge na main confirmado no commit 965911f9e826480c6d9d0e9a1a34d9bf42ed7a68. PR #5 integrado. O código dos dois ramos foi comparado, com a identidade de hospedagem específica de cada projeto.
+- PDF passou de impressão para download direto. Teste gerou 22 páginas com fonte incorporada, português, símbolos gregos, rodapé e link canônico de PMID. A primeira página foi conferida visualmente.
+- O teste gratuito repetido recuperou cinco artigos e recebeu HTTP de quota. O formato novo ainda não teve geração científica completa real validada.
+- Total atual de testes da aplicação 97, com mais 23 testes Python e checagem de tipos.
+
+## Dependências externas para concluir o objetivo integral
+- Disponibilidade de inferência gratuita: o endpoint OVHcloud está retornando quota ao ambiente. A aplicação conserva tratamento de erro e o par selecionado. Um provedor gratuito com credencial da plataforma pode ser configurado quando disponível.
+- Espelho completo do PubMed: o servidor web usa Cloudflare Workers com 128 MB por isolate. A execução persistente de DuckDB e a baseline completa exigem um servidor analítico e armazenamento próprios. Nenhum servidor persistente foi provisionado nesta sessão.
+- Validação científica: métricas retrospectivas de coindexação foram executadas. Avaliação cega de coerência, interesse, originalidade e utilidade por pesquisadores ainda está pendente.
+- Manuscrito: o PDF e o LaTeX são uma versão de trabalho. A revisão integral das referências e páginas, ablações com agentes reais e avaliação prospectiva permanecem pendentes. Nenhuma submissão à conferência foi realizada.
