@@ -206,3 +206,10 @@ python pipeline/pubmed_parquet.py --output pipeline/data/2026 arquivos/pubmed26n
 Abra DuckDB no diretório de saída e carregue [pubmed_current.sql](pipeline/pubmed_current.sql). Os lotes contêm metadados de artigos e descritores. Registros de livros e textos integrais ficam fora da conversão. Uma cobertura nacional integral requer a baseline completa e todos os incrementos subsequentes, com armazenamento fora do navegador. [Distribuição oficial do PubMed](https://pubmed.ncbi.nlm.nih.gov/download/)
 
 A classificação terapêutica pode ser reconstruída com `python pipeline/mesh_therapeutic_actions.py pa2026.xml`. [Arquivo de ações farmacológicas do MeSH](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/pa2026.xml)
+
+## Pesquisa experimental: investigação adaptativa (P0)
+
+Nesta branch, a aba **Agentes** possui um painel experimental separado para comparar recuperação textual e grafos, em regimes fixo e adaptativo. Ele registra evidências com proveniência, mecanismos concorrentes, consultas de contraevidência e uma crítica em etapa distinta. As hipóteses continuam exploratórias; não foram validadas cientificamente.
+
+Consulte a [arquitetura matemática, referências, comandos de execução e protocolo do benchmark](research/investigation/ARCHITECTURE.md). O benchmark usa corpus congelado e um modelo Ollama local, sem depender de chave paga. O fluxo original e o Site publicado não são modificados por esta branch.
+

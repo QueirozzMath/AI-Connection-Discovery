@@ -11,6 +11,7 @@ import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { useAgentSession } from "@/components/AgentSessionProvider";
 import { HypothesisReport } from "@/components/HypothesisReport";
+import { InvestigationPanel } from "@/components/InvestigationPanel";
 import { CitationText } from "@/components/CitationText";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
@@ -250,6 +251,15 @@ function HypothesesPage() {
       .filter((p) => (expanded ? p.nodes.length > 3 : p.nodes.length === 3))
       .slice(0, 3);
   }, [pair, graph.data, index, vocabularyQuery.data, expanded]);
+  const experimentalPlans = useMemo(() => {
+    if (!graph.data || !index) return [];
+    const short = planEvidence(pair, graph.data, index, vocabularyQuery.data, 2).slice(0, 2);
+    const long = planEvidence(pair, graph.data, index, vocabularyQuery.data, 4).slice(
+      0,
+      3 - short.length,
+    );
+    return [...short, ...long].map((p) => ({ nodes: p.nodes, arms: p.arms })).slice(0, 3);
+  }, [pair, graph.data, index, vocabularyQuery.data]);
   const assessmentKey = (a: string, c: string, mode = false) => `${cutoff}::${a}::${c}::${mode}`;
   const statusFor = (a: string, c: string) =>
     assessments[assessmentKey(a, c)]?.status === "ready"
@@ -903,6 +913,18 @@ function HypothesesPage() {
               />
             </div>
           </section>
+
+          <InvestigationPanel
+            key={JSON.stringify([pair.a, pair.c, cutoff, language])}
+            a={pair.a}
+            c={pair.c}
+            cutoff={cutoff}
+            plans={experimentalPlans}
+            language={language}
+            ai={ai}
+            apiKey={apiKey || undefined}
+            ready={aiReady && !configurationPending}
+          />
 
           {needsTranslation && (
             <div

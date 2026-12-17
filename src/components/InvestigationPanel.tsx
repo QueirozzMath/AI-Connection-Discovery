@@ -1,0 +1,313 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "./ui/button";
+import { runInvestigation } from "../lib/investigation/investigation.functions";
+import { MODES, type Mode, type Plan, type Result } from "../lib/investigation/core";
+import type { AiSettings } from "../lib/ai-settings";
+
+type Props = {
+  a: string;
+  c: string;
+  cutoff: number;
+  plans: Plan[];
+  language: "pt" | "en";
+  ai: AiSettings;
+  apiKey: string | undefined;
+  ready: boolean;
+};
+const storageKey = "acd-experimental-investigation-v1";
+function readResult(key: string): Result | null {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(storageKey + ":" + key) ?? "null");
+    return d?.key === key &&
+      d.result?.version === 1 &&
+      Array.isArray(d.result?.receipts) &&
+      Array.isArray(d.result?.candidates)
+      ? d.result
+      : null;
+  } catch {
+    return null;
+  }
+}
+export function InvestigationPanel(p: Props) {
+  const tr = (pt: string, en: string) => (p.language === "en" ? en : pt);
+  const key = JSON.stringify([p.a, p.c, p.cutoff, p.language]);
+  const [result, setResult] = useState<Result | null>(() => readResult(key));
+  const [mode, setMode] = useState<Mode>(result?.mode ?? "graph-adaptive");
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const run = useServerFn(runInvestigation);
+  const start = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await run({
+        data: {
+          a: p.a,
+          c: p.c,
+          cutoff: p.cutoff,
+          plans: p.plans,
+          language: p.language,
+          mode,
+          ai: p.ai,
+          apiKey: p.ai.mode === "free" ? undefined : p.apiKey,
+        },
+      });
+      setResult(data);
+      try {
+        const itemKey = storageKey + ":" + key;
+        const entries = JSON.parse(
+          sessionStorage.getItem(storageKey + ":index") ?? "[]",
+        ) as string[];
+        const next = [itemKey, ...entries.filter((k) => k !== itemKey)].slice(0, 5);
+        for (const item of entries)
+          if (!next.includes(item) && item.startsWith(storageKey + ":"))
+            sessionStorage.removeItem(item);
+        sessionStorage.setItem(itemKey, JSON.stringify({ key, result: data }));
+        sessionStorage.setItem(storageKey + ":index", JSON.stringify(next));
+      } catch {
+        /* Export remains available even if storage is full. */
+      }
+    } catch {
+      setError(
+        tr(
+          "A investigação não foi concluída. Verifique o provedor e tente novamente; o último resultado foi preservado.",
+          "The investigation did not finish. Check the provider and retry; the last result was preserved.",
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const download = () => {
+    if (!result) return;
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "acd-investigation.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const title: Record<Mode, string> = {
+    "text-static": tr("Texto · busca fixa", "Text · fixed search"),
+    "text-adaptive": tr("Texto · busca adaptativa", "Text · adaptive search"),
+    "graph-static": tr("Grafo · busca fixa", "Graph · fixed search"),
+    "graph-adaptive": tr("Grafo · busca adaptativa", "Graph · adaptive search"),
+  };
+  return (
+    <section className="panel space-y-4 p-5">
+      <h3 className="font-display text-lg font-semibold">
+        {tr("Investigação experimental · P0", "Experimental investigation · P0")}
+      </h3>
+      <p className="text-sm text-muted-foreground">
+        {tr(
+          "Compara explicações concorrentes com evidências anteriores ao corte. Até 6 consultas de literatura e 5 etapas de IA por execução (tentativas do provedor podem variar). Não valida causalidade ou eficácia clínica.",
+          "Compares competing explanations with pre-cutoff evidence. Up to 6 literature queries and 5 AI stages per run (provider attempts may vary). Does not validate causality or clinical efficacy.",
+        )}
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          {tr("Condição experimental", "Experimental condition")}
+          <select
+            className="rounded-md border border-border bg-background p-2"
+            value={mode}
+            disabled={busy}
+            onChange={(e) => setMode(e.target.value as Mode)}
+          >
+            {MODES.map((m) => (
+              <option key={m} value={m}>
+                {title[m]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button
+          onClick={() => void start()}
+          disabled={
+            busy || !p.ready || !p.a || !p.c || (mode.startsWith("graph") && !p.plans.length)
+          }
+        >
+          {busy
+            ? tr("Investigando…", "Investigating…")
+            : tr("Iniciar investigação", "Start investigation")}
+        </Button>
+        {result && (
+          <Button variant="outline" onClick={download}>
+            {tr("Exportar evidências e log", "Export evidence and log")}
+          </Button>
+        )}
+      </div>
+      {mode.startsWith("graph") && !p.plans.length && (
+        <p className="text-sm text-muted-foreground">
+          {tr(
+            "Não há caminho local elegível. Escolha a condição textual ou outro par.",
+            "No eligible local path. Choose a text condition or another pair.",
+          )}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {busy && (
+        <p role="status" className="text-sm">
+          {tr(
+            "Consultando literatura e revisando hipóteses. O processo pode levar alguns minutos.",
+            "Retrieving literature and reviewing hypotheses. This may take a few minutes.",
+          )}
+        </p>
+      )}
+      {result && (
+        <div className="space-y-3">
+          <p className="text-sm font-medium">
+            {title[result.mode]} · {result.pair.join(" ↔ ")} · {result.cutoff}
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              [result.papers.length, tr("Artigos", "Papers")],
+              [result.receipts.length, tr("Consultas", "Queries")],
+              [result.graph?.claims.length ?? 0, tr("Relações extraídas", "Extracted relations")],
+              [result.candidates.length, tr("Propostas", "Proposals")],
+            ].map(([n, label]) => (
+              <div key={label} className="rounded border p-2">
+                <div className="text-lg font-semibold">{n}</div>
+                <div className="text-xs text-muted-foreground">{label}</div>
+              </div>
+            ))}
+          </div>
+          {result.candidates.map((c) => {
+            const review = result.reviews.find((r) => r.candidate === c.id);
+            return (
+              <article key={c.id} className="space-y-2 rounded-md border p-4">
+                <div className="text-xs text-muted-foreground">
+                  {c.id} · {c.mechanism} ·{" "}
+                  {review?.verdict === "exploratory"
+                    ? tr("Exploratória", "Exploratory")
+                    : review?.verdict === "revise"
+                      ? tr("Revisar", "Revise")
+                      : tr("Insuficiente", "Insufficient")}
+                </div>
+                <h4 className="font-semibold">{c.title}</h4>
+                <p className="text-sm">{c.hypothesis}</p>
+                {[
+                  [tr("Explicação concorrente", "Competing explanation"), c.alternative],
+                  [tr("Previsão", "Prediction"), c.prediction],
+                  [tr("Comparador", "Comparator"), c.comparator],
+                  [tr("Desfecho mensurável", "Measurable outcome"), c.outcome],
+                  [tr("Falsificador", "Falsifier"), c.falsifier],
+                  [
+                    tr("Crítica em chamada separada (LLM)", "Separate LLM critique"),
+                    review?.critique,
+                  ],
+                  [tr("Próximo teste proposto", "Proposed next test"), review?.nextTest],
+                ].map(([label, value]) => (
+                  <div key={label} className="text-sm">
+                    <strong>{label}:</strong> {value}
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  {result.notes
+                    .filter((n) => c.notes.includes(n.id))
+                    .map((n) => (
+                      <a
+                        key={n.id}
+                        className="text-primary underline text-xs"
+                        href={"https://pubmed.ncbi.nlm.nih.gov/" + n.pmid + "/"}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {n.id} · PMID {n.pmid}
+                      </a>
+                    ))}
+                </div>
+              </article>
+            );
+          })}
+          <details className="rounded border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">
+              {tr("Grafo de afirmações, lacunas e evidências", "Claim graph, gaps and evidence")}
+            </summary>
+            <p className="my-2 text-xs text-muted-foreground">
+              {tr(
+                "As relações são interpretações extraídas, não fatos validados. Contextos desconhecidos não implicam compatibilidade.",
+                "Relations are extracted interpretations, not validated facts. Unknown contexts do not imply compatibility.",
+              )}
+            </p>
+            {result.mechanisms.map((m) => (
+              <div className="border-b py-2" key={m.id}>
+                {m.id}: {m.paths.map((path) => path.join(" → ")).join(" + ")} ·{" "}
+                {tr("Piso bibliográfico", "Bibliographic floor")}:{" "}
+                {m.bibliographicFloor ? "✓" : "—"} · {tr("Lacunas", "Gaps")}:{" "}
+                {m.gaps.join(", ") || "—"}
+              </div>
+            ))}
+            {result.graph?.claims.map((c) => (
+              <div key={c.id} className="border-b py-2">
+                <strong>
+                  {c.id} · {c.arm}
+                </strong>{" "}
+                {result.graph?.nodes.find((n) => n.id === c.from)?.label} → {c.relation} →{" "}
+                {result.graph?.nodes.find((n) => n.id === c.to)?.label} · {c.stance} · {c.note}
+                <div className="text-xs text-muted-foreground">
+                  {[c.species, c.tissue, c.condition].join(" · ")}
+                </div>
+              </div>
+            ))}
+            {result.tensions?.map((v, i) => (
+              <p key={i} className="border-b py-2 text-xs text-muted-foreground">
+                {tr("Tensão potencial", "Potential tension")} {v.left} / {v.right} · {v.context}
+              </p>
+            ))}
+            {result.notes.map((n) => (
+              <div key={n.id} className="border-b py-2">
+                <a
+                  className="text-primary underline"
+                  href={"https://pubmed.ncbi.nlm.nih.gov/" + n.pmid + "/"}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {n.id} · PMID {n.pmid}
+                </a>
+                <p className="italic">“{n.excerpt}”</p>
+                <p>{n.observation}</p>
+              </div>
+            ))}
+          </details>
+          <details className="rounded border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">
+              {tr("Consultas, decisões e modelos", "Queries, decisions and models")}
+            </summary>
+            {result.receipts.map((r, i) => (
+              <div key={i} className="border-b py-2">
+                <p>
+                  {r.query.kind} · {r.query.terms.join(" / ")} · {r.status} · {r.pmids.length} PMID
+                </p>
+                <p className="break-words text-xs text-muted-foreground">{r.request}</p>
+              </div>
+            ))}
+            {result.planning.map((s, i) => (
+              <p className="my-1 text-xs" key={i}>
+                {s.query.terms.join(" / ")} · {s.score?.toFixed(3) ?? "—"} · {s.reason}
+              </p>
+            ))}
+            {result.trace.map((s, i) => (
+              <p className="my-1 text-xs" key={i}>
+                {s.stage} · {s.provider}/{s.model} · {s.attempts} {tr("tentativas", "attempts")}
+              </p>
+            ))}
+          </details>
+          {result.warnings.length > 0 && (
+            <ul className="list-disc pl-5 text-xs text-muted-foreground">
+              {result.warnings.map((s, i) => (
+                <li key={i}>{s}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

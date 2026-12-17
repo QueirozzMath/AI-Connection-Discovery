@@ -1,0 +1,99 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { AiSettingsSchema } from "../ai-settings";
+import { MODES, investigate, type Result, type Query } from "./core.ts";
+
+const Term = z.object({
+  id: z.string().min(1).max(24),
+  label: z.string().trim().min(1).max(200),
+  aliases: z.array(z.string().max(200)).max(3),
+});
+const Plan = z
+  .object({
+    nodes: z.array(Term).min(3).max(5),
+    arms: z
+      .array(z.array(z.string().regex(/^\d{1,10}$/)).max(8))
+      .min(2)
+      .max(4),
+  })
+  .refine(
+    (p) =>
+      p.arms.length === p.nodes.length - 1 &&
+      new Set(p.nodes.map((n) => n.id)).size === p.nodes.length,
+  );
+const Input = z
+  .object({
+    a: z.string().trim().min(1).max(200),
+    c: z.string().trim().min(1).max(200),
+    cutoff: z.number().int().min(1800).max(2100),
+    plans: z.array(Plan).max(3),
+    language: z.enum(["pt", "en"]),
+    mode: z.enum(MODES),
+    ai: AiSettingsSchema.optional(),
+    apiKey: z.string().trim().min(1).max(4096).optional(),
+  })
+  .refine(
+    (x) =>
+      x.a !== x.c &&
+      (!x.mode.startsWith("graph") ||
+        (x.plans.length > 0 &&
+          x.plans.every((p) => p.nodes[0]?.label === x.a && p.nodes.at(-1)?.label === x.c))),
+  );
+
+const safe = (s: string) =>
+  s
+    .replace(/[^\p{L}\p{N}\s.-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+export function pubmedQuery(q: Query, cutoff: number): string {
+  const terms = q.terms.map(safe).filter(Boolean);
+  if (!terms.length) throw new Error("Empty search");
+  const fields = terms.map((t) =>
+    q.kind === "pair" ? `("${t}"[MeSH Terms] OR "${t}"[Title/Abstract])` : `"${t}"[Title/Abstract]`,
+  );
+  const base = fields.join(q.kind === "broad" && !q.arm ? " OR " : " AND ");
+  const counter =
+    q.kind === "counter"
+      ? ' AND ("no effect"[Title/Abstract] OR contradictory[Title/Abstract] OR "not associated"[Title/Abstract] OR inhibition[Title/Abstract] OR limitation[Title/Abstract])'
+      : "";
+  return `(${base})${counter} AND ("1800"[dp] : "${cutoff}"[dp])`;
+}
+
+export const runInvestigation = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => Input.parse(input))
+  .handler(async ({ data }): Promise<Result> => {
+    const { askAiJson } = await import("../ai.server");
+    const { esearch, efetch } = await import("../pubmed.server");
+    return investigate(
+      {
+        a: data.a,
+        c: data.c,
+        cutoff: data.cutoff,
+        plans: data.plans,
+        mode: data.mode,
+        language: data.language,
+      },
+      {
+        retrieve: async (q, cutoff, limit) => {
+          const request = pubmedQuery(q, cutoff);
+          const ids = await esearch(request, limit);
+          return { request, papers: (await efetch(ids)).filter((p) => ids.includes(p.pmid)) };
+        },
+        model: async (_stage, system, prompt) => {
+          const completion = await askAiJson(
+            system,
+            prompt,
+            data.ai,
+            data.ai?.mode === "free" ? undefined : data.apiKey,
+          );
+          const provenance = completion.provenance;
+          return {
+            data: completion.data,
+            model: provenance.model,
+            provider: provenance.provider,
+            attempts: provenance.attempts.length,
+          };
+        },
+      },
+    );
+  });
