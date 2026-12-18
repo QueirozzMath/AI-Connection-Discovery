@@ -100,3 +100,15 @@ prevê completar os 1.334 lotes da baseline e aplicar as atualizações e exclus
 do NLM na ordem oficial.
 
 Reprodução independente do mesmo recorte: [notas e medições](knowledge-engine/five-million-validation-notes.md). O gate passou novamente; os totais, a revisão, os checksums dos lotes e os vetores são idênticos. O teste de consultas e caminhos também passou.
+
+### Pré-diagnóstico do marco de 10 milhões
+
+O comando somente-leitura `python -m pipeline.knowledge_engine.capacity --root DATA_DIR --audit DATA_DIR/scale-gate.json --target-records 10000000 --strict` estima espaço com base na revisão auditada, preservando os índices antigos. Para o MacBook, os valores padrão são orçamento de 40 GiB da raiz, 15 GiB de reserva livre, 4 GiB de temporários, crescimento de 2× no custo por novo registro e 1,5× por documento indexado; assume todos os novos registros elegíveis. São cenários de planejamento, não garantias: os limites por lote continuam ativos. A execução medida em 18/12/2026 não dispõe de espaço compatível. Ver [relatório de capacidade](knowledge-engine/ten-million-capacity-2026-12-18.json). Retomar no lote 168 em volume maior, sem apagar a base recente nem a auditoria anterior.
+
+Em Docker (com o relatório do gate na raiz de dados), executar:
+```bash
+export SKE_DATA_DIR="/Volumes/SSD/knowledge-engine"
+docker compose -f compose.knowledge-engine.yml --profile scale run --rm --entrypoint python scale -m pipeline.knowledge_engine.capacity --root /data --audit /data/scale-gate.json --target-records 10000000 --strict
+bash tools/knowledge-engine/grow-milestone.sh "$SKE_DATA_DIR" 10000000 2026
+```
+Se mover um catálogo existente, desligar os escritores e a API, copiar integralmente o diretório de dados (incluindo manifesto, catálogo, Parquets e índices) para o volume dedicado, verificar o gate no destino antes de remover a cópia original. Em volume vazio, a ingestão inicia no primeiro lote.

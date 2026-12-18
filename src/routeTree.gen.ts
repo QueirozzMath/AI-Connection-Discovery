@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArticlesRouteImport } from './routes/articles'
 import { Route as HypothesesRouteImport } from './routes/hypotheses'
 import { Route as MetricsRouteImport } from './routes/metrics'
+import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as TimelineRouteImport } from './routes/timeline'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const MetricsRoute = MetricsRouteImport.update({
   path: '/metrics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProgressRoute = ProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimelineRoute = TimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/articles': typeof ArticlesRoute
   '/hypotheses': typeof HypothesesRoute
   '/metrics': typeof MetricsRoute
+  '/progress': typeof ProgressRoute
   '/timeline': typeof TimelineRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/articles': typeof ArticlesRoute
   '/hypotheses': typeof HypothesesRoute
   '/metrics': typeof MetricsRoute
+  '/progress': typeof ProgressRoute
   '/timeline': typeof TimelineRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,23 @@ export interface FileRoutesById {
   '/articles': typeof ArticlesRoute
   '/hypotheses': typeof HypothesesRoute
   '/metrics': typeof MetricsRoute
+  '/progress': typeof ProgressRoute
   '/timeline': typeof TimelineRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/articles' | '/hypotheses' | '/metrics' | '/timeline'
+  fullPaths:
+    '/' | '/articles' | '/hypotheses' | '/metrics' | '/progress' | '/timeline'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/articles' | '/hypotheses' | '/metrics' | '/timeline'
-  id: '__root__' | '/' | '/articles' | '/hypotheses' | '/metrics' | '/timeline'
+  to: '/' | '/articles' | '/hypotheses' | '/metrics' | '/progress' | '/timeline'
+  id:
+    | '__root__'
+    | '/'
+    | '/articles'
+    | '/hypotheses'
+    | '/metrics'
+    | '/progress'
+    | '/timeline'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +93,7 @@ export interface RootRouteChildren {
   ArticlesRoute: typeof ArticlesRoute
   HypothesesRoute: typeof HypothesesRoute
   MetricsRoute: typeof MetricsRoute
+  ProgressRoute: typeof ProgressRoute
   TimelineRoute: typeof TimelineRoute
 }
 
@@ -109,6 +127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MetricsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/progress': {
+      id: '/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/timeline': {
       id: '/timeline'
       path: '/timeline'
@@ -124,6 +149,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArticlesRoute: ArticlesRoute,
   HypothesesRoute: HypothesesRoute,
   MetricsRoute: MetricsRoute,
+  ProgressRoute: ProgressRoute,
   TimelineRoute: TimelineRoute,
 }
 export const routeTree = rootRouteImport

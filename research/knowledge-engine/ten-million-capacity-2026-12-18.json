@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "revision": "ef013ddf34b8a5185ef8c65994decb81cda36ae926fb0a0b3d39188162751864",
+  "records": 5010000,
+  "eligibleDocuments": 2434253,
+  "targetRecords": 10000000,
+  "recordsRemaining": 4990000,
+  "assumptions": {
+    "newDataGrowthFactor": 2.0,
+    "indexGrowthFactor": 1.5,
+    "futureEligibilityFraction": 1,
+    "existingIndexRetained": true,
+    "tempGiB": 4.0,
+    "reserveGiB": 15.0,
+    "budgetGiB": 40.0
+  },
+  "observed": {
+    "rootBytes": 6944437631,
+    "freeBytes": 5065261056,
+    "catalogAndParquetBytesPerRecord": 939.68,
+    "indexBytesPerEligibleDocument": 901.47
+  },
+  "estimated": {
+    "addedDataBytes": 9378016177,
+    "newIndexBytes": 10039158894,
+    "temporaryBytes": 4294967296,
+    "peakRootBytes": 30656579998,
+    "requiredFreeBytes": 39818269727,
+    "additionalFreeBytesNeeded": 34753008671,
+    "budgetBytesNeeded": 0
+  },
+  "estimatedFits": false,
+  "note": "Planning scenario, not guaranteed peak or authorization. Future abstract lengths and MeSH counts may differ. Runtime disk guards remain mandatory."
+}
