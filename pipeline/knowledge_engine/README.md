@@ -248,3 +248,70 @@ previous MeSH-or-text behavior. Both agents use identical scope and ranking for
 controlled comparisons. The UI defaults to lexical/text; explicitly build historical
 indices. See [validation](../../research/knowledge-engine/discovery-validation-notes.md)
 and [roadmap](../../research/ROADMAP.md).
+
+## Phase 4 — contiguous annual baseline scaling (5M → 10M → complete)
+
+**Do not point this workflow at the previous late-batch million-record sample.**
+Use a new dedicated persistent data root. The scale controller rejects gaps, mixed
+editions, changed source manifests and existing daily updates. It selects the
+next numbered batch from committed DuckDB imports. The same command can resume
+after interruption: it does not count partially downloaded or uncommitted files.
+Whole verified batches are imported; the count may exceed the goal slightly
+(5M at 30k records/batch is normally 167 batches / 5.01M, not a fixed assumption).
+The first baseline files include old publications; use the existing recent
+sample separately for the ongoing scientific experiment.
+
+MacBook Air 16 GB, from the repository. Use a local directory with sufficient
+free space, or an external SSD mounted at a real path under /Volumes. Stop only
+the API using that same volume while ingesting/indexing. The script uses one
+container task at a time and 1 CPU/thread by default.
+
+```bash
+# Replace this with your real local/external SSD path.
+bash tools/knowledge-engine/grow-milestone.sh "$HOME/AI-Connection-Discovery-data/full-2026" 5000000 2026
+
+# Same directory, after a successful 5M audit:
+bash tools/knowledge-engine/grow-milestone.sh "$HOME/AI-Connection-Discovery-data/full-2026" 10000000 2026
+
+# Complete baseline (only after measured capacity, on SSD/server):
+SKE_DISK_BUDGET_GIB=300 bash tools/knowledge-engine/grow-milestone.sh /Volumes/YourSSD/full-2026 full 2026
+```
+
+The 300 GiB example is a configurable budget, NOT an estimate or guaranteed
+sufficient capacity. Check SSD free space, existing revisions, raw XML and
+temporary spill needs. Use SKE_SESSION_FILES=8 SKE_SESSION_MINUTES=20 for
+short foreground sessions, SKE_FREE_RESERVE_GIB=15 and SKE_BATCH_HEADROOM_GIB=3
+to keep disk margin. SKE_CPU_LIMIT=2 SKE_THREADS=2 SKE_PREFETCH=1 is optional,
+prefer when not using the laptop interactively. On a provisioned server, optional
+SKE_STAGE_WORKERS=2–4 performs concurrent verified XML-to-Parquet staging, while
+only the parent commits ordered DuckDB batches. Do not combine with prefetch;
+the staged files are outside the catalog until committed. Not the Mac default. Defaults: 1 GB DuckDB buffer
+limit, 2 GB ingestion spill cap, 4 GiB container; Docker Desktop overhead is
+additional. The disk guard is checked between batches and before conversion;
+it is a conservative threshold, not an OS quota. Use one writer per volume.
+
+The wrapper only builds an index when the record-count goal is reached. If
+interrupted or the session/disk guard stops it earlier, status is explicit,
+the wrapper exits 3 and the identical command resumes. Old derived indexes
+remain version-pinned and are not silently pruned or served for a new revision.
+The script preserves the old recent dataset by requiring a dedicated root.
+
+The Python controller can also run without Docker:
+```bash
+SKE_MEMORY=1GB SKE_THREADS=1 SKE_TEMP_LIMIT=2GB python -m pipeline.knowledge_engine.scale \
+  --root /path/to/new/full-2026 --edition 2026 --target-records 5000000 \
+  --max-files 8 --max-minutes 20 --disk-budget-gib 40 --free-reserve-gib 8 --batch-headroom-gib 3
+python -m pipeline.knowledge_engine.scale --root /path/to/new/full-2026 --status
+# Only on the desired frozen revision:
+python -m pipeline.knowledge_engine.search_index --root /path/to/new/full-2026 --disk-budget-gb 40
+python -m pipeline.knowledge_engine.scale_gate --root /path/to/new/full-2026 --target-records 5000000 --strict
+```
+
+The controller pins the NLM manifest, stores restart/status JSON in the data
+root, logs batch elapsed stages and measured disk/RSS. SHA-256 hashes and
+official MD5 provenance are verified from the ledger; the scalable gate checks
+unique PMIDs, MeSH posting integrity, annual node/pair aggregate totals and the
+sealed revision-specific index. Gate success requires meeting the requested
+goal AND a valid index. It validates aggregate totals, not every individual pair
+independently. The complete baseline still needs official daily updates afterward.
+See [scientific and scaling roadmap](../../research/ROADMAP.md).

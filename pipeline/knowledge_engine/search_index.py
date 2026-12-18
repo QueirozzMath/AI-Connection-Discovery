@@ -75,7 +75,11 @@ def index_path(root, catalog, cutoff):
 def disk_guard(root, budget):
     # Pre-batch estimate, not a filesystem quota. Keep an extra 2 GiB free.
     used=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
-    if used + 256*1024**2 > budget*1024**3 or shutil.disk_usage(root).free < 2*1024**3:
+    reserve=float(os.getenv('SKE_INDEX_FREE_RESERVE_GIB','2'))
+    headroom=float(os.getenv('SKE_INDEX_HEADROOM_GIB','0.25'))
+    if not np.isfinite(reserve) or not np.isfinite(headroom) or reserve<2 or headroom<.25:
+        raise ValueError('Invalid index disk reserve')
+    if used + headroom*1024**3 > budget*1024**3 or shutil.disk_usage(root).free < (reserve+headroom)*1024**3:
         raise RuntimeError('Index disk safety threshold; move data to SSD or raise budget')
 
 
@@ -178,15 +182,18 @@ def _build(root, db, catalog, cutoff, *, batch, dim, sample, disk_budget, max_ba
         written,last=fts.execute('SELECT written,last_pmid FROM progress WHERE id=1').fetchone()
         if not 0<=written<=total: raise RuntimeError('Invalid build checkpoint')
         if written and int(ids[written-1])!=last: raise RuntimeError('Checkpoint vector mismatch')
-        # Sorting only the PMID column costs about 8 MB per million records. Use
-        # contiguous windows to bound DuckDB's string aggregation and text sort;
-        # a corpus-wide join of abstracts and MeSH can exhaust a 1 GB buffer.
-        ordered=db.execute('SELECT pmid FROM articles WHERE eligible AND year<=? ORDER BY pmid',[cutoff]).fetchnumpy()['pmid']
-        if len(ordered)!=total or (written and int(ordered[written-1])!=last):
-            raise RuntimeError('Catalog order changed since checkpoint')
+        # Keyset pagination avoids an in-RAM array of ALL eligible PMIDs.
+        # Resume verifies the committed prefix against the pinned catalog.
+        if written and db.execute('SELECT count(*) FROM articles WHERE eligible AND year<=? AND pmid<=?',
+                                  [cutoff,last]).fetchone()[0]!=written:
+            raise RuntimeError('Catalog prefix changed since checkpoint')
         chunks=0
         while written<total:
-            low=int(ordered[written]);high=int(ordered[min(written+SQL_WINDOW,total)-1])
+            window=np.asarray(db.execute('''SELECT pmid FROM articles WHERE eligible AND year<=? AND pmid>?
+                ORDER BY pmid LIMIT ?''',[cutoff,last,SQL_WINDOW]).fetchnumpy()['pmid'],dtype=np.int64)
+            if not len(window) or len(window)>total-written or np.any(window[1:]<=window[:-1]):
+                raise RuntimeError('Duplicate or invalid PMID window')
+            low=int(window[0]);high=int(window[-1])
             cursor=db.execute('''SELECT a.pmid,a.title,a.abstract,coalesce(m.mesh,'') FROM articles a
               LEFT JOIN (SELECT pmid,string_agg(mesh_id,' ' ORDER BY mesh_id) mesh FROM article_mesh
                  WHERE eligible AND year<=? AND pmid BETWEEN ? AND ? GROUP BY pmid) m USING(pmid)
@@ -196,7 +203,7 @@ def _build(root, db, catalog, cutoff, *, batch, dim, sample, disk_budget, max_ba
                 disk_guard(root,disk_budget)
                 end=written+len(rows)
                 new_ids=np.asarray([r[0] for r in rows],dtype=np.int64)
-                if new_ids[0]<=last or end>total or not np.array_equal(new_ids,ordered[written:end]):
+                if new_ids[0]<=last or end>total or not np.array_equal(new_ids,window[written-before:end-before]):
                     raise RuntimeError('Duplicate or invalid PMID ordering')
                 encoded=encode((text_of(t,a) for _,t,a,_ in rows),idf,components)
                 ids[written:end]=new_ids
@@ -215,7 +222,7 @@ def _build(root, db, catalog, cutoff, *, batch, dim, sample, disk_budget, max_ba
                     print(json.dumps({'stage':'index','documents':written,'total':total,'seconds':round(time.monotonic()-at,2),'peakRssMiB':rss_mib()}),flush=True)
                 if max_batches is not None and chunks>=max_batches and written<total:
                     return {'status':'partial','written':written,'total':total}
-            if before==written:raise RuntimeError('Index cursor failed to advance')
+            if written-before!=len(window):raise RuntimeError('Index cursor/window mismatch')
         if written!=total or fts.execute('SELECT count(*) FROM docs').fetchone()[0]!=total:
             raise RuntimeError('FTS/document count mismatch')
         fts.execute('PRAGMA wal_checkpoint(TRUNCATE)')

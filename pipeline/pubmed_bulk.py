@@ -83,7 +83,8 @@ def checksum(path, algorithm="sha256"):
     return result.hexdigest()
 
 
-def download(url, raw):
+def download_verified(url, raw):
+    """Return (verified local XML path, official MD5) from one sidecar request."""
     parsed = urllib.parse.urlparse(url)
     if (parsed.scheme != "https" or parsed.hostname != "ftp.ncbi.nlm.nih.gov"
             or not re.fullmatch(r"/pubmed/(baseline|updatefiles)/pubmed\d+n\d+\.xml\.gz", parsed.path)):
@@ -96,12 +97,12 @@ def download(url, raw):
         raise ValueError("Official checksum unavailable")
     expected = match[0].lower()
     if target.exists() and checksum(target, "md5") == expected:
-        return target
+        return target, expected
     partial = target.with_suffix(target.suffix + ".part")
     offset = partial.stat().st_size if partial.exists() else 0
     if offset and checksum(partial, "md5") == expected:
         partial.replace(target)
-        return target
+        return target, expected
     request = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
     with urllib.request.urlopen(request, timeout=120) as response:
         append = offset > 0 and response.status == 206
@@ -113,8 +114,12 @@ def download(url, raw):
         partial.replace(partial.with_suffix(".corrupt"))
         raise ValueError("Checksum mismatch; invalid payload retained as .corrupt")
     partial.replace(target)
-    return target
+    return target, expected
 
+
+def download(url, raw):
+    """Compatibility wrapper for existing ingestion callers."""
+    return download_verified(url, raw)[0]
 
 def process(path, root, mesh_only=False):
     processed, indexes = root / "processed", root / "indexes"

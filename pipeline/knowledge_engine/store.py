@@ -215,12 +215,17 @@ def apply_batch(db, parquet, edition, batch, kind, sha, md5, count, allow_gaps=F
         db.execute("""CREATE TEMP TABLE changes AS SELECT * EXCLUDE(rn) FROM
             (SELECT *,row_number() OVER(PARTITION BY pmid ORDER BY ordinal DESC) rn FROM read_parquet(?))
             WHERE rn=1""",[str(parquet)])
-        db.execute("""CREATE TEMP TABLE post_delta AS
-            SELECT m.*, -1::BIGINT AS sign FROM article_mesh m JOIN changes c USING(pmid)
-            UNION ALL
-            SELECT c.pmid,c.year,m.id,m.label,m.major,c.eligible,1::BIGINT
-            FROM changes c, UNNEST(c.mesh) AS t(m)
-            WHERE c.op='upsert'""")
+        # A numbered baseline is often PMID-ordered, but do not assume this.
+        # Prove disjointness from current PMID bounds AND upsert-only contents.
+        # On overlap, deletion or an update, retain the exact signed-delta path.
+        prior_max=db.execute("SELECT max(pmid) FROM articles").fetchone()[0] if kind=="baseline" else None
+        lo,non_upserts=db.execute("SELECT min(pmid),count(*) FILTER(WHERE op<>'upsert' OR op IS NULL) FROM changes").fetchone()
+        append_only=kind=="baseline" and lo is not None and non_upserts==0 and (prior_max is None or lo>prior_max)
+        additions="""SELECT c.pmid,c.year,m.id AS mesh_id,m.label,m.major,c.eligible,1::BIGINT AS sign
+            FROM changes c, UNNEST(c.mesh) AS t(m) WHERE c.op='upsert'"""
+        db.execute("CREATE TEMP TABLE post_delta AS "+(
+            additions if append_only else
+            "SELECT m.*, -1::BIGINT AS sign FROM article_mesh m JOIN changes c USING(pmid) UNION ALL "+additions))
         db.execute("""CREATE TEMP TABLE nd AS SELECT year,mesh_id,sum(sign)::BIGINT weight,
             sum(CASE WHEN eligible THEN sign ELSE 0 END)::BIGINT evidence
             FROM post_delta WHERE year IS NOT NULL GROUP BY year,mesh_id""")
@@ -234,11 +239,14 @@ def apply_batch(db, parquet, edition, batch, kind, sha, md5, count, allow_gaps=F
             db.execute(f"""MERGE INTO {table} t USING {delta} d ON {cond}
                 WHEN MATCHED THEN UPDATE SET weight=t.weight+d.weight,evidence=t.evidence+d.evidence
                 WHEN NOT MATCHED THEN INSERT ({klist},weight,evidence) VALUES ({",".join("d."+k for k in keys)},d.weight,d.evidence)""")
-            db.execute(f"DELETE FROM {table} WHERE weight=0 AND evidence=0")
-            if db.execute(f"SELECT 1 FROM {table} WHERE weight<0 OR evidence<0 OR evidence>weight LIMIT 1").fetchone():
-                raise ValueError("Invalid aggregate")
-        db.execute("DELETE FROM article_mesh WHERE pmid IN (SELECT pmid FROM changes)")
-        db.execute("DELETE FROM articles WHERE pmid IN (SELECT pmid FROM changes)")
+            if not append_only:
+                db.execute(f"DELETE FROM {table} WHERE weight=0 AND evidence=0")
+                if db.execute(f"SELECT 1 FROM {table} WHERE weight<0 OR evidence<0 OR evidence>weight LIMIT 1").fetchone():
+                    raise ValueError("Invalid aggregate")
+            # Positive-only append cannot invalidate an already valid aggregate.
+        if not append_only:
+            db.execute("DELETE FROM article_mesh WHERE pmid IN (SELECT pmid FROM changes)")
+            db.execute("DELETE FROM articles WHERE pmid IN (SELECT pmid FROM changes)")
         db.execute(f"INSERT INTO articles SELECT {FIELDS} FROM changes WHERE op='upsert'")
         db.execute("INSERT INTO article_mesh SELECT pmid,year,mesh_id,label,major,eligible FROM post_delta WHERE sign=1")
         db.execute("INSERT INTO imports VALUES (?,?,?,?,?,?,?)",[edition,batch,kind,sha,md5,count,psha])

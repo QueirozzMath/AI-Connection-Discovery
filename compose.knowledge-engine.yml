@@ -46,8 +46,25 @@ services:
       SKE_MEMORY: ${SKE_INDEX_MEMORY:-1GB}
       SKE_THREADS: ${SKE_THREADS:-2}
       SKE_TEMP_LIMIT: ${SKE_INDEX_TEMP_LIMIT:-4GB}
+      SKE_INDEX_FREE_RESERVE_GIB: ${SKE_INDEX_FREE_RESERVE_GIB:-2}
+      SKE_INDEX_HEADROOM_GIB: ${SKE_INDEX_HEADROOM_GIB:-0.25}
       OPENBLAS_NUM_THREADS: '2'
       OMP_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
+    mem_limit: 4g
+    cpus: ${SKE_CPU_LIMIT:-2}
+  scale:
+    profiles: ["scale"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    entrypoint: ["python", "-m", "pipeline.knowledge_engine.scale", "--root", "/data"]
+    command: ["--edition", "2026", "--target-records", "5000000", "--max-files", "8"]
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      SKE_MEMORY: ${SKE_SCALE_MEMORY:-1GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_SCALE_TEMP_LIMIT:-2GB}
     mem_limit: 4g
     cpus: ${SKE_CPU_LIMIT:-2}

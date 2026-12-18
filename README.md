@@ -251,3 +251,19 @@ corte e orçamento. Não há fallback automático para o corpus antigo. Para cor
 anteriores, construa o índice correspondente.
 [Piloto e protocolo](research/knowledge-engine/discovery-validation-notes.md) ·
 [Roadmap até PubMed completo e ICML 2027](research/ROADMAP.md).
+
+### Phase 4 — escala contígua até o PubMed completo
+
+A expansão usa um novo volume desde o lote 1, sem alterar a amostra recente
+anterior. O controlador mede registros efetivamente importados, retoma da
+última transação verificada e para nos limites de tempo/disco; o script só
+constrói o índice após atingir a meta e audita a revisão selada.
+
+```bash
+bash tools/knowledge-engine/grow-milestone.sh "$HOME/AI-Connection-Discovery-data/full-2026" 5000000 2026
+```
+
+Substitua o diretório pelo volume local/SSD de sua escolha. Consulte o
+[guia operacional de escala](pipeline/knowledge_engine/README.md#phase-4--contiguous-annual-baseline-scaling-5m--10m--complete)
+antes da importação e a [roadmap científica](research/ROADMAP.md). O corpus e
+índices não são incluídos no Git.

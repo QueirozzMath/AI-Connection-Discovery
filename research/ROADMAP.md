@@ -9,7 +9,7 @@ mais novas e fundamentadas que recuperação exclusivamente textual.
 | Motor DuckDB/Parquet, ingestão retomável, Docker | Implementado | Medir no MacBook Air de 16 GB |
 | Corpus inicial de 1 milhão e índices textual/semântico | 1.020.000 registros, 882.227 resumos elegíveis | Auditoria do recorte parcial, não aleatório |
 | Descoberta aberta/fechada no grafo do motor e os quatro modos dos agentes | Implementada; piloto de recuperação em três perguntas | Cobertura textual dos braços, sinônimos, modelo local e avaliação cega |
-| **Expansão para 5 milhões** | **Próximo marco obrigatório de escala** | Nova raiz contígua desde lote 1, memória, disco, índice e integridade |
+| **Expansão para 5 milhões** | **Controlador de escala implementado; importação contígua em execução/retomável** | Atingir ≥5M registros únicos, selar índice, passar gate integral de integridade |
 | Expansão para 10 milhões | Pendente | Medir gargalos não lineares; avaliar agregações e índice por partições |
 | PubMed completo | Pendente, requisito permanente | Baseline NLM completa (todos os lotes), atualizações/exclusões, auditoria |
 | Acesso público | Pendente | API e armazenamento institucional/objeto; atlas compacto multinível |
@@ -62,3 +62,13 @@ pré-requisito para começar a importar lotes.
 
 [Auditoria do milhão](knowledge-engine/million-validation-notes.md) •
 [Piloto de integração](knowledge-engine/discovery-validation-notes.md).
+
+## Execução do marco de escala
+
+O controlador `pipeline.knowledge_engine.scale` permite metas de registros, sessões
+limitadas, proteção de disco, manifestação de edição fixada, e staging paralelo
+opcional em servidor. O wrapper `tools/knowledge-engine/grow-milestone.sh` usa
+Docker com perfis de baixo consumo por padrão; só cria o índice depois de atingir a
+meta. A aprovação de escala requer o resultado de `scale_gate` com `gatePassed=true`,
+não somente a existência de uma branch ou a contagem registrada no log.
+A base recente anterior permanece separada para a avaliação científica.
