@@ -115,11 +115,21 @@ def state(db,root,manifest,target,complete,reason,processed,started):
 def fetch_file(filename, raw, attempts=3):
     url=BASE+'/baseline/'+filename
     # Network errors are distinct from invalid bytes or an empty corpus.
-    for i in range(attempts):
-        try:return download_verified(url,raw)
-        except (urllib.error.URLError,TimeoutError,ConnectionError) as e:
-            if i+1==attempts:raise
-            time.sleep(2**(i+1))
+    for attempt in range(attempts):
+        try:
+            return download_verified(url, raw)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            retry_after = None
+            if isinstance(error, urllib.error.HTTPError):
+                retry_after = error.headers.get('Retry-After')
+                error.close()
+            # HTTPError can carry an open response that worker processes cannot serialize.
+            if retry_after or attempt + 1 == attempts:
+                message = f'Unable to download {filename}: {error}'
+                if retry_after:
+                    message += f' (Retry-After: {retry_after})'
+                raise RuntimeError(message) from error
+            time.sleep(2 ** (attempt + 1))
 
 
 def stage_file(filename,root):

@@ -13,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -83,6 +84,22 @@ def checksum(path, algorithm="sha256"):
     return result.hexdigest()
 
 
+def _open_download(url, *, timeout, offset=0):
+    request = urllib.request.Request(url)
+    if offset:
+        request.add_header("Range", f"bytes={offset}-")
+    try:
+        return urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.HTTPError as error:
+        if offset or error.code != 503 or error.headers.get("Retry-After"):
+            raise
+        error.close()
+    # Some upstream failures affect unqualified GETs while byte ranges are served.
+    # Request the same bytes and retain the ordinary checksum verification.
+    request.add_header("Range", "bytes=0-")
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
 def download_verified(url, raw):
     """Return (verified local XML path, official MD5) from one sidecar request."""
     parsed = urllib.parse.urlparse(url)
@@ -91,7 +108,7 @@ def download_verified(url, raw):
         raise ValueError("Use an explicit official HTTPS PubMed baseline/updatefiles XML.gz URL")
     raw.mkdir(parents=True, exist_ok=True)
     target = raw / Path(parsed.path).name
-    with urllib.request.urlopen(url + ".md5", timeout=60) as response:
+    with _open_download(url + ".md5", timeout=60) as response:
         match = re.search(r"\b[0-9a-fA-F]{32}\b", response.read().decode())
     if not match:
         raise ValueError("Official checksum unavailable")
@@ -103,8 +120,7 @@ def download_verified(url, raw):
     if offset and checksum(partial, "md5") == expected:
         partial.replace(target)
         return target, expected
-    request = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"} if offset else {})
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with _open_download(url, timeout=120, offset=offset) as response:
         append = offset > 0 and response.status == 206
         with open(partial, "ab" if append else "wb") as output:
             for chunk in iter(lambda: response.read(1024 * 1024), b""):

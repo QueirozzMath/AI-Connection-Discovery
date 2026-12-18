@@ -1,15 +1,18 @@
 """Synthetic scale-controller tests; no network or real XML claims."""
 import gzip
+import io
 import json
 from pathlib import Path
+import pickle
 import shutil
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from pipeline.knowledge_engine.store import connect, digest, metadata
-from pipeline.knowledge_engine.scale import baseline_manifest, can_start, existing_prefix, pin_manifest, run, GIB, STATUS
+from pipeline.knowledge_engine.scale import baseline_manifest, can_start, existing_prefix, fetch_file, pin_manifest, run, GIB, STATUS
 from test_knowledge_engine import article, A, B, C
 from pipeline.knowledge_engine.scale_gate import gate
 from pipeline.knowledge_engine.search_index import build
@@ -99,5 +102,39 @@ class ScaleTests(unittest.TestCase):
         self.assertEqual(list((self.root/'raw').glob('*.xml.gz')),[])
         r=self.go(complete=True)
         self.assertTrue(r['baselineComplete'] and r['goalReached'])
+
+    def test_pubmed_503_full_range_preserves_checksum(self):
+        source = self.source / FILES[0]
+        expected = digest(source, 'md5')
+        ranges = []
+
+        def open_request(request, *, timeout):
+            requested_range = request.get_header('Range')
+            ranges.append(requested_range)
+            if requested_range is None:
+                raise HTTPError(request.full_url, 503, 'Unavailable', {}, io.BytesIO())
+            payload = expected.encode() if request.full_url.endswith('.md5') else source.read_bytes()
+            response = io.BytesIO(payload)
+            response.status = 206
+            return response
+
+        with patch('pipeline.pubmed_bulk.urllib.request.urlopen', side_effect=open_request):
+            downloaded, checksum = fetch_file(FILES[0], self.root / 'raw')
+
+        self.assertEqual(ranges, [None, 'bytes=0-', None, 'bytes=0-'])
+        self.assertEqual(checksum, expected)
+        self.assertEqual(downloaded.read_bytes(), source.read_bytes())
+
+    def test_http_failure_remains_serializable_and_respects_retry_after(self):
+        url = f'https://ftp.ncbi.nlm.nih.gov/pubmed/baseline/{FILES[0]}.md5'
+        with (self.source / FILES[0]).open('rb') as response:
+            error = HTTPError(url, 503, 'Unavailable', {'Retry-After': '30'}, response)
+            with patch('pipeline.pubmed_bulk.urllib.request.urlopen', side_effect=error) as download:
+                with self.assertRaisesRegex(RuntimeError, 'HTTP Error 503.*Retry-After: 30') as failure:
+                    fetch_file(FILES[0], self.root / 'raw')
+
+        download.assert_called_once()
+        transferred = pickle.loads(pickle.dumps(failure.exception))
+        self.assertEqual(str(transferred), str(failure.exception))
 
 if __name__=='__main__':unittest.main()
