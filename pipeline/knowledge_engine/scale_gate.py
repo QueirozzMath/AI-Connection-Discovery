@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import time
+import sys
 import pyarrow.parquet as pq
 import numpy as np
 
@@ -14,6 +15,11 @@ from .search_index import SearchIndex, index_path, IndexUnavailable
 
 def invariant(ok,message):
     if not ok:raise ValueError(message)
+
+
+def progress(stage,**fields):
+    # Keep stdout machine-readable; progress for long audits goes to stderr.
+    print(json.dumps({'stage':stage,**fields},ensure_ascii=False),file=sys.stderr,flush=True)
 
 
 def verify_events(db,root,manifest):
@@ -28,6 +34,8 @@ def verify_events(db,root,manifest):
         invariant(m.num_rows==count and h.get(b'source_sha256')==sha.encode() and h.get(b'source_md5')==md5.encode()
                   and digest(p)==psha,f'Parquet identity mismatch in batch {batch}')
         total+=count
+        if len(paths)%50==0 or len(paths)==len(imports):
+            progress('audit-events',verified=len(paths),total=len(imports))
     return {'verifiedBatches':len(paths),'eventRows':total,
             'sourceBatches':[{'edition':e+2000,'batch':b,'sourceSha256':sha,'officialMd5':md5,'events':n,'parquetSha256':psha} for e,b,sha,md5,n,psha in imports],
             'uncommittedParquets':len(set((root/'events').rglob('*.parquet'))-paths)}
@@ -57,6 +65,8 @@ def bounded_counts(db,span=50_000):
         invariant(vals[-1]==0,'Duplicate descriptor posting')
         totals['records']+=n;totals['uniquePmids']+=u;totals['windows']+=1
         for k,v in zip(('postings','datedPostings','eligiblePostings','pairEvents','eligiblePairEvents'),vals):totals[k]+=int(v)
+        if totals['windows']%20==0 or end==hi:
+            progress('audit-catalog',records=totals['records'],total=expected,windows=totals['windows'])
         if end==hi:break
         # Keyset skip empty PMID ranges; gaps need no materialization.
         lo=db.execute('SELECT min(pmid) FROM articles WHERE pmid>?',[end]).fetchone()[0]
@@ -88,6 +98,8 @@ def verify_index_population(db,idx,cutoff,expected,window=50_000):
         fts_ids=np.asarray([r[0] for r in cursor.fetchmany(len(ids))],dtype=np.int64)
         invariant(np.array_equal(ids,fts_ids),'FTS rowid population mismatch')
         last=int(ids[-1]);written=end
+        if written%500_000==0 or written==expected:
+            progress('audit-index',documents=written,total=expected)
     invariant(cursor.fetchone() is None and written==expected,'Excess or missing indexed PMIDs')
 
 

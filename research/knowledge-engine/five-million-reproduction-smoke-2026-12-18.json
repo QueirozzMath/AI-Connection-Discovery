@@ -1,0 +1,208 @@
+{
+  "catalog": {
+    "start": 1962,
+    "end": 1993,
+    "articles": 5010000,
+    "records": 5010000,
+    "evidenceArticles": 2434253,
+    "revision": "ef013ddf34b8a5185ef8c65994decb81cda36ae926fb0a0b3d39188162751864",
+    "source": "PubMed XML 2026 — recorte parcial",
+    "edition": 2026,
+    "baselineComplete": false,
+    "baselineBatches": 167,
+    "expectedBaselineBatches": 1334,
+    "updateBatches": 0,
+    "lastBatch": 167,
+    "temporalBasis": "current-record-publication-year",
+    "schemaVersion": "1"
+  },
+  "searchMode": "sealed-index",
+  "search": [
+    {
+      "query": "Mitochondria",
+      "mode": "lexical",
+      "rep": 0,
+      "seconds": 3.4094,
+      "returned": 10
+    },
+    {
+      "query": "Mitochondria",
+      "mode": "lexical",
+      "rep": 1,
+      "seconds": 0.2409,
+      "returned": 10
+    },
+    {
+      "query": "Mitochondria",
+      "mode": "semantic",
+      "rep": 0,
+      "seconds": 2.2804,
+      "returned": 10
+    },
+    {
+      "query": "Mitochondria",
+      "mode": "semantic",
+      "rep": 1,
+      "seconds": 0.6464,
+      "returned": 10
+    },
+    {
+      "query": "Mitochondria",
+      "mode": "hybrid",
+      "rep": 0,
+      "seconds": 0.8104,
+      "returned": 10
+    },
+    {
+      "query": "Mitochondria",
+      "mode": "hybrid",
+      "rep": 1,
+      "seconds": 0.5664,
+      "returned": 10
+    },
+    {
+      "query": "Inflammation",
+      "mode": "lexical",
+      "rep": 0,
+      "seconds": 0.7522,
+      "returned": 10
+    },
+    {
+      "query": "Inflammation",
+      "mode": "lexical",
+      "rep": 1,
+      "seconds": 0.1851,
+      "returned": 10
+    },
+    {
+      "query": "Inflammation",
+      "mode": "semantic",
+      "rep": 0,
+      "seconds": 0.9252,
+      "returned": 10
+    },
+    {
+      "query": "Inflammation",
+      "mode": "semantic",
+      "rep": 1,
+      "seconds": 0.6413,
+      "returned": 10
+    },
+    {
+      "query": "Inflammation",
+      "mode": "hybrid",
+      "rep": 0,
+      "seconds": 0.6967,
+      "returned": 10
+    },
+    {
+      "query": "Inflammation",
+      "mode": "hybrid",
+      "rep": 1,
+      "seconds": 0.6854,
+      "returned": 10
+    },
+    {
+      "query": "Glucose metabolism",
+      "mode": "lexical",
+      "rep": 0,
+      "seconds": 0.4521,
+      "returned": 10
+    },
+    {
+      "query": "Glucose metabolism",
+      "mode": "lexical",
+      "rep": 1,
+      "seconds": 0.3233,
+      "returned": 10
+    },
+    {
+      "query": "Glucose metabolism",
+      "mode": "semantic",
+      "rep": 0,
+      "seconds": 0.6995,
+      "returned": 10
+    },
+    {
+      "query": "Glucose metabolism",
+      "mode": "semantic",
+      "rep": 1,
+      "seconds": 0.552,
+      "returned": 10
+    },
+    {
+      "query": "Glucose metabolism",
+      "mode": "hybrid",
+      "rep": 0,
+      "seconds": 0.6329,
+      "returned": 10
+    },
+    {
+      "query": "Glucose metabolism",
+      "mode": "hybrid",
+      "rep": 1,
+      "seconds": 0.5957,
+      "returned": 10
+    }
+  ],
+  "searchSummary": {
+    "lexical": {
+      "medianSeconds": 0.3877,
+      "maxSeconds": 3.4094,
+      "runs": 6
+    },
+    "semantic": {
+      "medianSeconds": 0.6729,
+      "maxSeconds": 2.2804,
+      "runs": 6
+    },
+    "hybrid": {
+      "medianSeconds": 0.6592,
+      "maxSeconds": 0.8104,
+      "runs": 6
+    }
+  },
+  "graph": {
+    "nodes": 1200,
+    "edges": 12000,
+    "seconds": 2.7575
+  },
+  "paths": [
+    {
+      "anchor": "Mitochondria",
+      "status": "ok",
+      "seconds": 8.5097,
+      "candidates": 8,
+      "path": [
+        "Mitochondria",
+        "Mitochondrial Proteins",
+        "Hyaluronan Receptors"
+      ],
+      "hops": 2,
+      "pairSupports": [
+        145,
+        40
+      ],
+      "distinctPmids": 16
+    },
+    {
+      "anchor": "Inflammation",
+      "status": "ok",
+      "seconds": 8.0859,
+      "candidates": 8,
+      "path": [
+        "Inflammation",
+        "Acute-Phase Proteins",
+        "Lipopolysaccharide-Binding Protein"
+      ],
+      "hops": 2,
+      "pairSupports": [
+        94,
+        27
+      ],
+      "distinctPmids": 16
+    }
+  ],
+  "peakRssMiB": 1549.7,
+  "note": "Fixed operational probes with two repetitions; search includes materializing abstracts, not LLM or human evaluation. Linux executor, not MacBook. Coindexing is not a validated hypothesis."
+}

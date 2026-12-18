@@ -98,3 +98,5 @@ oficial. A sessão retomou no mesmo catálogo com três processos de preparaçã
 O marco de 10 milhões retoma a edição 2026 no lote 168. Depois dele, o plano
 prevê completar os 1.334 lotes da baseline e aplicar as atualizações e exclusões
 do NLM na ordem oficial.
+
+Reprodução independente do mesmo recorte: [notas e medições](knowledge-engine/five-million-validation-notes.md). O gate passou novamente; os totais, a revisão, os checksums dos lotes e os vetores são idênticos. O teste de consultas e caminhos também passou.

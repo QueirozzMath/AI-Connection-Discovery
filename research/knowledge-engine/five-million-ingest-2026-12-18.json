@@ -1,0 +1,450 @@
+{
+  "sessions": [
+    {
+      "firstCommittedBatch": 4,
+      "lastCommittedBatch": 28,
+      "initialRecords": 120000,
+      "finalRecords": 840000,
+      "recordsAdded": 720000,
+      "eligibleFinal": 363430,
+      "elapsedSeconds": 244.77,
+      "recordsPerSecond": 2941.5,
+      "lastReason": "session-file-limit",
+      "goalReached": false,
+      "stageWorkers": 0,
+      "peakWriterRssMiB": 1116.0,
+      "maxWorkerPeakRssMiB": null,
+      "stageTimings": {
+        "downloadSeconds": {
+          "median": 0.0,
+          "max": 16.797
+        },
+        "convertSeconds": {
+          "median": 7.135,
+          "max": 8.629
+        },
+        "applySeconds": {
+          "median": 1.872,
+          "max": 2.585
+        }
+      },
+      "lastDisk": {
+        "rootBytes": 751954942,
+        "freeBytes": 11259244544,
+        "duckdbBytes": 540028928,
+        "parquetBytes": 211887527,
+        "indexBytes": 0,
+        "rawBytes": 0,
+        "tempBytes": 0
+      },
+      "revision": "da4437c7d429fea5859b89c99eebab7e4518a6817bd9505cce10d3fec9e3e258",
+      "samples": [
+        {
+          "records": 300000,
+          "evidenceArticles": 133363,
+          "completedBatches": 10,
+          "disk": {
+            "rootBytes": 342843421,
+            "freeBytes": 11668500480,
+            "duckdbBytes": 246165504,
+            "parquetBytes": 79258845,
+            "indexBytes": 0,
+            "rawBytes": 17380592,
+            "tempBytes": 0
+          },
+          "elapsedSeconds": 79.07,
+          "peakRssMiB": 849.3
+        },
+        {
+          "records": 600000,
+          "evidenceArticles": 261093,
+          "completedBatches": 20,
+          "disk": {
+            "rootBytes": 578330490,
+            "freeBytes": 11432927232,
+            "duckdbBytes": 411840512,
+            "parquetBytes": 153132742,
+            "indexBytes": 0,
+            "rawBytes": 13318742,
+            "tempBytes": 0
+          },
+          "elapsedSeconds": 171.8,
+          "peakRssMiB": 1049.8
+        },
+        {
+          "records": 840000,
+          "evidenceArticles": 363430,
+          "completedBatches": 28,
+          "disk": {
+            "rootBytes": 751954949,
+            "freeBytes": 11259248640,
+            "duckdbBytes": 540028928,
+            "parquetBytes": 211887527,
+            "indexBytes": 0,
+            "rawBytes": 0,
+            "tempBytes": 0
+          },
+          "elapsedSeconds": 244.77,
+          "peakRssMiB": 1116.0
+        }
+      ]
+    },
+    {
+      "firstCommittedBatch": 28,
+      "lastCommittedBatch": 117,
+      "initialRecords": 840000,
+      "finalRecords": 3510000,
+      "recordsAdded": 2670000,
+      "eligibleFinal": 2081156,
+      "elapsedSeconds": 454.52,
+      "recordsPerSecond": 5874.3,
+      "lastReason": "batch-committed",
+      "goalReached": false,
+      "stageWorkers": 4,
+      "peakWriterRssMiB": 1294.3,
+      "maxWorkerPeakRssMiB": 168.0,
+      "stageTimings": {
+        "downloadSeconds": {
+          "median": 7.568,
+          "max": 20.438
+        },
+        "convertSeconds": {
+          "median": 8.304,
+          "max": 11.105
+        },
+        "applySeconds": {
+          "median": 2.019,
+          "max": 3.309
+        }
+      },
+      "lastDisk": {
+        "rootBytes": 3851706994,
+        "freeBytes": 8158867456,
+        "duckdbBytes": 2610442240,
+        "parquetBytes": 1185908172,
+        "indexBytes": 0,
+        "rawBytes": 37090325,
+        "tempBytes": 0,
+        "stagedBytes": 18227668
+      },
+      "revision": "6acc1fec40a574b420d935714693598a810841200f26a2fcdeea1a12aaefec07",
+      "samples": [
+        {
+          "records": 900000,
+          "evidenceArticles": 388541,
+          "completedBatches": 30,
+          "disk": {
+            "rootBytes": 818716081,
+            "freeBytes": 11192442880,
+            "duckdbBytes": 549466112,
+            "parquetBytes": 225975529,
+            "indexBytes": 0,
+            "rawBytes": 28446039,
+            "tempBytes": 0,
+            "stagedBytes": 14789824
+          },
+          "elapsedSeconds": 20.93,
+          "peakRssMiB": 727.8
+        },
+        {
+          "records": 1200000,
+          "evidenceArticles": 502707,
+          "completedBatches": 40,
+          "disk": {
+            "rootBytes": 978450333,
+            "freeBytes": 11032670208,
+            "duckdbBytes": 683945984,
+            "parquetBytes": 294465770,
+            "indexBytes": 0,
+            "rawBytes": 0,
+            "tempBytes": 0,
+            "stagedBytes": 0
+          },
+          "elapsedSeconds": 63.76,
+          "peakRssMiB": 982.7
+        },
+        {
+          "records": 1500000,
+          "evidenceArticles": 708982,
+          "completedBatches": 50,
+          "disk": {
+            "rootBytes": 1400396426,
+            "freeBytes": 10610622464,
+            "duckdbBytes": 921186304,
+            "parquetBytes": 411868440,
+            "indexBytes": 0,
+            "rawBytes": 47055396,
+            "tempBytes": 0,
+            "stagedBytes": 20247701
+          },
+          "elapsedSeconds": 125.21,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 1800000,
+          "evidenceArticles": 932620,
+          "completedBatches": 60,
+          "disk": {
+            "rootBytes": 1854101005,
+            "freeBytes": 10156691456,
+            "duckdbBytes": 1315450880,
+            "parquetBytes": 538611541,
+            "indexBytes": 0,
+            "rawBytes": 0,
+            "tempBytes": 0,
+            "stagedBytes": 0
+          },
+          "elapsedSeconds": 169.93,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 2100000,
+          "evidenceArticles": 1148319,
+          "completedBatches": 70,
+          "disk": {
+            "rootBytes": 2264375721,
+            "freeBytes": 9746374656,
+            "duckdbBytes": 1542729728,
+            "parquetBytes": 659534020,
+            "indexBytes": 0,
+            "rawBytes": 54240977,
+            "tempBytes": 0,
+            "stagedBytes": 7832411
+          },
+          "elapsedSeconds": 223.05,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 2400000,
+          "evidenceArticles": 1366269,
+          "completedBatches": 80,
+          "disk": {
+            "rootBytes": 2702056314,
+            "freeBytes": 9308667904,
+            "duckdbBytes": 1803300864,
+            "parquetBytes": 779133419,
+            "indexBytes": 0,
+            "rawBytes": 80099179,
+            "tempBytes": 0,
+            "stagedBytes": 39484281
+          },
+          "elapsedSeconds": 278.34,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 2700000,
+          "evidenceArticles": 1586794,
+          "completedBatches": 90,
+          "disk": {
+            "rootBytes": 2986443616,
+            "freeBytes": 9024237568,
+            "duckdbBytes": 2055745536,
+            "parquetBytes": 900058219,
+            "indexBytes": 0,
+            "rawBytes": 19638331,
+            "tempBytes": 0,
+            "stagedBytes": 10962946
+          },
+          "elapsedSeconds": 322.44,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 3000000,
+          "evidenceArticles": 1795041,
+          "completedBatches": 100,
+          "disk": {
+            "rootBytes": 3456341166,
+            "freeBytes": 8554283008,
+            "duckdbBytes": 2339385344,
+            "parquetBytes": 1017053703,
+            "indexBytes": 0,
+            "rawBytes": 66972690,
+            "tempBytes": 0,
+            "stagedBytes": 32890856
+          },
+          "elapsedSeconds": 378.17,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 3300000,
+          "evidenceArticles": 1966624,
+          "completedBatches": 110,
+          "disk": {
+            "rootBytes": 3634900886,
+            "freeBytes": 8375705600,
+            "duckdbBytes": 2488020992,
+            "parquetBytes": 1118789366,
+            "indexBytes": 0,
+            "rawBytes": 18317213,
+            "tempBytes": 0,
+            "stagedBytes": 9734727
+          },
+          "elapsedSeconds": 419.95,
+          "peakRssMiB": 1294.3
+        },
+        {
+          "records": 3510000,
+          "evidenceArticles": 2081156,
+          "completedBatches": 117,
+          "disk": {
+            "rootBytes": 3851706994,
+            "freeBytes": 8158867456,
+            "duckdbBytes": 2610442240,
+            "parquetBytes": 1185908172,
+            "indexBytes": 0,
+            "rawBytes": 37090325,
+            "tempBytes": 0,
+            "stagedBytes": 18227668
+          },
+          "elapsedSeconds": 454.52,
+          "peakRssMiB": 1294.3
+        }
+      ]
+    },
+    {
+      "firstCommittedBatch": 117,
+      "lastCommittedBatch": 167,
+      "initialRecords": 3510000,
+      "finalRecords": 5010000,
+      "recordsAdded": 1500000,
+      "eligibleFinal": 2434253,
+      "elapsedSeconds": 238.12,
+      "recordsPerSecond": 6299.3,
+      "lastReason": "target-reached",
+      "goalReached": true,
+      "stageWorkers": 4,
+      "peakWriterRssMiB": 1141.8,
+      "maxWorkerPeakRssMiB": 176.0,
+      "stageTimings": {
+        "downloadSeconds": {
+          "median": 6.168,
+          "max": 9.714
+        },
+        "convertSeconds": {
+          "median": 7.457,
+          "max": 8.809
+        },
+        "applySeconds": {
+          "median": 1.946,
+          "max": 2.891
+        }
+      },
+      "lastDisk": {
+        "rootBytes": 4750021532,
+        "freeBytes": 7260377088,
+        "duckdbBytes": 3213635584,
+        "parquetBytes": 1494166124,
+        "indexBytes": 0,
+        "rawBytes": 30675853,
+        "tempBytes": 0,
+        "stagedBytes": 11505385
+      },
+      "revision": "ef013ddf34b8a5185ef8c65994decb81cda36ae926fb0a0b3d39188162751864",
+      "samples": [
+        {
+          "records": 3600000,
+          "evidenceArticles": 2134589,
+          "completedBatches": 120,
+          "disk": {
+            "rootBytes": 3919023486,
+            "freeBytes": 8091541504,
+            "duckdbBytes": 2685415424,
+            "parquetBytes": 1215934070,
+            "indexBytes": 0,
+            "rawBytes": 11617740,
+            "tempBytes": 0,
+            "stagedBytes": 6017667
+          },
+          "elapsedSeconds": 16.95,
+          "peakRssMiB": 1030.2
+        },
+        {
+          "records": 3900000,
+          "evidenceArticles": 2293350,
+          "completedBatches": 130,
+          "disk": {
+            "rootBytes": 4207128613,
+            "freeBytes": 7803396096,
+            "duckdbBytes": 2816749568,
+            "parquetBytes": 1307732313,
+            "indexBytes": 0,
+            "rawBytes": 57500638,
+            "tempBytes": 0,
+            "stagedBytes": 25107522
+          },
+          "elapsedSeconds": 66.81,
+          "peakRssMiB": 1051.9
+        },
+        {
+          "records": 4200000,
+          "evidenceArticles": 2405798,
+          "completedBatches": 140,
+          "disk": {
+            "rootBytes": 4361878590,
+            "freeBytes": 7648620544,
+            "duckdbBytes": 2961977344,
+            "parquetBytes": 1384386757,
+            "indexBytes": 0,
+            "rawBytes": 11749685,
+            "tempBytes": 0,
+            "stagedBytes": 3726217
+          },
+          "elapsedSeconds": 106.99,
+          "peakRssMiB": 1069.8
+        },
+        {
+          "records": 4500000,
+          "evidenceArticles": 2417279,
+          "completedBatches": 150,
+          "disk": {
+            "rootBytes": 4544173613,
+            "freeBytes": 7466278912,
+            "duckdbBytes": 3069194240,
+            "parquetBytes": 1425330460,
+            "indexBytes": 0,
+            "rawBytes": 39245867,
+            "tempBytes": 0,
+            "stagedBytes": 10364472
+          },
+          "elapsedSeconds": 153.31,
+          "peakRssMiB": 1141.8
+        },
+        {
+          "records": 4800000,
+          "evidenceArticles": 2427189,
+          "completedBatches": 160,
+          "disk": {
+            "rootBytes": 4650599742,
+            "freeBytes": 7359832064,
+            "duckdbBytes": 3168284672,
+            "parquetBytes": 1466330694,
+            "indexBytes": 0,
+            "rawBytes": 11772600,
+            "tempBytes": 0,
+            "stagedBytes": 4173189
+          },
+          "elapsedSeconds": 190.69,
+          "peakRssMiB": 1141.8
+        },
+        {
+          "records": 5010000,
+          "evidenceArticles": 2434253,
+          "completedBatches": 167,
+          "disk": {
+            "rootBytes": 4736116265,
+            "freeBytes": 7274287104,
+            "duckdbBytes": 3213635584,
+            "parquetBytes": 1494166124,
+            "indexBytes": 0,
+            "rawBytes": 20517321,
+            "tempBytes": 0,
+            "stagedBytes": 7758648
+          },
+          "elapsedSeconds": 224.89,
+          "peakRssMiB": 1141.8
+        }
+      ]
+    }
+  ],
+  "note": "Measured writer and per-worker RSS maxima are not total simultaneous memory; times exclude the initial legacy ingestion and index build. Linux executor, not MacBook or Docker."
+}
