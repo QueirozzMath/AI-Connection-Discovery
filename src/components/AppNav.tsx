@@ -10,6 +10,7 @@ import { Localized, useLanguage } from "./LanguageProvider";
 import { Link } from "@tanstack/react-router";
 import {
   BrainCircuit,
+  ChartNoAxesCombined,
   Map,
   Sun,
   Moon,
@@ -27,6 +28,7 @@ const links = [
   { to: "/", label: "Mapa", icon: Map },
   { to: "/articles", label: "Artigos", icon: BookOpen },
   { to: "/hypotheses", label: "Agentes", icon: BrainCircuit },
+  { to: "/progress", label: "Progresso", icon: ChartNoAxesCombined },
 ] as const;
 
 export function AppNav() {
