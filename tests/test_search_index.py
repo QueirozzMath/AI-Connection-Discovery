@@ -49,6 +49,8 @@ class SearchIndexTests(unittest.TestCase):
         try:
             data={'cutoff':2019,'terms':[A,B],'kind':'pair','retrieval':'hybrid','limit':20}
             p=r.evidence(data);self.assertEqual({int(x['pmid']) for x in p['papers']},{1,2,4});self.assertIn('anchored-hybrid',p['retrievalProfile'])
+            t=r.evidence({**data,'scope':'text','retrieval':'lexical'});self.assertEqual(t['papers'],[]);self.assertIn('text-lexical',t['retrievalProfile'])
+            t=r.evidence({**data,'terms':['oxidative stress','mitochondrial'],'scope':'text','retrieval':'lexical'});self.assertEqual([p['pmid'] for p in t['papers']],['1'])
             q=r.evidence({**data,'kind':'counter'});self.assertEqual([x['pmid'] for x in q['papers']],['4'])
             q=r.evidence({**data,'terms':['impossiblephrase','glucose']});self.assertEqual(q['papers'],[])
             q=r.search({'query':A,'mode':'lexical','cutoff':2019});self.assertEqual(q['papers'],[]) # MeSH IDs never in text index

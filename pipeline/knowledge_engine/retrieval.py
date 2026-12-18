@@ -23,23 +23,24 @@ class Retrieval:
     def close(self):
         if self.active is not None:self.active.close();self.active=None
     def evidence(self,data):
-        cutoff=data.get('cutoff');mode=data.get('retrieval',os.getenv('SKE_EVIDENCE_MODE','auto'))
+        cutoff=data.get('cutoff');mode=data.get('retrieval',os.getenv('SKE_EVIDENCE_MODE','auto'));scope=data.get('scope','mesh')
+        if scope not in ('text','mesh'):raise ValueError('Invalid evidence scope')
         if type(cutoff) is not int or not 1800<=cutoff<=2100 or mode not in ('auto','scan','lexical','hybrid'):
             raise ValueError('Invalid retrieval profile')
         idx=None if mode=='scan' else self.index(cutoff,required=mode!='auto')
         if idx is None:
             result=scan_evidence(self.db,data,self.catalog,self.vocab)
-            profile=f"scan:{self.catalog['revision']}:{cutoff}"
+            profile=f"scan:{self.catalog['revision']}:{cutoff}:{scope}"
             req=json.loads(result['request']);req.update(retrievalProfile=profile,requestedRetrieval=mode,
                        indexStatus='missing-for-cutoff' if mode=='auto' else 'scan-explicit')
             result.update(retrievalProfile=profile,request=json.dumps(req,ensure_ascii=False))
             return result
         actual='lexical' if mode=='auto' else mode
         pmids=idx.anchored(data,self.vocab,actual)
-        profile=f"anchored-{actual}:{self.catalog['revision']}:{idx.manifest['cutoff']}:{idx.manifest['files']['model.npz']['sha256']}:{idx.manifest['files']['fts.sqlite']['sha256']}"
+        profile=f"{'text' if scope=='text' else 'anchored'}-{actual}:{self.catalog['revision']}:{idx.manifest['cutoff']}:{idx.manifest['files']['model.npz']['sha256']}:{idx.manifest['files']['fts.sqlite']['sha256']}"
         request={'source':'knowledge-engine','revision':self.catalog['revision'],'cutoff':cutoff,'indexCutoff':idx.manifest['cutoff'],
                  'kind':data.get('kind'),'terms':data.get('terms'),'arm':data.get('arm'),'requestedRetrieval':mode,
-                 'retrievalProfile':profile,'ranking':'strict MeSH/phrase gates; BM25 + LSA RRF within 100 candidates' if actual=='hybrid' else 'strict MeSH/phrase gates; BM25'}
+                 'retrievalProfile':profile,'scope':scope,'ranking':('strict title/abstract phrases' if scope=='text' else 'strict MeSH/phrase gates')+('; BM25 + LSA RRF within 100 candidates' if actual=='hybrid' else '; BM25')}
         papers=load_papers(self.db,pmids,self.vocab,cutoff)
         return {'papers':papers,'revision':self.catalog['revision'],'retrievalProfile':profile,'request':json.dumps(request,ensure_ascii=False)}
     def search(self,data):

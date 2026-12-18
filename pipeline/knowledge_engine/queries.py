@@ -113,7 +113,8 @@ def evidence(db,data,catalog,vocab_path):
     """
     terms=data.get("terms")
     cutoff=data.get("cutoff");kind=data.get("kind");limit=data.get("limit",5)
-    arm=data.get("arm")
+    arm=data.get("arm");scope=data.get("scope","mesh")
+    if scope not in ("text","mesh"):raise ValueError("Invalid evidence scope")
     if (not isinstance(terms,list) or not 1<=len(terms)<=3 or any(not isinstance(x,str) or len(x)>200 or not normal(x) for x in terms)
         or type(cutoff) is not int or not 1800<=cutoff<=2100 or kind not in ("pair","broad","counter")
         or type(limit) is not int or not 1<=limit<=50 or (arm is not None and (not isinstance(arm,str) or len(arm)>30))):
@@ -122,7 +123,7 @@ def evidence(db,data,catalog,vocab_path):
     predicates=[];params=[]
     for term in terms:
         norm=normal(term)
-        mids=sorted(alias_map.get(norm,set()))
+        mids=sorted(alias_map.get(norm,set())) if scope=="mesh" else []
         # Ambiguous exact synonyms are not arbitrarily resolved to one concept.
         variants=list(dict.fromkeys([norm]+[normal(desc[m][1]) for m in mids if m in desc]))[:8]
         variants=[x for x in variants if x]
@@ -140,7 +141,7 @@ def evidence(db,data,catalog,vocab_path):
     return {"papers":[{"pmid":str(p),"year":y,"title":t or "","abstract":a,"publication_types":ts or [],
             "mesh":[{"id":h["id"],"label":h["label"]} for h in heads.get(p,[])]} for p,y,t,a,ts in rows],
             "revision":catalog["revision"],"request":json.dumps({"source":"knowledge-engine","revision":catalog["revision"],
-              "cutoff":cutoff,"kind":kind,"terms":terms,"arm":arm,"ranking":"MeSH-or-normalized-phrase; year/PMID desc"},ensure_ascii=False)}
+              "cutoff":cutoff,"kind":kind,"terms":terms,"arm":arm,"scope":scope,"ranking":("MeSH-or-normalized-phrase" if scope=="mesh" else "normalized-title/abstract-phrase-only")+"; year/PMID desc"},ensure_ascii=False)}
 
 def neighbors(db,data,catalog,vocab_path):
     start,end=period(data,catalog)

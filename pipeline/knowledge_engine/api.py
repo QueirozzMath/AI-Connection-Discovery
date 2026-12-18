@@ -11,6 +11,7 @@ from .store import connect, metadata
 from .queries import articles,graph,evidence,neighbors,overview,bridges
 from .retrieval import Retrieval
 from .search_index import IndexUnavailable
+from .discovery import concepts, discover, validate_plan, RevisionMismatch
 
 def handler(db,catalog,vocab,layout,token,retrieval):
     class Handler(BaseHTTPRequestHandler):
@@ -39,8 +40,10 @@ def handler(db,catalog,vocab,layout,token,retrieval):
         def do_POST(self):
             if not self.authorized(): return
             methods={"/graph":lambda d:graph(db,d,catalog,vocab,layout),"/articles":lambda d:articles(db,d,catalog,vocab),
-                     "/evidence":retrieval.evidence,"/search":retrieval.search,"/neighbors":lambda d:neighbors(db,d,catalog,vocab),
-                     "/overview":lambda d:overview(db,d,catalog,vocab),"/bridges":lambda d:bridges(db,d,catalog,vocab)}
+                     "/evidence":retrieval.evidence,"/search":retrieval.search,"/index-status":lambda d:retrieval.status(d.get("cutoff")),"/neighbors":lambda d:neighbors(db,d,catalog,vocab),
+                     "/overview":lambda d:overview(db,d,catalog,vocab),"/bridges":lambda d:bridges(db,d,catalog,vocab),
+                     "/concepts":lambda d:concepts(db,d,catalog,vocab),"/discover":lambda d:discover(db,d,catalog,vocab),
+                     "/validate-plan":lambda d:validate_plan(db,d,catalog,vocab)}
             if self.path not in methods: return self.respond(404,{"error":"Not found"})
             try:
                 n=int(self.headers.get("Content-Length","0"))
@@ -49,6 +52,7 @@ def handler(db,catalog,vocab,layout,token,retrieval):
                 if not isinstance(data,dict): raise ValueError("Expected object")
                 result=methods[self.path](data)
                 self.respond(200,result)
+            except RevisionMismatch: self.respond(409,{"error":"Catalog revision changed; rediscover paths"})
             except (ValueError,TypeError,KeyError): self.respond(400,{"error":"Invalid query"})
             except (duckdb.Error,sqlite3.Error,IndexUnavailable): self.respond(503,{"error":"Query failed; not evidence of absence"})
     return Handler

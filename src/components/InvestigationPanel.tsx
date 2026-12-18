@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "./ui/button";
 import { runInvestigation } from "../lib/investigation/investigation.functions";
 import { MODES, type Mode, type Plan, type Result } from "../lib/investigation/core";
+import type { EnginePlanRef } from "../lib/investigation/engine-types";
 import type { AiSettings } from "../lib/ai-settings";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
   ai: AiSettings;
   apiKey: string | undefined;
   ready: boolean;
+  enginePlan?: EnginePlanRef | undefined;
 };
 const storageKey = "acd-experimental-investigation-v1";
 function readResult(key: string): Result | null {
@@ -31,7 +33,13 @@ function readResult(key: string): Result | null {
 }
 export function InvestigationPanel(p: Props) {
   const tr = (pt: string, en: string) => (p.language === "en" ? en : pt);
-  const key = JSON.stringify([p.a, p.c, p.cutoff, p.language]);
+  const key = JSON.stringify([
+    p.a,
+    p.c,
+    p.cutoff,
+    p.language,
+    ...(p.enginePlan ? [p.enginePlan] : []),
+  ]);
   const [result, setResult] = useState<Result | null>(() => readResult(key));
   const [mode, setMode] = useState<Mode>(result?.mode ?? "graph-adaptive");
   const [busy, setBusy] = useState(false),
@@ -46,7 +54,8 @@ export function InvestigationPanel(p: Props) {
           a: p.a,
           c: p.c,
           cutoff: p.cutoff,
-          plans: p.plans,
+          plans: p.enginePlan ? [] : p.plans,
+          ...(p.enginePlan ? { enginePlan: p.enginePlan } : {}),
           language: p.language,
           mode,
           ai: p.ai,
@@ -71,8 +80,8 @@ export function InvestigationPanel(p: Props) {
     } catch {
       setError(
         tr(
-          "A investigação não foi concluída. Verifique o provedor e tente novamente; o último resultado foi preservado.",
-          "The investigation did not finish. Check the provider and retry; the last result was preserved.",
+          "A investigação não foi concluída. Verifique a conexão, o índice do ano de corte e o provedor; o último resultado foi preservado.",
+          "The investigation did not finish. Check the connection, cutoff index and provider; the last result was preserved.",
         ),
       );
     } finally {
@@ -107,6 +116,15 @@ export function InvestigationPanel(p: Props) {
           "Compares competing explanations with pre-cutoff evidence. Up to 6 literature queries and 5 AI stages per run (provider attempts may vary). Does not validate causality or clinical efficacy.",
         )}
       </p>
+      {p.enginePlan && (
+        <p className="text-xs text-muted-foreground">
+          {tr("Corpus conectado · revisão", "Connected corpus · revision")}{" "}
+          {p.enginePlan.revision.slice(0, 12)} · {p.enginePlan.retrieval} ·{" "}
+          {p.enginePlan.scope === "text"
+            ? tr("somente texto", "text only")
+            : tr("texto + MeSH", "text + MeSH")}
+        </p>
+      )}
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
           {tr("Condição experimental", "Experimental condition")}

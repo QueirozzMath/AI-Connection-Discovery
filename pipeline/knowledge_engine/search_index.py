@@ -248,13 +248,15 @@ def lexical_expression(query):
 
 def evidence_expression(data,vocab):
     terms,kind,arm,limit=data.get('terms'),data.get('kind'),data.get('arm'),data.get('limit',5)
+    scope=data.get('scope','mesh')
+    if scope not in ('text','mesh'):raise ValueError('Invalid evidence scope')
     if (not isinstance(terms,list) or not 1<=len(terms)<=3 or any(not isinstance(t,str) or len(t)>200 or not normal(t) for t in terms)
         or kind not in ('pair','broad','counter') or type(limit) is not int or not 1<=limit<=50
         or (arm is not None and (not isinstance(arm,str) or len(arm)>30))):
         raise ValueError('Invalid evidence query')
     desc,aliases=vocabulary(vocab);groups=[];semantic=[]
     for term in terms:
-        norm=normal(term);mids=sorted(aliases.get(norm,set()))
+        norm=normal(term);mids=sorted(aliases.get(norm,set())) if scope=='mesh' else []
         variants=list(dict.fromkeys([norm]+[normal(desc[m][1]) for m in mids if m in desc]))[:8]
         text_expr='{title body}: ('+' OR '.join(quoted(t) for t in variants if t)+')'
         groups.append((text_expr,mids))
@@ -335,6 +337,15 @@ class SearchIndex:
         groups,combine,counter,query,limit=evidence_expression(data,vocab)
         if mode not in ('lexical','hybrid'):raise ValueError('Invalid evidence mode')
         budget=CANDIDATES if mode=='hybrid' else limit
+        # For text-only conditions, compose one FTS expression instead of intersecting
+        # potentially huge posting lists via correlated SQL subqueries.
+        if data.get('scope','mesh')=='text':
+            op=' OR ' if combine=='UNION' else ' AND '
+            expr='('+op.join('('+expr+')' for expr,_ in groups)+')'
+            if counter:expr+=' AND ('+counter+')'
+            lex=[r[0] for r in self.fts.execute(
+                'SELECT rowid FROM docs WHERE docs MATCH ? ORDER BY bm25(docs,2.0,1.0),rowid LIMIT ?',(expr,budget))]
+            return rrf(lex,self.semantic(query,CANDIDATES,restrict=lex))[:limit] if mode=='hybrid' else lex
         ctes=[];params=[]
         for i,(expr,mids) in enumerate(groups):
             sql='SELECT rowid AS pmid FROM docs WHERE docs MATCH ?';params.append(expr)

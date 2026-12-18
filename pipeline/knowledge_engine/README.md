@@ -234,3 +234,17 @@ strict evidence gates and latency against the previous scan. It does not assess 
 novelty or truth; no claim of improved hypotheses follows solely from this experiment.
 
 References: https://www.sqlite.org/fts5.html ; https://scikit-learn.org/stable/modules/decomposition.html#latent-semantic-analysis-lsa .
+
+## Phase 3: corpus-guided discovery
+
+POST /concepts searches eligible descriptors. POST /discover accepts a (MeSH ID),
+optional c, cutoff, revision, maxHops (2–4), novelOnly, limit; returns bounded
+coindexing paths, support PMIDs and structural scores, not validated mechanisms.
+POST /validate-plan accepts an ordered path of 3–5 MeSH IDs, cutoff, revision,
+novelOnly; mismatched revisions return HTTP 409. POST /index-status with cutoff
+checks the requested historical index. POST /evidence accepts scope=text for
+title/abstract-only phrase retrieval without MeSH expansion; scope=mesh preserves
+previous MeSH-or-text behavior. Both agents use identical scope and ranking for
+controlled comparisons. The UI defaults to lexical/text; explicitly build historical
+indices. See [validation](../../research/knowledge-engine/discovery-validation-notes.md)
+and [roadmap](../../research/ROADMAP.md).

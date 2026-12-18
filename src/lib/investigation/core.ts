@@ -113,6 +113,20 @@ export const BUDGET = {
 } as const;
 export type Result = {
   version: 1;
+  discovery?: {
+    revision: string;
+    cutoff: number;
+    method: string;
+    path: string[];
+    directCooccurrence: number;
+    partialCorpus: boolean;
+    retrievalProfile: string | null;
+    scope: "text" | "mesh";
+    retrieval: string;
+    novelOnly: boolean;
+    supportPmids: string[][];
+    score: number;
+  };
   mode: Mode;
   pair: [string, string];
   cutoff: number;

@@ -240,3 +240,14 @@ comparar os três modos sem expor a base inteira ao navegador. O painel de inves
 `INVESTIGATION_RETRIEVAL=lexical|hybrid|scan|auto` com o motor configurado. Docker não é obrigatório.
 
 [Auditoria do corpus de 1,02 milhão e benchmark de recuperação](research/knowledge-engine/million-validation-notes.md).
+
+### Phase 3 — descoberta e investigação no corpus conectado
+
+Na aba **Agentes → Corpus conectado**, selecione os conceitos MeSH, ano de corte,
+descoberta aberta (A → ?) ou fechada (A → C), e caminhos de 2–4 arestas com
+suporte bibliográfico. Revalidação no servidor na mesma revisão do corpus.
+O agente textual não recebe o caminho; ambos usam mesmo perfil de recuperação,
+corte e orçamento. Não há fallback automático para o corpus antigo. Para cortes
+anteriores, construa o índice correspondente.
+[Piloto e protocolo](research/knowledge-engine/discovery-validation-notes.md) ·
+[Roadmap até PubMed completo e ICML 2027](research/ROADMAP.md).

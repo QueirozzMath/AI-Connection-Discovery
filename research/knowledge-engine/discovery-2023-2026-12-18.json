@@ -1,0 +1,2811 @@
+{
+  "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+  "catalog": {
+    "start": 1828,
+    "end": 2026,
+    "articles": 1020000,
+    "records": 1020000,
+    "evidenceArticles": 882227,
+    "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+    "source": "PubMed XML 2026 — recorte parcial",
+    "edition": 2026,
+    "baselineComplete": false,
+    "baselineBatches": 34,
+    "expectedBaselineBatches": 1334,
+    "updateBatches": 0,
+    "lastBatch": 1233,
+    "temporalBasis": "current-record-publication-year",
+    "schemaVersion": "1"
+  },
+  "cutoff": 2023,
+  "index": {
+    "version": "1",
+    "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+    "cutoff": 2023,
+    "documents": 436636,
+    "requestedDimension": 64,
+    "requestedSample": 20000,
+    "features": 65536,
+    "seed": 73,
+    "dimension": 64,
+    "trainingDocuments": 20000,
+    "explainedVariance": 0.0676082894206047,
+    "encoder": "hashed unigram TF-IDF + randomized truncated SVD (text only)",
+    "vectorDtype": "int8",
+    "quantization": "rounded L2-normalized vectors * 127",
+    "lexical": "SQLite FTS5 BM25 (contentless text-only; separate MeSH postings for anchored evidence)",
+    "files": {
+      "fts.sqlite": {
+        "bytes": 437186560,
+        "sha256": "b809d9d0731efb455c6aa562c811aeefc66531f173deb97c30216c2b16f43054"
+      },
+      "model.npz": {
+        "bytes": 17039872,
+        "sha256": "65cfd25fd2266241d72e7b0f1db20009e265cdaec3806eab22a860f893cae674"
+      },
+      "pmids.npy": {
+        "bytes": 3493216,
+        "sha256": "10a6e35cbd57cc00e23375c9388342576112bf2c1ddcfe3ed71ae6603f2d86ac"
+      },
+      "vectors.npy": {
+        "bytes": 27944832,
+        "sha256": "447dabf55c441132a691b92fc70f05f7d7b5900dcebb8f43554d284fc3d015f5"
+      }
+    },
+    "buildSessionSeconds": 79.44,
+    "peakRssMiB": 1440.4
+  },
+  "design": "three predeclared anchors, top candidate per anchor; partial current-record corpus",
+  "cases": [
+    {
+      "id": "D018384",
+      "a": "Oxidative Stress",
+      "c": "Spatial Learning",
+      "cutoff": 2023,
+      "plans": [
+        {
+          "nodes": [
+            {
+              "id": "D018384",
+              "label": "Oxidative Stress",
+              "aliases": [
+                "Anti oxidative Stress",
+                "Anti-oxidative Stress",
+                "Anti-oxidative Stresses"
+              ]
+            },
+            {
+              "id": "D018782",
+              "label": "Maze Learning",
+              "aliases": [
+                "Learning, Maze",
+                "Maze Learnings",
+                "Maze Test"
+              ]
+            },
+            {
+              "id": "D065853",
+              "label": "Spatial Learning",
+              "aliases": [
+                "Learning, Spatial",
+                "Learnings, Spatial",
+                "Spatial Learnings"
+              ]
+            }
+          ],
+          "arms": [
+            [
+              "38243363",
+              "38213170",
+              "38003650",
+              "37944469",
+              "37906392",
+              "37902529",
+              "37843661",
+              "37821784"
+            ],
+            [
+              "38149091",
+              "37957526",
+              "37944635",
+              "37658879",
+              "37619464",
+              "37586617"
+            ]
+          ],
+          "edgeMetrics": [
+            {
+              "support": 13,
+              "npmi": 0.37998782130756464,
+              "reliability": 0.8854411560073123,
+              "edgeScore": 0.733805155597388
+            },
+            {
+              "support": 6,
+              "npmi": 0.6493760897334745,
+              "reliability": 0.6321205588285577,
+              "edgeScore": 0.6372972181000327
+            }
+          ],
+          "score": 0.654186,
+          "distinctPmids": 14,
+          "hops": 2
+        }
+      ],
+      "planRevision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b"
+    },
+    {
+      "id": "D008928",
+      "a": "Mitochondria",
+      "c": "Acyl-CoA Dehydrogenase, Long-Chain",
+      "cutoff": 2023,
+      "plans": [
+        {
+          "nodes": [
+            {
+              "id": "D008928",
+              "label": "Mitochondria",
+              "aliases": [
+                "Contraction, Mitochondrial",
+                "Contractions, Mitochondrial",
+                "Mitochondrial Contraction"
+              ]
+            },
+            {
+              "id": "D028361",
+              "label": "Mitochondrial Diseases",
+              "aliases": [
+                "Defect, Mitochondrial",
+                "Deficiency, Oxidative Phosphorylation",
+                "Disease, Mitochondrial"
+              ]
+            },
+            {
+              "id": "D044942",
+              "label": "Acyl-CoA Dehydrogenase, Long-Chain",
+              "aliases": [
+                "Acyl CoA Dehydrogenase, Long Chain",
+                "Acyl-CoA Dehydrogenase, Very-Long-Chain",
+                "CoA Dehydrogenase, Decanoyl"
+              ]
+            }
+          ],
+          "arms": [
+            [
+              "38462446",
+              "38201243",
+              "38201215",
+              "38139018",
+              "38136659",
+              "38098060",
+              "38097943",
+              "38091289"
+            ],
+            [
+              "37960342",
+              "37779023",
+              "37558007",
+              "37549443"
+            ]
+          ],
+          "edgeMetrics": [
+            {
+              "support": 40,
+              "npmi": 0.5436662571817573,
+              "reliability": 0.9987273661986602,
+              "edgeScore": 0.8622090334935893
+            },
+            {
+              "support": 4,
+              "npmi": 0.7015814960147495,
+              "reliability": 0.486582880967408,
+              "edgeScore": 0.5510824654816104
+            }
+          ],
+          "score": 0.60553,
+          "distinctPmids": 12,
+          "hops": 2
+        }
+      ],
+      "planRevision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b"
+    },
+    {
+      "id": "D064307",
+      "a": "Microbiota",
+      "c": "Inulin",
+      "cutoff": 2023,
+      "plans": [
+        {
+          "nodes": [
+            {
+              "id": "D064307",
+              "label": "Microbiota",
+              "aliases": [
+                "Community Composition, Microbial",
+                "Community Structure, Microbial",
+                "Community, Microbial"
+              ]
+            },
+            {
+              "id": "D056692",
+              "label": "Prebiotics",
+              "aliases": [
+                "Prebiotic"
+              ]
+            },
+            {
+              "id": "D007444",
+              "label": "Inulin",
+              "aliases": []
+            }
+          ],
+          "arms": [
+            [
+              "38068829",
+              "37970631",
+              "37926011",
+              "37842054",
+              "37836407",
+              "37771001",
+              "37755974",
+              "37672729"
+            ],
+            [
+              "38097563",
+              "38028837",
+              "37943691",
+              "37849247",
+              "37849220",
+              "37820907",
+              "37657523",
+              "37628977"
+            ]
+          ],
+          "edgeMetrics": [
+            {
+              "support": 11,
+              "npmi": 0.3281939383418393,
+              "reliability": 0.8401202539203061,
+              "edgeScore": 0.686542359246766
+            },
+            {
+              "support": 9,
+              "npmi": 0.6264349635199289,
+              "reliability": 0.7768698398515702,
+              "edgeScore": 0.7317393769520778
+            }
+          ],
+          "score": 0.694452,
+          "distinctPmids": 16,
+          "hops": 2
+        }
+      ],
+      "planRevision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b"
+    }
+  ],
+  "discoveries": [
+    {
+      "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+      "cutoff": 2023,
+      "method": "beam-npmi-support-v1",
+      "anchor": {
+        "id": "D018384",
+        "label": "Oxidative Stress",
+        "aliases": [
+          "Anti oxidative Stress",
+          "Anti-oxidative Stress",
+          "Anti-oxidative Stresses"
+        ]
+      },
+      "target": null,
+      "novelOnly": true,
+      "eligibleCorpus": 436636,
+      "partialCorpus": true,
+      "hubThreshold": 111,
+      "limits": {
+        "maxHops": 4,
+        "fanout": 12,
+        "beam": 32,
+        "shortlist": 24,
+        "minSupport": 2
+      },
+      "candidates": [
+        {
+          "target": {
+            "id": "D065853",
+            "label": "Spatial Learning",
+            "aliases": [
+              "Learning, Spatial",
+              "Learnings, Spatial",
+              "Spatial Learnings"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.654186,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D018782",
+                  "label": "Maze Learning",
+                  "aliases": [
+                    "Learning, Maze",
+                    "Maze Learnings",
+                    "Maze Test"
+                  ]
+                },
+                {
+                  "id": "D065853",
+                  "label": "Spatial Learning",
+                  "aliases": [
+                    "Learning, Spatial",
+                    "Learnings, Spatial",
+                    "Spatial Learnings"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38243363",
+                  "38213170",
+                  "38003650",
+                  "37944469",
+                  "37906392",
+                  "37902529",
+                  "37843661",
+                  "37821784"
+                ],
+                [
+                  "38149091",
+                  "37957526",
+                  "37944635",
+                  "37658879",
+                  "37619464",
+                  "37586617"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 13,
+                  "npmi": 0.37998782130756464,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.733805155597388
+                },
+                {
+                  "support": 6,
+                  "npmi": 0.6493760897334745,
+                  "reliability": 0.6321205588285577,
+                  "edgeScore": 0.6372972181000327
+                }
+              ],
+              "score": 0.654186,
+              "distinctPmids": 14,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D065852",
+            "label": "Spatial Memory",
+            "aliases": [
+              "Memories, Spatial",
+              "Memory, Spatial",
+              "Spatial Memories"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.550714,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D018782",
+                  "label": "Maze Learning",
+                  "aliases": [
+                    "Learning, Maze",
+                    "Maze Learnings",
+                    "Maze Test"
+                  ]
+                },
+                {
+                  "id": "D065853",
+                  "label": "Spatial Learning",
+                  "aliases": [
+                    "Learning, Spatial",
+                    "Learnings, Spatial",
+                    "Spatial Learnings"
+                  ]
+                },
+                {
+                  "id": "D065852",
+                  "label": "Spatial Memory",
+                  "aliases": [
+                    "Memories, Spatial",
+                    "Memory, Spatial",
+                    "Spatial Memories"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38243363",
+                  "38213170",
+                  "38003650",
+                  "37944469",
+                  "37906392",
+                  "37902529",
+                  "37843661",
+                  "37821784"
+                ],
+                [
+                  "38149091",
+                  "37957526",
+                  "37944635",
+                  "37658879",
+                  "37619464",
+                  "37586617"
+                ],
+                [
+                  "38149091",
+                  "38055735",
+                  "37782941",
+                  "37673909",
+                  "37658879"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 13,
+                  "npmi": 0.37998782130756464,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.733805155597388
+                },
+                {
+                  "support": 6,
+                  "npmi": 0.6493760897334745,
+                  "reliability": 0.6321205588285577,
+                  "edgeScore": 0.6372972181000327
+                },
+                {
+                  "support": 5,
+                  "npmi": 0.6456972950178912,
+                  "reliability": 0.5654017914929218,
+                  "edgeScore": 0.5894904425504126
+                }
+              ],
+              "score": 0.550714,
+              "distinctPmids": 17,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D006427",
+            "label": "Hemin",
+            "aliases": [
+              "Alkaline Hematin D 575",
+              "Alkaline Hematin D-575",
+              "Chloride, Ferriheme"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.511916,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D051547",
+                  "label": "Heme Oxygenase-1",
+                  "aliases": [
+                    "Heme Oxygenase 1",
+                    "Hemeoxygenase 1",
+                    "Oxygenase-1, Heme"
+                  ]
+                },
+                {
+                  "id": "D006427",
+                  "label": "Hemin",
+                  "aliases": [
+                    "Alkaline Hematin D 575",
+                    "Alkaline Hematin D-575",
+                    "Chloride, Ferriheme"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38110482",
+                  "38069389",
+                  "38051262",
+                  "38031934",
+                  "38005209",
+                  "37898101",
+                  "37890696",
+                  "37888483"
+                ],
+                [
+                  "37857120",
+                  "37838477",
+                  "37689274"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 23,
+                  "npmi": 0.4405164855101542,
+                  "reliability": 0.9783626292805069,
+                  "edgeScore": 0.8170087861494011
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.5725689310392962,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.44719921751294545
+                }
+              ],
+              "score": 0.511916,
+              "distinctPmids": 11,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D000079",
+            "label": "Acetaldehyde",
+            "aliases": [
+              "Ethanal"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.510542,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D008315",
+                  "label": "Malondialdehyde",
+                  "aliases": [
+                    "Malonaldehyde",
+                    "Malondialdehyde, Sodium",
+                    "Malonylaldehyde"
+                  ]
+                },
+                {
+                  "id": "D000079",
+                  "label": "Acetaldehyde",
+                  "aliases": [
+                    "Ethanal"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38406947",
+                  "38321686",
+                  "38243361",
+                  "38155122",
+                  "38107721",
+                  "38095397",
+                  "38091138",
+                  "38031946"
+                ],
+                [
+                  "38053459",
+                  "37802315",
+                  "37798800"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 30,
+                  "npmi": 0.4916055104471129,
+                  "reliability": 0.9932620530009145,
+                  "edgeScore": 0.842765090234774
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.5488065760882965,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.44007051102764555
+                }
+              ],
+              "score": 0.510542,
+              "distinctPmids": 11,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D013028",
+            "label": "Space Perception",
+            "aliases": [
+              "Perception, Space",
+              "Perceptions, Space",
+              "Space Perceptions"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.495046,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D018782",
+                  "label": "Maze Learning",
+                  "aliases": [
+                    "Learning, Maze",
+                    "Maze Learnings",
+                    "Maze Test"
+                  ]
+                },
+                {
+                  "id": "D065852",
+                  "label": "Spatial Memory",
+                  "aliases": [
+                    "Memories, Spatial",
+                    "Memory, Spatial",
+                    "Spatial Memories"
+                  ]
+                },
+                {
+                  "id": "D013028",
+                  "label": "Space Perception",
+                  "aliases": [
+                    "Perception, Space",
+                    "Perceptions, Space",
+                    "Space Perceptions"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38243363",
+                  "38213170",
+                  "38003650",
+                  "37944469",
+                  "37906392",
+                  "37902529",
+                  "37843661",
+                  "37821784"
+                ],
+                [
+                  "38149091",
+                  "37979021",
+                  "37658879",
+                  "37642602"
+                ],
+                [
+                  "38149091",
+                  "37993521",
+                  "37791381",
+                  "37688954",
+                  "37673909",
+                  "37561498"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 13,
+                  "npmi": 0.37998782130756464,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.733805155597388
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.5642751880193854,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5098905730830011
+                },
+                {
+                  "support": 6,
+                  "npmi": 0.6257598101771407,
+                  "reliability": 0.6321205588285577,
+                  "edgeScore": 0.6302123342331325
+                }
+              ],
+              "score": 0.495046,
+              "distinctPmids": 17,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D006997",
+            "label": "Hypochlorous Acid",
+            "aliases": [
+              "Hypochlorite",
+              "Hypochlorous Acids"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.483569,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D016877",
+                  "label": "Oxidants",
+                  "aliases": [
+                    "Agent, Oxidizing",
+                    "Agents, Oxidizing",
+                    "Oxidant"
+                  ]
+                },
+                {
+                  "id": "D006997",
+                  "label": "Hypochlorous Acid",
+                  "aliases": [
+                    "Hypochlorite",
+                    "Hypochlorous Acids"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38109539",
+                  "38104092",
+                  "38071209",
+                  "38000042",
+                  "37971161",
+                  "37952346",
+                  "37951004",
+                  "37939632"
+                ],
+                [
+                  "38032204",
+                  "37791752",
+                  "37534491"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 19,
+                  "npmi": 0.3888906100267279,
+                  "reliability": 0.9578561564907236,
+                  "edgeScore": 0.7871664925515249
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.4791378926425801,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.4191699059939306
+                }
+              ],
+              "score": 0.483569,
+              "distinctPmids": 11,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D057930",
+            "label": "Click Chemistry",
+            "aliases": [
+              "Chemical Reaction, Click",
+              "Chemical Reactions, Click",
+              "Chemical Technique, Click"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.48109,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D019803",
+                  "label": "Glutathione Disulfide",
+                  "aliases": [
+                    "Disulfide, Glutathione",
+                    "Glutathione Disulfide, Ion(1-)",
+                    "Glutathione, Oxidized"
+                  ]
+                },
+                {
+                  "id": "D013438",
+                  "label": "Sulfhydryl Compounds",
+                  "aliases": [
+                    "Compound, Sulfhydryl",
+                    "Compounds, Mercapto",
+                    "Compounds, Sulfhydryl"
+                  ]
+                },
+                {
+                  "id": "D057930",
+                  "label": "Click Chemistry",
+                  "aliases": [
+                    "Chemical Reaction, Click",
+                    "Chemical Reactions, Click",
+                    "Chemical Technique, Click"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38140363",
+                  "38127925",
+                  "38062968",
+                  "38000301",
+                  "37995576",
+                  "37957233",
+                  "37872635",
+                  "37854793"
+                ],
+                [
+                  "38067148",
+                  "38062955",
+                  "37811968",
+                  "37567478"
+                ],
+                [
+                  "37963300",
+                  "37837712",
+                  "37822146",
+                  "37686125"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 14,
+                  "npmi": 0.45189896571938476,
+                  "reliability": 0.9030280321355949,
+                  "edgeScore": 0.7676893122107318
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.5438110416880595,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5037513291836033
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.5438110416880595,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5037513291836033
+                }
+              ],
+              "score": 0.48109,
+              "distinctPmids": 16,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D014326",
+            "label": "Tropanes",
+            "aliases": [
+              "Azabicyclo(3.2.1)Octanes"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.477633,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D018384",
+                  "label": "Oxidative Stress",
+                  "aliases": [
+                    "Anti oxidative Stress",
+                    "Anti-oxidative Stress",
+                    "Anti-oxidative Stresses"
+                  ]
+                },
+                {
+                  "id": "D018782",
+                  "label": "Maze Learning",
+                  "aliases": [
+                    "Learning, Maze",
+                    "Maze Learnings",
+                    "Maze Test"
+                  ]
+                },
+                {
+                  "id": "D012601",
+                  "label": "Scopolamine",
+                  "aliases": [
+                    "Boro Scopol",
+                    "Boro-Scopol",
+                    "Hyoscine"
+                  ]
+                },
+                {
+                  "id": "D014326",
+                  "label": "Tropanes",
+                  "aliases": [
+                    "Azabicyclo(3.2.1)Octanes"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38243363",
+                  "38213170",
+                  "38003650",
+                  "37944469",
+                  "37906392",
+                  "37902529",
+                  "37843661",
+                  "37821784"
+                ],
+                [
+                  "38243363",
+                  "38213170",
+                  "38174536",
+                  "38008959",
+                  "38003650",
+                  "37563815",
+                  "37561907",
+                  "37535247"
+                ],
+                [
+                  "38114555",
+                  "37839598",
+                  "37676931"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 13,
+                  "npmi": 0.37998782130756464,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.733805155597388
+                },
+                {
+                  "support": 8,
+                  "npmi": 0.715510558813524,
+                  "reliability": 0.7364028618842733,
+                  "edgeScore": 0.7301351709630485
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.6467345832329953,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.4694489131710552
+                }
+              ],
+              "score": 0.477633,
+              "distinctPmids": 16,
+              "hops": 3
+            }
+          ]
+        }
+      ],
+      "status": "ok",
+      "directCooccurrence": null,
+      "interpretation": "Bounded search over current-record coindexing before cutoff; absence is specific to this corpus, not scientific novelty.",
+      "expandedPaths": 528,
+      "shortlistedPaths": 24,
+      "seconds": 1.2311
+    },
+    {
+      "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+      "cutoff": 2023,
+      "method": "beam-npmi-support-v1",
+      "anchor": {
+        "id": "D008928",
+        "label": "Mitochondria",
+        "aliases": [
+          "Contraction, Mitochondrial",
+          "Contractions, Mitochondrial",
+          "Mitochondrial Contraction"
+        ]
+      },
+      "target": null,
+      "novelOnly": true,
+      "eligibleCorpus": 436636,
+      "partialCorpus": true,
+      "hubThreshold": 111,
+      "limits": {
+        "maxHops": 4,
+        "fanout": 12,
+        "beam": 32,
+        "shortlist": 24,
+        "minSupport": 2
+      },
+      "candidates": [
+        {
+          "target": {
+            "id": "D044942",
+            "label": "Acyl-CoA Dehydrogenase, Long-Chain",
+            "aliases": [
+              "Acyl CoA Dehydrogenase, Long Chain",
+              "Acyl-CoA Dehydrogenase, Very-Long-Chain",
+              "CoA Dehydrogenase, Decanoyl"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.60553,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D028361",
+                  "label": "Mitochondrial Diseases",
+                  "aliases": [
+                    "Defect, Mitochondrial",
+                    "Deficiency, Oxidative Phosphorylation",
+                    "Disease, Mitochondrial"
+                  ]
+                },
+                {
+                  "id": "D044942",
+                  "label": "Acyl-CoA Dehydrogenase, Long-Chain",
+                  "aliases": [
+                    "Acyl CoA Dehydrogenase, Long Chain",
+                    "Acyl-CoA Dehydrogenase, Very-Long-Chain",
+                    "CoA Dehydrogenase, Decanoyl"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38462446",
+                  "38201243",
+                  "38201215",
+                  "38139018",
+                  "38136659",
+                  "38098060",
+                  "38097943",
+                  "38091289"
+                ],
+                [
+                  "37960342",
+                  "37779023",
+                  "37558007",
+                  "37549443"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 40,
+                  "npmi": 0.5436662571817573,
+                  "reliability": 0.9987273661986602,
+                  "edgeScore": 0.8622090334935893
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.7015814960147495,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5510824654816104
+                }
+              ],
+              "score": 0.60553,
+              "distinctPmids": 12,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D020159",
+            "label": "Citrullinemia",
+            "aliases": [
+              "Argininosuccinate Synthase Deficiency Disease",
+              "Argininosuccinate Synthetase Deficiencies",
+              "Argininosuccinate Synthetase Deficiency"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.543585,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D033681",
+                  "label": "Mitochondrial Membrane Transport Proteins",
+                  "aliases": [
+                    "Carrier Proteins, Mitochondrial",
+                    "Membrane Transport Proteins, Mitochondrial",
+                    "Mitochondrial Carrier Proteins"
+                  ]
+                },
+                {
+                  "id": "D020159",
+                  "label": "Citrullinemia",
+                  "aliases": [
+                    "Argininosuccinate Synthase Deficiency Disease",
+                    "Argininosuccinate Synthetase Deficiencies",
+                    "Argininosuccinate Synthetase Deficiency"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38108469",
+                  "37917749",
+                  "37866557",
+                  "37833908",
+                  "37769383",
+                  "37759714",
+                  "37748811",
+                  "37696957"
+                ],
+                [
+                  "38065893",
+                  "38016774",
+                  "37939726"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 13,
+                  "npmi": 0.4946159641778405,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.7681935984584707
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.7350421770913398,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.4959411913285585
+                }
+              ],
+              "score": 0.543585,
+              "distinctPmids": 11,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D015417",
+            "label": "Hereditary Sensory and Motor Neuropathy",
+            "aliases": [
+              "Charcot Marie Tooth Disease, Type 3",
+              "Charcot-Marie-Tooth Disease, Demyelinating, Type 4f",
+              "Charcot-Marie-Tooth Disease, Type 3"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.538545,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D020558",
+                  "label": "GTP Phosphohydrolases",
+                  "aliases": [
+                    "GTP Phosphohydrolase",
+                    "GTPase",
+                    "GTPases"
+                  ]
+                },
+                {
+                  "id": "D002607",
+                  "label": "Charcot-Marie-Tooth Disease",
+                  "aliases": [
+                    "Areflexic Dystasia, Hereditary",
+                    "Areflexic Dystasias, Hereditary",
+                    "Atrophies, Peroneal Muscular"
+                  ]
+                },
+                {
+                  "id": "D015417",
+                  "label": "Hereditary Sensory and Motor Neuropathy",
+                  "aliases": [
+                    "Charcot Marie Tooth Disease, Type 3",
+                    "Charcot-Marie-Tooth Disease, Demyelinating, Type 4f",
+                    "Charcot-Marie-Tooth Disease, Type 3"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38139362",
+                  "37949220",
+                  "37903764",
+                  "37872238",
+                  "37838106",
+                  "37814838",
+                  "37759741",
+                  "37743569"
+                ],
+                [
+                  "38007410",
+                  "37910431",
+                  "37797217",
+                  "37536398",
+                  "38274408"
+                ],
+                [
+                  "38301092",
+                  "37611635",
+                  "37606798",
+                  "37584201"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 19,
+                  "npmi": 0.4681564079403235,
+                  "reliability": 0.9578561564907236,
+                  "edgeScore": 0.8109462319256036
+                },
+                {
+                  "support": 5,
+                  "npmi": 0.5801832098464723,
+                  "reliability": 0.5654017914929218,
+                  "edgeScore": 0.5698362169989869
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.7760410597760606,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5734203346100037
+                }
+              ],
+              "score": 0.538545,
+              "distinctPmids": 17,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D000080984",
+            "label": "Congenital Bone Marrow Failure Syndromes",
+            "aliases": [
+              "BMF Syndrome, Inherited",
+              "Bone Marrow Failure Syndromes, Congenital",
+              "Bone Marrow Failure Syndromes, Inherited"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.523339,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D028361",
+                  "label": "Mitochondrial Diseases",
+                  "aliases": [
+                    "Defect, Mitochondrial",
+                    "Deficiency, Oxidative Phosphorylation",
+                    "Disease, Mitochondrial"
+                  ]
+                },
+                {
+                  "id": "D000080984",
+                  "label": "Congenital Bone Marrow Failure Syndromes",
+                  "aliases": [
+                    "BMF Syndrome, Inherited",
+                    "Bone Marrow Failure Syndromes, Congenital",
+                    "Bone Marrow Failure Syndromes, Inherited"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38462446",
+                  "38201243",
+                  "38201215",
+                  "38139018",
+                  "38136659",
+                  "38098060",
+                  "38097943",
+                  "38091289"
+                ],
+                [
+                  "37815532",
+                  "37779023",
+                  "37549443"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 40,
+                  "npmi": 0.5436662571817573,
+                  "reliability": 0.9987273661986602,
+                  "edgeScore": 0.8622090334935893
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.5867635837614341,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.4514576133295868
+                }
+              ],
+              "score": 0.523339,
+              "distinctPmids": 11,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D039821",
+            "label": "Monoterpenes",
+            "aliases": [
+              "Monoterpene",
+              "Monoterpenoid",
+              "Monoterpenoids"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.515032,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D063154",
+                  "label": "Mitochondrial Dynamics",
+                  "aliases": [
+                    "Dynamic, Mitochondrial",
+                    "Dynamics, Mitochondrial",
+                    "Fission, Mitochondrial"
+                  ]
+                },
+                {
+                  "id": "D052999",
+                  "label": "Quinazolinones",
+                  "aliases": [
+                    "Quinazolinedione",
+                    "Quinazolinediones",
+                    "Quinazolinone"
+                  ]
+                },
+                {
+                  "id": "D026121",
+                  "label": "Indole Alkaloids",
+                  "aliases": [
+                    "Alkaloid, Indole",
+                    "Alkaloids, Indole",
+                    "Indole Alkaloid"
+                  ]
+                },
+                {
+                  "id": "D039821",
+                  "label": "Monoterpenes",
+                  "aliases": [
+                    "Monoterpene",
+                    "Monoterpenoid",
+                    "Monoterpenoids"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38139362",
+                  "38062139",
+                  "38041817",
+                  "38011208",
+                  "37999975",
+                  "37985735",
+                  "37895224",
+                  "37872238"
+                ],
+                [
+                  "37773697",
+                  "37762083",
+                  "37748667",
+                  "37683851",
+                  "37647034",
+                  "37593898",
+                  "37536625"
+                ],
+                [
+                  "37687125",
+                  "37654229",
+                  "37635668",
+                  "37592347",
+                  "37557014"
+                ],
+                [
+                  "38001233",
+                  "37932529",
+                  "37818743",
+                  "37788053",
+                  "37764440",
+                  "37757920",
+                  "37683541",
+                  "37580494"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 35,
+                  "npmi": 0.5316051323192664,
+                  "reliability": 0.9970717003051818,
+                  "edgeScore": 0.8574317299094072
+                },
+                {
+                  "support": 7,
+                  "npmi": 0.6280648904437579,
+                  "reliability": 0.6885967760854024,
+                  "edgeScore": 0.670437210392909
+                },
+                {
+                  "support": 5,
+                  "npmi": 0.6658109611643436,
+                  "reliability": 0.5654017914929218,
+                  "edgeScore": 0.5955245423943483
+                },
+                {
+                  "support": 8,
+                  "npmi": 0.6799599192170801,
+                  "reliability": 0.7364028618842733,
+                  "edgeScore": 0.7194699790841154
+                }
+              ],
+              "score": 0.515032,
+              "distinctPmids": 28,
+              "hops": 4
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D002780",
+            "label": "Cholestasis, Intrahepatic",
+            "aliases": [
+              "Bile Duct Obstruction, Intrahepatic",
+              "Biliary Stases, Intrahepatic",
+              "Biliary Stasis, Intrahepatic"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.514724,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D033681",
+                  "label": "Mitochondrial Membrane Transport Proteins",
+                  "aliases": [
+                    "Carrier Proteins, Mitochondrial",
+                    "Membrane Transport Proteins, Mitochondrial",
+                    "Mitochondrial Carrier Proteins"
+                  ]
+                },
+                {
+                  "id": "D002780",
+                  "label": "Cholestasis, Intrahepatic",
+                  "aliases": [
+                    "Bile Duct Obstruction, Intrahepatic",
+                    "Biliary Stases, Intrahepatic",
+                    "Biliary Stasis, Intrahepatic"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38108469",
+                  "37917749",
+                  "37866557",
+                  "37833908",
+                  "37769383",
+                  "37759714",
+                  "37748811",
+                  "37696957"
+                ],
+                [
+                  "38065893",
+                  "38016774",
+                  "37939726"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 13,
+                  "npmi": 0.4946159641778405,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.7681935984584707
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.6184316422654064,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.46095803088077847
+                }
+              ],
+              "score": 0.514724,
+              "distinctPmids": 11,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D016113",
+            "label": "Ichthyosiform Erythroderma, Congenital",
+            "aliases": [
+              "Congenital Ichthyosiform Erythroderma",
+              "Congenital Ichthyosiform Erythroderma, Dry Type",
+              "Congenital Ichthyosiform Erythroderma, Wet Type"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.510496,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D028361",
+                  "label": "Mitochondrial Diseases",
+                  "aliases": [
+                    "Defect, Mitochondrial",
+                    "Deficiency, Oxidative Phosphorylation",
+                    "Disease, Mitochondrial"
+                  ]
+                },
+                {
+                  "id": "D008052",
+                  "label": "Lipid Metabolism, Inborn Errors",
+                  "aliases": [
+                    "Lipid Metabolism, Inborn Error"
+                  ]
+                },
+                {
+                  "id": "D016113",
+                  "label": "Ichthyosiform Erythroderma, Congenital",
+                  "aliases": [
+                    "Congenital Ichthyosiform Erythroderma",
+                    "Congenital Ichthyosiform Erythroderma, Dry Type",
+                    "Congenital Ichthyosiform Erythroderma, Wet Type"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38462446",
+                  "38201243",
+                  "38201215",
+                  "38139018",
+                  "38136659",
+                  "38098060",
+                  "38097943",
+                  "38091289"
+                ],
+                [
+                  "37960342",
+                  "37815532",
+                  "37779023",
+                  "37549443"
+                ],
+                [
+                  "37640492",
+                  "37620213",
+                  "37603176",
+                  "37591805"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 40,
+                  "npmi": 0.5436662571817573,
+                  "reliability": 0.9987273661986602,
+                  "edgeScore": 0.8622090334935893
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.591161502877391,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5179564675404028
+                },
+                {
+                  "support": 4,
+                  "npmi": 0.8511088407020302,
+                  "reliability": 0.486582880967408,
+                  "edgeScore": 0.5959406688877946
+                }
+              ],
+              "score": 0.510496,
+              "distinctPmids": 16,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D006153",
+            "label": "Guanosine Diphosphate",
+            "aliases": [
+              "5'-Diphosphate, Guanosine",
+              "5'-Trihydrogen Diphosphate, Guanosine",
+              "Diphosphate, Guanosine"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.501229,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D008928",
+                  "label": "Mitochondria",
+                  "aliases": [
+                    "Contraction, Mitochondrial",
+                    "Contractions, Mitochondrial",
+                    "Mitochondrial Contraction"
+                  ]
+                },
+                {
+                  "id": "D020558",
+                  "label": "GTP Phosphohydrolases",
+                  "aliases": [
+                    "GTP Phosphohydrolase",
+                    "GTPase",
+                    "GTPases"
+                  ]
+                },
+                {
+                  "id": "D006160",
+                  "label": "Guanosine Triphosphate",
+                  "aliases": [
+                    "GTP",
+                    "Triphosphate, Guanosine"
+                  ]
+                },
+                {
+                  "id": "D006153",
+                  "label": "Guanosine Diphosphate",
+                  "aliases": [
+                    "5'-Diphosphate, Guanosine",
+                    "5'-Trihydrogen Diphosphate, Guanosine",
+                    "Diphosphate, Guanosine"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38139362",
+                  "37949220",
+                  "37903764",
+                  "37872238",
+                  "37838106",
+                  "37814838",
+                  "37759741",
+                  "37743569"
+                ],
+                [
+                  "38050996",
+                  "37962382",
+                  "37949220",
+                  "37705969",
+                  "37639782",
+                  "37597513",
+                  "37579161"
+                ],
+                [
+                  "37640864",
+                  "37639626",
+                  "37579665"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 19,
+                  "npmi": 0.4681564079403235,
+                  "reliability": 0.9578561564907236,
+                  "edgeScore": 0.8109462319256036
+                },
+                {
+                  "support": 7,
+                  "npmi": 0.6283392125833062,
+                  "reliability": 0.6885967760854024,
+                  "edgeScore": 0.6705195070347735
+                },
+                {
+                  "support": 3,
+                  "npmi": 0.7518329724857474,
+                  "reliability": 0.3934693402873666,
+                  "edgeScore": 0.5009784299468808
+                }
+              ],
+              "score": 0.501229,
+              "distinctPmids": 17,
+              "hops": 3
+            }
+          ]
+        }
+      ],
+      "status": "ok",
+      "directCooccurrence": null,
+      "interpretation": "Bounded search over current-record coindexing before cutoff; absence is specific to this corpus, not scientific novelty.",
+      "expandedPaths": 451,
+      "shortlistedPaths": 24,
+      "seconds": 0.9554
+    },
+    {
+      "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+      "cutoff": 2023,
+      "method": "beam-npmi-support-v1",
+      "anchor": {
+        "id": "D064307",
+        "label": "Microbiota",
+        "aliases": [
+          "Community Composition, Microbial",
+          "Community Structure, Microbial",
+          "Community, Microbial"
+        ]
+      },
+      "target": null,
+      "novelOnly": true,
+      "eligibleCorpus": 436636,
+      "partialCorpus": true,
+      "hubThreshold": 111,
+      "limits": {
+        "maxHops": 4,
+        "fanout": 12,
+        "beam": 32,
+        "shortlist": 24,
+        "minSupport": 2
+      },
+      "candidates": [
+        {
+          "target": {
+            "id": "D007444",
+            "label": "Inulin",
+            "aliases": []
+          },
+          "directCooccurrence": 0,
+          "score": 0.694452,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D056692",
+                  "label": "Prebiotics",
+                  "aliases": [
+                    "Prebiotic"
+                  ]
+                },
+                {
+                  "id": "D007444",
+                  "label": "Inulin",
+                  "aliases": []
+                }
+              ],
+              "arms": [
+                [
+                  "38068829",
+                  "37970631",
+                  "37926011",
+                  "37842054",
+                  "37836407",
+                  "37771001",
+                  "37755974",
+                  "37672729"
+                ],
+                [
+                  "38097563",
+                  "38028837",
+                  "37943691",
+                  "37849247",
+                  "37849220",
+                  "37820907",
+                  "37657523",
+                  "37628977"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 11,
+                  "npmi": 0.3281939383418393,
+                  "reliability": 0.8401202539203061,
+                  "edgeScore": 0.686542359246766
+                },
+                {
+                  "support": 9,
+                  "npmi": 0.6264349635199289,
+                  "reliability": 0.7768698398515702,
+                  "edgeScore": 0.7317393769520778
+                }
+              ],
+              "score": 0.694452,
+              "distinctPmids": 16,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D004768",
+            "label": "Enterotoxins",
+            "aliases": [
+              "Enterotoxin",
+              "Enterotoxin, Staphylococcal",
+              "Enterotoxins, Staphylococcal"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.639447,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D000069467",
+                  "label": "Fecal Microbiota Transplantation",
+                  "aliases": [
+                    "Donor Feces Infusion",
+                    "Donor Feces Infusions",
+                    "Fecal Microbiome Transplantation"
+                  ]
+                },
+                {
+                  "id": "D003015",
+                  "label": "Clostridium Infections",
+                  "aliases": [
+                    "Clostridial Infection",
+                    "Clostridial Infections",
+                    "Clostridioides difficile Infection"
+                  ]
+                },
+                {
+                  "id": "D001427",
+                  "label": "Bacterial Toxins",
+                  "aliases": [
+                    "Bacterial Toxin",
+                    "Toxin, Bacterial",
+                    "Toxins, Bacterial"
+                  ]
+                },
+                {
+                  "id": "D004768",
+                  "label": "Enterotoxins",
+                  "aliases": [
+                    "Enterotoxin",
+                    "Enterotoxin, Staphylococcal",
+                    "Enterotoxins, Staphylococcal"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38357210",
+                  "38096785",
+                  "38052208",
+                  "38037086",
+                  "38031252",
+                  "38004180",
+                  "38004128",
+                  "37918425"
+                ],
+                [
+                  "38051967",
+                  "38051964",
+                  "37981872",
+                  "37944641",
+                  "37918425",
+                  "37872499",
+                  "37834066",
+                  "37814565"
+                ],
+                [
+                  "38308826",
+                  "38051969",
+                  "38017630",
+                  "37956379",
+                  "37884782",
+                  "37699522",
+                  "37624363",
+                  "37580824"
+                ],
+                [
+                  "37976963",
+                  "37956379",
+                  "37949318",
+                  "37888617",
+                  "37877711",
+                  "37874163",
+                  "37871122",
+                  "37838479"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 17,
+                  "npmi": 0.3893743718178067,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.7756407813956411
+                },
+                {
+                  "support": 17,
+                  "npmi": 0.6554543456626379,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.8554647735490905
+                },
+                {
+                  "support": 12,
+                  "npmi": 0.6255321302350192,
+                  "reliability": 0.8646647167633873,
+                  "edgeScore": 0.7929249408048769
+                },
+                {
+                  "support": 13,
+                  "npmi": 0.7214726162512678,
+                  "reliability": 0.8854411560073123,
+                  "edgeScore": 0.836250594080499
+                }
+              ],
+              "score": 0.639447,
+              "distinctPmids": 30,
+              "hops": 4
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D005098",
+            "label": "Exotoxins",
+            "aliases": [
+              "Exotoxin"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.636533,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D000069467",
+                  "label": "Fecal Microbiota Transplantation",
+                  "aliases": [
+                    "Donor Feces Infusion",
+                    "Donor Feces Infusions",
+                    "Fecal Microbiome Transplantation"
+                  ]
+                },
+                {
+                  "id": "D003015",
+                  "label": "Clostridium Infections",
+                  "aliases": [
+                    "Clostridial Infection",
+                    "Clostridial Infections",
+                    "Clostridioides difficile Infection"
+                  ]
+                },
+                {
+                  "id": "D001427",
+                  "label": "Bacterial Toxins",
+                  "aliases": [
+                    "Bacterial Toxin",
+                    "Toxin, Bacterial",
+                    "Toxins, Bacterial"
+                  ]
+                },
+                {
+                  "id": "D005098",
+                  "label": "Exotoxins",
+                  "aliases": [
+                    "Exotoxin"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38357210",
+                  "38096785",
+                  "38052208",
+                  "38037086",
+                  "38031252",
+                  "38004180",
+                  "38004128",
+                  "37918425"
+                ],
+                [
+                  "38051967",
+                  "38051964",
+                  "37981872",
+                  "37944641",
+                  "37918425",
+                  "37872499",
+                  "37834066",
+                  "37814565"
+                ],
+                [
+                  "38308826",
+                  "38051969",
+                  "38017630",
+                  "37956379",
+                  "37884782",
+                  "37699522",
+                  "37624363",
+                  "37580824"
+                ],
+                [
+                  "38434669",
+                  "38133203",
+                  "38114525",
+                  "38052492",
+                  "37929951",
+                  "37891473",
+                  "37864447",
+                  "37833969"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 17,
+                  "npmi": 0.3893743718178067,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.7756407813956411
+                },
+                {
+                  "support": 17,
+                  "npmi": 0.6554543456626379,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.8554647735490905
+                },
+                {
+                  "support": 12,
+                  "npmi": 0.6255321302350192,
+                  "reliability": 0.8646647167633873,
+                  "edgeScore": 0.7929249408048769
+                },
+                {
+                  "support": 10,
+                  "npmi": 0.7577968344718894,
+                  "reliability": 0.8111243971624382,
+                  "edgeScore": 0.7951261283552735
+                }
+              ],
+              "score": 0.636533,
+              "distinctPmids": 31,
+              "hops": 4
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D021521",
+            "label": "Ribotyping",
+            "aliases": [
+              "Riboprint",
+              "Riboprinting",
+              "Riboprints"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.627807,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D000069467",
+                  "label": "Fecal Microbiota Transplantation",
+                  "aliases": [
+                    "Donor Feces Infusion",
+                    "Donor Feces Infusions",
+                    "Fecal Microbiome Transplantation"
+                  ]
+                },
+                {
+                  "id": "D003015",
+                  "label": "Clostridium Infections",
+                  "aliases": [
+                    "Clostridial Infection",
+                    "Clostridial Infections",
+                    "Clostridioides difficile Infection"
+                  ]
+                },
+                {
+                  "id": "D021521",
+                  "label": "Ribotyping",
+                  "aliases": [
+                    "Riboprint",
+                    "Riboprinting",
+                    "Riboprints"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38357210",
+                  "38096785",
+                  "38052208",
+                  "38037086",
+                  "38031252",
+                  "38004180",
+                  "38004128",
+                  "37918425"
+                ],
+                [
+                  "38051967",
+                  "38051964",
+                  "37981872",
+                  "37944641",
+                  "37918425",
+                  "37872499",
+                  "37834066",
+                  "37814565"
+                ],
+                [
+                  "37823643",
+                  "37728368",
+                  "37723612",
+                  "37573963",
+                  "37567893",
+                  "37535660"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 17,
+                  "npmi": 0.3893743718178067,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.7756407813956411
+                },
+                {
+                  "support": 17,
+                  "npmi": 0.6554543456626379,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.8554647735490905
+                },
+                {
+                  "support": 6,
+                  "npmi": 0.7305649152072886,
+                  "reliability": 0.6321205588285577,
+                  "edgeScore": 0.6616538657421769
+                }
+              ],
+              "score": 0.627807,
+              "distinctPmids": 21,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D004751",
+            "label": "Enteritis",
+            "aliases": [
+              "Enteritides"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.620769,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D000069467",
+                  "label": "Fecal Microbiota Transplantation",
+                  "aliases": [
+                    "Donor Feces Infusion",
+                    "Donor Feces Infusions",
+                    "Fecal Microbiome Transplantation"
+                  ]
+                },
+                {
+                  "id": "D003015",
+                  "label": "Clostridium Infections",
+                  "aliases": [
+                    "Clostridial Infection",
+                    "Clostridial Infections",
+                    "Clostridioides difficile Infection"
+                  ]
+                },
+                {
+                  "id": "D004751",
+                  "label": "Enteritis",
+                  "aliases": [
+                    "Enteritides"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38357210",
+                  "38096785",
+                  "38052208",
+                  "38037086",
+                  "38031252",
+                  "38004180",
+                  "38004128",
+                  "37918425"
+                ],
+                [
+                  "38051967",
+                  "38051964",
+                  "37981872",
+                  "37944641",
+                  "37918425",
+                  "37872499",
+                  "37834066",
+                  "37814565"
+                ],
+                [
+                  "38022592",
+                  "37818042",
+                  "37619505",
+                  "37598553",
+                  "37556299",
+                  "37556298",
+                  "37556296"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 17,
+                  "npmi": 0.3893743718178067,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.7756407813956411
+                },
+                {
+                  "support": 17,
+                  "npmi": 0.6554543456626379,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.8554647735490905
+                },
+                {
+                  "support": 7,
+                  "npmi": 0.5647844175861305,
+                  "reliability": 0.6885967760854024,
+                  "edgeScore": 0.6514530685356208
+                }
+              ],
+              "score": 0.620769,
+              "distinctPmids": 22,
+              "hops": 3
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D002181",
+            "label": "Candidiasis, Vulvovaginal",
+            "aliases": [
+              "Candidiasis, Genital",
+              "Candidiasis, Genital Vulvovaginal",
+              "Genital Candidiasis"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.618883,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D016585",
+                  "label": "Vaginosis, Bacterial",
+                  "aliases": [
+                    "Bacterial Vaginitides",
+                    "Bacterial Vaginitis",
+                    "Bacterial Vaginoses"
+                  ]
+                },
+                {
+                  "id": "D002181",
+                  "label": "Candidiasis, Vulvovaginal",
+                  "aliases": [
+                    "Candidiasis, Genital",
+                    "Candidiasis, Genital Vulvovaginal",
+                    "Genital Candidiasis"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38196946",
+                  "38149008",
+                  "38102172",
+                  "38031142",
+                  "38009054",
+                  "37958862",
+                  "37884907",
+                  "37715440"
+                ],
+                [
+                  "38350486",
+                  "38114988",
+                  "38099456",
+                  "37615484",
+                  "37608250"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 11,
+                  "npmi": 0.41227351307729604,
+                  "reliability": 0.8401202539203061,
+                  "edgeScore": 0.7117662316674029
+                },
+                {
+                  "support": 5,
+                  "npmi": 0.677997074241785,
+                  "reliability": 0.5654017914929218,
+                  "edgeScore": 0.5991803763175807
+                }
+              ],
+              "score": 0.618883,
+              "distinctPmids": 13,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D001583",
+            "label": "Benzoxazoles",
+            "aliases": [
+              "Benzoxazole"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.611569,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D002087",
+                  "label": "Butyrates",
+                  "aliases": [
+                    "Acids, Butanoic",
+                    "Acids, Butyric",
+                    "Butanoic Acids"
+                  ]
+                },
+                {
+                  "id": "D001583",
+                  "label": "Benzoxazoles",
+                  "aliases": [
+                    "Benzoxazole"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38053034",
+                  "38037086",
+                  "37972724",
+                  "37952355",
+                  "37938228",
+                  "37926855",
+                  "37892541",
+                  "37858227"
+                ],
+                [
+                  "37729022",
+                  "37697384",
+                  "37647503",
+                  "37548458",
+                  "37524955"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 17,
+                  "npmi": 0.3752808233134596,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.771412716844337
+                },
+                {
+                  "support": 5,
+                  "npmi": 0.6062720686409515,
+                  "reliability": 0.5654017914929218,
+                  "edgeScore": 0.5776628746373307
+                }
+              ],
+              "score": 0.611569,
+              "distinctPmids": 13,
+              "hops": 2
+            }
+          ]
+        },
+        {
+          "target": {
+            "id": "D000077732",
+            "label": "Fidaxomicin",
+            "aliases": [
+              "Dificid",
+              "Lipiarmycin",
+              "Lipiarmycin A3"
+            ]
+          },
+          "directCooccurrence": 0,
+          "score": 0.585269,
+          "plans": [
+            {
+              "nodes": [
+                {
+                  "id": "D064307",
+                  "label": "Microbiota",
+                  "aliases": [
+                    "Community Composition, Microbial",
+                    "Community Structure, Microbial",
+                    "Community, Microbial"
+                  ]
+                },
+                {
+                  "id": "D000069467",
+                  "label": "Fecal Microbiota Transplantation",
+                  "aliases": [
+                    "Donor Feces Infusion",
+                    "Donor Feces Infusions",
+                    "Fecal Microbiome Transplantation"
+                  ]
+                },
+                {
+                  "id": "D003015",
+                  "label": "Clostridium Infections",
+                  "aliases": [
+                    "Clostridial Infection",
+                    "Clostridial Infections",
+                    "Clostridioides difficile Infection"
+                  ]
+                },
+                {
+                  "id": "D000077732",
+                  "label": "Fidaxomicin",
+                  "aliases": [
+                    "Dificid",
+                    "Lipiarmycin",
+                    "Lipiarmycin A3"
+                  ]
+                }
+              ],
+              "arms": [
+                [
+                  "38357210",
+                  "38096785",
+                  "38052208",
+                  "38037086",
+                  "38031252",
+                  "38004180",
+                  "38004128",
+                  "37918425"
+                ],
+                [
+                  "38051967",
+                  "38051964",
+                  "37981872",
+                  "37944641",
+                  "37918425",
+                  "37872499",
+                  "37834066",
+                  "37814565"
+                ],
+                [
+                  "38112980",
+                  "37974163",
+                  "37787395",
+                  "37606962",
+                  "37527003"
+                ]
+              ],
+              "edgeMetrics": [
+                {
+                  "support": 17,
+                  "npmi": 0.3893743718178067,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.7756407813956411
+                },
+                {
+                  "support": 17,
+                  "npmi": 0.6554543456626379,
+                  "reliability": 0.9411835283575701,
+                  "edgeScore": 0.8554647735490905
+                },
+                {
+                  "support": 5,
+                  "npmi": 0.6807439668609768,
+                  "reliability": 0.5654017914929218,
+                  "edgeScore": 0.6000044441033383
+                }
+              ],
+              "score": 0.585269,
+              "distinctPmids": 20,
+              "hops": 3
+            }
+          ]
+        }
+      ],
+      "status": "ok",
+      "directCooccurrence": null,
+      "interpretation": "Bounded search over current-record coindexing before cutoff; absence is specific to this corpus, not scientific novelty.",
+      "expandedPaths": 551,
+      "shortlistedPaths": 24,
+      "seconds": 0.9008
+    }
+  ],
+  "heldout": [
+    {
+      "anchor": "D018384",
+      "pairs": [
+        {
+          "target": "D065853",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D065852",
+          "eligibleCoindexes": 3
+        },
+        {
+          "target": "D006427",
+          "eligibleCoindexes": 2
+        },
+        {
+          "target": "D000079",
+          "eligibleCoindexes": 1
+        },
+        {
+          "target": "D013028",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D006997",
+          "eligibleCoindexes": 3
+        },
+        {
+          "target": "D057930",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D014326",
+          "eligibleCoindexes": 0
+        }
+      ]
+    },
+    {
+      "anchor": "D008928",
+      "pairs": [
+        {
+          "target": "D044942",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D020159",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D015417",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D000080984",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D039821",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D002780",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D016113",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D006153",
+          "eligibleCoindexes": 0
+        }
+      ]
+    },
+    {
+      "anchor": "D064307",
+      "pairs": [
+        {
+          "target": "D007444",
+          "eligibleCoindexes": 1
+        },
+        {
+          "target": "D004768",
+          "eligibleCoindexes": 1
+        },
+        {
+          "target": "D005098",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D021521",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D004751",
+          "eligibleCoindexes": 1
+        },
+        {
+          "target": "D002181",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D001583",
+          "eligibleCoindexes": 0
+        },
+        {
+          "target": "D000077732",
+          "eligibleCoindexes": 0
+        }
+      ]
+    }
+  ]
+}
