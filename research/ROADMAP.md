@@ -9,7 +9,7 @@ mais novas e fundamentadas que recuperação exclusivamente textual.
 | Motor DuckDB/Parquet, ingestão retomável, Docker | Implementado | Medir no MacBook Air de 16 GB |
 | Corpus inicial de 1 milhão e índices textual/semântico | 1.020.000 registros, 882.227 resumos elegíveis | Auditoria do recorte parcial, não aleatório |
 | Descoberta aberta/fechada no grafo do motor e os quatro modos dos agentes | Implementada; piloto de recuperação em três perguntas | Cobertura textual dos braços, sinônimos, modelo local e avaliação cega |
-| **Expansão para 5 milhões** | **Controlador de escala implementado; importação contígua em execução/retomável** | Atingir ≥5M registros únicos, selar índice, passar gate integral de integridade |
+| **Expansão para 5 milhões** | **Concluída com 5.010.000 PMIDs únicos, índices selados e auditoria aprovada** | Retomar a expansão a partir do lote 168 |
 | Expansão para 10 milhões | Pendente | Medir gargalos não lineares; avaliar agregações e índice por partições |
 | PubMed completo | Pendente, requisito permanente | Baseline NLM completa (todos os lotes), atualizações/exclusões, auditoria |
 | Acesso público | Pendente | API e armazenamento institucional/objeto; atlas compacto multinível |
@@ -72,3 +72,29 @@ Docker com perfis de baixo consumo por padrão; só cria o índice depois de ati
 meta. A aprovação de escala requer o resultado de `scale_gate` com `gatePassed=true`,
 não somente a existência de uma branch ou a contagem registrada no log.
 A base recente anterior permanece separada para a avaliação científica.
+
+### Validação do marco de 5 milhões
+
+A execução em Linux importou os lotes 1 a 167 da edição 2026. A auditoria verificou
+5.010.000 PMIDs únicos, 49.710.854 associações artigo–MeSH e a correspondência
+exata dos 2.434.253 documentos elegíveis com os índices textual e semântico.
+O catálogo, os arquivos intermediários e os índices somaram 6,46 GiB após a
+auditoria. A construção dos índices levou 369,8 segundos.
+
+Os registros do recorte foram publicados entre 1962 e 1993, com mediana em 1986.
+O marco mede a escalabilidade da infraestrutura. O protocolo da ICML deve usar
+um corpus que cubra o corte temporal de cada experimento.
+
+O teste HTTP aprovou as buscas BM25, LSA e híbrida. Das 16 consultas planejadas,
+13 tinham um rótulo MeSH inequívoco e resultados positivos na base. Nessa amostra,
+a busca BM25 levou 23 ms na mediana e 302 ms no percentil 95. O rótulo MeSH serve
+como aproximação de relevância para esse teste de recuperação.
+
+A importação parou após o lote 70 devido a um HTTP 503. A correção recuperou
+o lote 71 mediante requisição de intervalo ao NLM com verificação do checksum
+oficial. A sessão retomou no mesmo catálogo com três processos de preparação.
+[Auditoria e métricas do marco](knowledge-engine/scale-5m-2026-12-18.json).
+
+O marco de 10 milhões retoma a edição 2026 no lote 168. Depois dele, o plano
+prevê completar os 1.334 lotes da baseline e aplicar as atualizações e exclusões
+do NLM na ordem oficial.
