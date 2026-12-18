@@ -213,3 +213,20 @@ Nesta branch, a aba **Agentes** possui um painel experimental separado para comp
 
 Consulte a [arquitetura matemática, referências, comandos de execução e protocolo do benchmark](research/investigation/ARCHITECTURE.md). O benchmark usa corpus congelado e um modelo Ollama local, sem depender de chave paga. O fluxo original e o Site publicado não são modificados por esta branch.
 
+
+## Scientific Knowledge Engine 2.0 — infraestrutura escalável (experimental)
+
+O motor opcional em [pipeline/knowledge_engine](pipeline/knowledge_engine/README.md)
+processa arquivos XML oficiais, preserva eventos em Parquet/ZSTD e materializa um
+catálogo DuckDB com resumos, associações MeSH e agregações anuais de coocorrências e
+disponibilidade bibliográfica. A ingestão é retomável, com hashes, atualizações e exclusões
+transacionais, limites de memória e guarda de espaço em disco.
+
+O mapa pode usar o serviço local/remoto via `MAP_API_URL`. O painel experimental dos agentes
+pode usar o corpus importado via `INVESTIGATION_CORPUS=knowledge-engine`, sem trocar
+silenciosamente de corpus em caso de falha. As rotas originais e recortes publicados são
+preservados. Consulte o [guia Docker / MacBook Air](pipeline/knowledge_engine/README.md)
+para importar lotes, servir a API, exportar o atlas compacto e interpretar as limitações.
+
+A [auditoria operacional de 330 mil registros](research/knowledge-engine/README.md)
+documenta os resultados e limites da primeira importação real.

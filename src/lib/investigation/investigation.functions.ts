@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AiSettingsSchema } from "../ai-settings";
-import { MODES, investigate, type Result, type Query } from "./core.ts";
+import { MODES, investigate, type Result, type Query, type Paper } from "./core.ts";
 
 const Term = z.object({
   id: z.string().min(1).max(24),
@@ -64,6 +64,10 @@ export const runInvestigation = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const { askAiJson } = await import("../ai.server");
     const { esearch, efetch } = await import("../pubmed.server");
+    const useEngine = process.env["INVESTIGATION_CORPUS"] === "knowledge-engine";
+    const { queryMapService } = await import("../map-api.server");
+    // Never silently switch literature sources between stages of one experiment.
+    let revision: string | undefined;
     return investigate(
       {
         a: data.a,
@@ -75,6 +79,17 @@ export const runInvestigation = createServerFn({ method: "POST" })
       },
       {
         retrieve: async (q, cutoff, limit) => {
+          if (useEngine) {
+            const result = await queryMapService<{
+              papers: Paper[];
+              revision: string;
+              request: string;
+            }>("evidence", { ...q, cutoff, limit });
+            if (!result.revision || (revision && revision !== result.revision))
+              throw new Error("Knowledge Engine corpus revision changed during investigation");
+            revision = result.revision;
+            return { papers: result.papers, request: result.request };
+          }
           const request = pubmedQuery(q, cutoff);
           const ids = await esearch(request, limit);
           return { request, papers: (await efetch(ids)).filter((p) => ids.includes(p.pmid)) };

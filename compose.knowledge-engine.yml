@@ -1,0 +1,35 @@
+# Start only one of ingest / api against this volume. For an external SSD set
+# SKE_DATA_DIR=/Volumes/YourDisk/knowledge-engine (create the directory first).
+services:
+  ingest:
+    profiles: ["ingest"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    entrypoint: ["python", "-m", "pipeline.knowledge_engine.ingest", "--root", "/data"]
+    command: ["--status"]
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      SKE_MEMORY: ${SKE_MEMORY:-2GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_TEMP_LIMIT:-15GB}
+    mem_limit: 4g
+    cpus: 2
+  api:
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    command: ["python", "-m", "pipeline.knowledge_engine.api", "--root", "/data", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      MAP_API_TOKEN: ${MAP_API_TOKEN:-}
+      SKE_MEMORY: ${SKE_MEMORY:-2GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_TEMP_LIMIT:-15GB}
+    mem_limit: 4g
+    cpus: 2

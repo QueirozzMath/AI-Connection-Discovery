@@ -3,8 +3,8 @@ import { z } from "zod";
 import type { MapArticles, MapCatalog, TemporalGraph } from "./map-api-types";
 
 const Period = z.object({
-  start: z.number().int().min(1946).max(3000),
-  end: z.number().int().min(1946).max(3000),
+  start: z.number().int().min(1800).max(3000),
+  end: z.number().int().min(1800).max(3000),
 });
 export const mapCatalog = createServerFn({ method: "GET" }).handler(
   async (): Promise<MapCatalog | null> => {
