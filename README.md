@@ -230,3 +230,13 @@ para importar lotes, servir a API, exportar o atlas compacto e interpretar as li
 
 A [auditoria operacional de 330 mil registros](research/knowledge-engine/README.md)
 documenta os resultados e limites da primeira importação real.
+
+### Phase 2 — recuperação indexada
+
+A [busca textual e semântica local](pipeline/knowledge_engine/README.md#indexed-search-phase-2)
+usa um índice FTS5/BM25 somente textual, LSA/TF-IDF com vetores int8 em disco e fusão de rankings.
+O índice é versionado por corpus e ano de corte, e a aba **Artigos → Busca indexada** permite
+comparar os três modos sem expor a base inteira ao navegador. O painel de investigação pode usar
+`INVESTIGATION_RETRIEVAL=lexical|hybrid|scan|auto` com o motor configurado. Docker não é obrigatório.
+
+[Auditoria do corpus de 1,02 milhão e benchmark de recuperação](research/knowledge-engine/million-validation-notes.md).

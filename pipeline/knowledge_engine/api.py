@@ -4,12 +4,15 @@ import hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
+import sqlite3
 from pathlib import Path
 import duckdb
 from .store import connect, metadata
 from .queries import articles,graph,evidence,neighbors,overview,bridges
+from .retrieval import Retrieval
+from .search_index import IndexUnavailable
 
-def handler(db,catalog,vocab,layout,token):
+def handler(db,catalog,vocab,layout,token,retrieval):
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             super().setup()
@@ -29,11 +32,14 @@ def handler(db,catalog,vocab,layout,token):
         def do_GET(self):
             if not self.authorized(): return
             if self.path=="/metadata": self.respond(200,catalog)
+            elif self.path=="/search-index":
+                try:self.respond(200,retrieval.status(catalog["end"]))
+                except IndexUnavailable:self.respond(503,{"error":"Index unavailable"})
             else: self.respond(404,{"error":"Not found"})
         def do_POST(self):
             if not self.authorized(): return
             methods={"/graph":lambda d:graph(db,d,catalog,vocab,layout),"/articles":lambda d:articles(db,d,catalog,vocab),
-                     "/evidence":lambda d:evidence(db,d,catalog,vocab),"/neighbors":lambda d:neighbors(db,d,catalog,vocab),
+                     "/evidence":retrieval.evidence,"/search":retrieval.search,"/neighbors":lambda d:neighbors(db,d,catalog,vocab),
                      "/overview":lambda d:overview(db,d,catalog,vocab),"/bridges":lambda d:bridges(db,d,catalog,vocab)}
             if self.path not in methods: return self.respond(404,{"error":"Not found"})
             try:
@@ -44,7 +50,7 @@ def handler(db,catalog,vocab,layout,token):
                 result=methods[self.path](data)
                 self.respond(200,result)
             except (ValueError,TypeError,KeyError): self.respond(400,{"error":"Invalid query"})
-            except duckdb.Error: self.respond(503,{"error":"Query failed; not evidence of absence"})
+            except (duckdb.Error,sqlite3.Error,IndexUnavailable): self.respond(503,{"error":"Query failed; not evidence of absence"})
     return Handler
 
 def main():
@@ -61,6 +67,8 @@ def main():
     with connect(args.root,readonly=True) as db:
         cat=metadata(db)
         print(json.dumps(cat),flush=True)
-        HTTPServer((args.host,args.port),handler(db,cat,str(args.vocab),str(args.layout),token)).serve_forever()
+        retrieval=Retrieval(args.root,db,cat,str(args.vocab))
+        try: HTTPServer((args.host,args.port),handler(db,cat,str(args.vocab),str(args.layout),token,retrieval)).serve_forever()
+        finally: retrieval.close()
 if __name__=="__main__":
     main()

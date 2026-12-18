@@ -3,6 +3,7 @@
 This is an **opt-in** engine for official PubMed XML batches. It does not replace the
 existing validated 105,051-article data artifacts or retrain the published link-prediction
 models. It supports a partial sample and an ordered import of the full annual baseline.
+The optional indexed retrieval layer is described in [Indexed search (phase 2)](#indexed-search-phase-2).
 Books/full text are excluded. Abstracts may have copyright restrictions: keep the lake private
 unless redistribution is authorized by the corresponding rights holder.
 
@@ -88,8 +89,9 @@ API:
   ≥3 distinct PMIDs; generic bridges excluded and popularity penalized. Not causal evidence.
 - POST /evidence {terms,cutoff,kind,arm?,limit} — exact MeSH/normalized phrase matching with
   retraction/abstract eligibility and year filter. Shared by text and graph modes. This is a
-  lexical+entity baseline, **not embeddings or BM25 yet**; lexical scans need indexing before
-  production at full scale. No runtime fallback across corpus revisions.
+  lexical+entity scan baseline remains available for controlled comparisons. With a sealed
+  search index, indexed lexical or hybrid modes apply strict term/MeSH gates. No runtime
+  fallback across corpus revisions. See profiles below.
 
 ## Data lifecycle and scientific guarantees
 
@@ -117,7 +119,7 @@ python -m pipeline.knowledge_engine.export_atlas --out pipeline/data/atlas-expor
 The export has a revisioned graph, overview, visible-node adjacency and checksummed manifest.
 It can be copied to object storage/CDN after review, but this branch does not provision a
 cloud service or publish a new Site. Full Leiden clustering, new global coordinates, shards
-for all concepts, vector search, PubTator, multi-model benchmarks and whole-PubMed scale
+for all concepts, biomedical neural encoders, PubTator, multi-model benchmarks and whole-PubMed scale
 validation remain next phases.
 
 ## Tests
@@ -127,3 +129,108 @@ node --test tests/investigation.test.mjs tests/evidence.test.mjs
 npx tsc --noEmit
 ```
 Source: https://pubmed.ncbi.nlm.nih.gov/download/ and https://duckdb.org/docs/stable/guides/performance/oom .
+
+
+## Indexed search (phase 2)
+
+The index is derived, private and revision-pinned. It contains a contentless SQLite FTS5
+index of titles/abstracts, separate MeSH PMID postings (only for anchored evidence),
+a text-only latent semantic model, and int8 memory-mapped vectors. Parquet and DuckDB
+remain the authoritative stores; SQLite does not retain another copy of abstracts.
+No API key, downloaded neural model, GPU or vector database is required.
+
+**Text retrieval:** FTS5 BM25 ranks matching text using document statistics; title receives
+weight 2, abstract weight 1. The independent text-only `/search` route never uses MeSH
+postings for candidate generation or ranking. English-oriented tokenization and stop words
+work best with English queries.
+
+**Semantic retrieval:** a fixed 65,536-bin unigram hashing vectorizer, sublinear TF-IDF,
+20,000 eligible training documents selected by deterministic PMID hash (seed 73), then
+randomized truncated SVD (64 dimensions, 3 iterations). A document/query is projected by
+`z = normalize(tfidf(x) V^T)`. Unit vectors are quantized to signed int8; cosine similarity
+is computed with renormalization, scanning chunks of at most 8,192 rows. No HNSW index
+is required at this scale. This is LSA, a lightweight distributional semantic baseline,
+not a transformer or a scientific reasoning model. Hash collisions, low rank, language
+and training-sample limitations may reduce relevance. Hybrid uses reciprocal rank fusion
+(RRF; k=60) over up to 100 candidates per ranker. The anchored endpoint first applies AND/OR
+phrase-or-MeSH gates plus counter-evidence terms as appropriate, then reranks the bounded
+candidate pool. Semantic similarity cannot introduce an unanchored paper into evidence.
+
+**Temporal isolation:** build a distinct index for each cutoff needed for a benchmark.
+Only eligible publications at or before that year enter FTS document statistics, LSA
+training or vector rows. A current-year index is never used for an earlier cutoff.
+Current MeSH tagging/record revisions and external model pretraining may still be
+retrospective: this does not establish that the evidence was accessible historically.
+
+### MacBook Air (16 GB): controlled build
+
+Install Docker Desktop. Stop the read API and finish ingestion first. Increase the disk
+budget only after checking SSD space. The container remains limited to 4 GiB, with
+2 CPUs by default. The index task uses a 1 GB DuckDB buffer limit, 64 MiB SQLite page cache,
+4,096-document chunks, DuckDB queries limited to 32,768 eligible PMID windows, a 4 GB temporary-spill limit (`SKE_INDEX_TEMP_LIMIT`) and memory-mapped vectors; these are not absolute total RSS caps.
+For lighter foreground use, set `SKE_CPU_LIMIT=1 SKE_THREADS=1`. Run only one heavy task at a
+time, preferably plugged in. Docker Desktop's own VM has overhead. Docker remains optional.
+
+```bash
+# Rebuild all images after updating from phase 1 (new indexed-search dependencies):
+docker compose -f compose.knowledge-engine.yml --profile ingest --profile index --profile api build
+
+# Existing root from a full contiguous import: continue from its next missing batch.
+# A partial late-batch sample must keep its start-batch and explicit allow-gaps settings.
+docker compose -f compose.knowledge-engine.yml --profile ingest run --rm ingest --sync baseline --max-files 4 --disk-budget-gb 15
+
+# Build or resume the exact catalog+cutoff. For smaller sessions stop after 10 chunks:
+SKE_CPU_LIMIT=1 SKE_THREADS=1 docker compose -f compose.knowledge-engine.yml --profile index run --rm index --disk-budget-gb 15 --max-batches 10
+# Finish when the computer is idle:
+docker compose -f compose.knowledge-engine.yml --profile index run --rm index --disk-budget-gb 15
+# Optional historical benchmark index (separate disk footprint):
+docker compose -f compose.knowledge-engine.yml --profile index run --rm index --cutoff 2018 --disk-budget-gb 15
+```
+
+If a catalog changes after a new import, seal a new index for its new revision. Old
+indexes remain on disk for reproducibility; the API cannot accidentally serve them.
+An interrupted build stages files under `search/<revision>/<cutoff>.building`, committing
+each chunk's PMID and vector offsets with SQLite progress; repeat the same build config.
+The final directory is published atomically after all counts and file hashes are written.
+Only the sorted PMID boundaries (8 bytes/ID) are retained for all documents; title/abstract
+aggregation and encoding are bounded by the query window and chunk, respectively.
+Do not rename staging directories or change dimensions/sample size on resume. Before
+removing old revision directories, check backups and whether an experiment needs them.
+
+Native equivalent (macOS/Linux Python 3.12 with dependencies installed and SQLite FTS5):
+```bash
+SKE_MEMORY=1GB SKE_THREADS=2 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 \
+  python -m pipeline.knowledge_engine.search_index --disk-budget-gb 15
+```
+
+### API and frontend
+
+- GET `/search-index`: sealed index status for the latest catalog year.
+- POST `/search`: `{query,cutoff,mode:'lexical'|'semantic'|'hybrid',limit}`. Independent text-only
+  ranked candidates; their relevance is not verified evidence.
+- POST `/evidence`: same agent inputs as phase 1, optional `retrieval:'scan'|'lexical'|'hybrid'|'auto'`.
+  `auto` uses the sealed matching index (lexical BM25; the initial relevance proxy favored BM25) or explicitly logs a scan when no matching
+  cutoff exists. Explicit indexed modes fail with 503 rather than fall back. A corrupt
+  sealed index is an error, not missing evidence. The returned retrieval profile pins
+  model/index hashes and cutoff; the agent checks revision and profile across stages.
+
+Run the API as before. Set `INVESTIGATION_CORPUS=knowledge-engine` and choose
+`INVESTIGATION_RETRIEVAL` on the frontend server; use the same setting for text and graph
+modes in comparisons. The new **Busca indexada** tab under Articles searches the current
+sealed index and offers the three retrieval modes (BM25 selected by default). The original graph and live PubMed tabs
+are preserved. The service is not deployed publicly by this branch.
+
+### Validation
+
+```bash
+python -m unittest discover -s tests -p test_search_index.py -v
+python -m pipeline.knowledge_engine.validate_search --root pipeline/data/knowledge-engine --out /tmp/search-audit.json
+python -m pipeline.knowledge_engine.validate_search_http --root pipeline/data/knowledge-engine --audit /tmp/search-audit.json
+```
+
+The benchmark uses fixed scientific queries, comparing text-only BM25, LSA, and RRF
+with MeSH coindexing as an incomplete relevance proxy (P@20 and nDCG@20). It checks
+strict evidence gates and latency against the previous scan. It does not assess scientific
+novelty or truth; no claim of improved hypotheses follows solely from this experiment.
+
+References: https://www.sqlite.org/fts5.html ; https://scikit-learn.org/stable/modules/decomposition.html#latent-semantic-analysis-lsa .

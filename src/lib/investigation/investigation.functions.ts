@@ -68,6 +68,8 @@ export const runInvestigation = createServerFn({ method: "POST" })
     const { queryMapService } = await import("../map-api.server");
     // Never silently switch literature sources between stages of one experiment.
     let revision: string | undefined;
+    let retrievalProfile: string | undefined;
+    const retrieval = process.env["INVESTIGATION_RETRIEVAL"] ?? "auto";
     return investigate(
       {
         a: data.a,
@@ -83,11 +85,17 @@ export const runInvestigation = createServerFn({ method: "POST" })
             const result = await queryMapService<{
               papers: Paper[];
               revision: string;
+              retrievalProfile?: string;
               request: string;
-            }>("evidence", { ...q, cutoff, limit });
+            }>("evidence", { ...q, cutoff, limit, retrieval });
             if (!result.revision || (revision && revision !== result.revision))
               throw new Error("Knowledge Engine corpus revision changed during investigation");
             revision = result.revision;
+            if (retrieval !== "auto" && !result.retrievalProfile)
+              throw new Error("Knowledge Engine does not support requested retrieval profile");
+            if (retrievalProfile && retrievalProfile !== result.retrievalProfile)
+              throw new Error("Knowledge Engine retrieval profile changed during investigation");
+            retrievalProfile = result.retrievalProfile;
             return { papers: result.papers, request: result.request };
           }
           const request = pubmedQuery(q, cutoff);

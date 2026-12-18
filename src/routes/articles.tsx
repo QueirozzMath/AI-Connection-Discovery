@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { MeshHierarchyExplorer } from "@/components/MeshHierarchyExplorer";
 import { PubmedIndexSearch } from "@/components/PubmedIndexSearch";
+import { IndexedArticleSearch } from "@/components/IndexedArticleSearch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { indexQuery } from "@/lib/science-data";
 
@@ -21,12 +22,19 @@ function ArticlesPage() {
     >
       <h1 className="mb-3 text-xl font-semibold">{en ? "Articles" : "Artigos"}</h1>
       <Tabs defaultValue="graph">
-        <TabsList aria-label={en ? "Article source" : "Fonte dos artigos"}>
+        <TabsList
+          className="h-auto flex-wrap justify-start"
+          aria-label={en ? "Article source" : "Fonte dos artigos"}
+        >
           <TabsTrigger value="graph">{en ? "Graph corpus" : "Corpus do grafo"}</TabsTrigger>
+          <TabsTrigger value="indexed">{en ? "Indexed search" : "Busca indexada"}</TabsTrigger>
           <TabsTrigger value="pubmed">{en ? "Full PubMed index" : "PubMed completo"}</TabsTrigger>
         </TabsList>
         <TabsContent value="graph">
           <GraphArticles />
+        </TabsContent>
+        <TabsContent value="indexed">
+          <IndexedArticleSearch />
         </TabsContent>
         <TabsContent value="pubmed">
           <PubmedIndexSearch />

@@ -33,3 +33,62 @@ export const mapArticles = createServerFn({ method: "POST" })
     const { queryMapService } = await import("./map-api.server");
     return queryMapService<MapArticles>("articles", data);
   });
+
+export interface IndexedSearchResult {
+  papers: {
+    pmid: string;
+    year: number;
+    title: string;
+    abstract: string;
+    publication_types: string[];
+    mesh: { id: string; label: string }[];
+  }[];
+  revision: string;
+  indexCutoff: number;
+  mode: "lexical" | "semantic" | "hybrid";
+  query: string;
+  encoder: string;
+  interpretation: string;
+}
+
+export const mapSearchIndex = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{
+    status: "ready" | "missing";
+    documents?: number;
+    cutoff?: number;
+    revision?: string;
+  } | null> => {
+    try {
+      const { queryMapService } = await import("./map-api.server");
+      const data = await queryMapService<{
+        status: "ready" | "missing";
+        manifest?: { documents: number; cutoff: number; revision: string };
+      }>("search-index");
+      return data.manifest
+        ? {
+            status: data.status,
+            documents: data.manifest.documents,
+            cutoff: data.manifest.cutoff,
+            revision: data.manifest.revision,
+          }
+        : { status: data.status };
+    } catch {
+      return null;
+    }
+  },
+);
+export const mapIndexedSearch = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z
+      .object({
+        query: z.string().trim().min(1).max(500),
+        cutoff: z.number().int().min(1800).max(2100),
+        mode: z.enum(["lexical", "semantic", "hybrid"]),
+        limit: z.number().int().min(1).max(50),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }): Promise<IndexedSearchResult> => {
+    const { queryMapService } = await import("./map-api.server");
+    return queryMapService<IndexedSearchResult>("search", data);
+  });

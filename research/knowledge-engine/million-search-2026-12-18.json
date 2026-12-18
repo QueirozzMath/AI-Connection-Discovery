@@ -1,0 +1,663 @@
+{
+  "catalog": {
+    "start": 1828,
+    "end": 2026,
+    "articles": 1020000,
+    "records": 1020000,
+    "evidenceArticles": 882227,
+    "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+    "source": "PubMed XML 2026 — recorte parcial",
+    "edition": 2026,
+    "baselineComplete": false,
+    "baselineBatches": 34,
+    "expectedBaselineBatches": 1334,
+    "updateBatches": 0,
+    "lastBatch": 1233,
+    "temporalBasis": "current-record-publication-year",
+    "schemaVersion": "1"
+  },
+  "manifest": {
+    "version": "1",
+    "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+    "cutoff": 2026,
+    "documents": 882227,
+    "requestedDimension": 64,
+    "requestedSample": 20000,
+    "features": 65536,
+    "seed": 73,
+    "dimension": 64,
+    "trainingDocuments": 20000,
+    "explainedVariance": 0.06685715913772583,
+    "encoder": "hashed unigram TF-IDF + randomized truncated SVD (text only)",
+    "vectorDtype": "int8",
+    "quantization": "rounded L2-normalized vectors * 127",
+    "lexical": "SQLite FTS5 BM25 (contentless text-only; separate MeSH postings for anchored evidence)",
+    "files": {
+      "fts.sqlite": {
+        "bytes": 901500928,
+        "sha256": "0530e66cb1bb3814c6e31835702b061736cd6d87a397964b60de870a05ea9a3a"
+      },
+      "model.npz": {
+        "bytes": 17039872,
+        "sha256": "b44b7365bd7601387053ab2c3623965eaafe1e684952a6c9b1e487c791d76531"
+      },
+      "pmids.npy": {
+        "bytes": 7057944,
+        "sha256": "30608ac2047c64f4c99a10550d7ffd070dd0fe944175654ec5e73c15d864269b"
+      },
+      "vectors.npy": {
+        "bytes": 56462656,
+        "sha256": "ef6f02219ce170dba4e8dd83590ec09acb1f38d87acfa11df3f2b189bee1ba99"
+      }
+    },
+    "buildSessionSeconds": 164.75,
+    "peakRssMiB": 1476.6
+  },
+  "queriesPlanned": 16,
+  "queriesEvaluated": 16,
+  "queryDetails": [
+    {
+      "query": "Alzheimer disease",
+      "meshId": "D000544",
+      "eligibleMeSHPositives": 5088,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 14,
+          "precisionAt20": 0.7,
+          "recallAt20": 0.002751572327044025,
+          "ndcgAt20": 0.6902071635658124,
+          "searchSeconds": 0.0959
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 14,
+          "precisionAt20": 0.7,
+          "recallAt20": 0.002751572327044025,
+          "ndcgAt20": 0.6137870541003347,
+          "searchSeconds": 0.1937
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 12,
+          "precisionAt20": 0.6,
+          "recallAt20": 0.0023584905660377358,
+          "ndcgAt20": 0.6367149296270914,
+          "searchSeconds": 0.2738
+        }
+      }
+    },
+    {
+      "query": "Diabetes mellitus, type 2",
+      "meshId": "D003924",
+      "eligibleMeSHPositives": 6522,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.0019932536031892056,
+          "ndcgAt20": 0.6650982395804399,
+          "searchSeconds": 0.2281
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.0016865992026985587,
+          "ndcgAt20": 0.5672379967160965,
+          "searchSeconds": 0.2527
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.0016865992026985587,
+          "ndcgAt20": 0.56159629798914,
+          "searchSeconds": 0.4228
+        }
+      }
+    },
+    {
+      "query": "Oxidative stress",
+      "meshId": "D018384",
+      "eligibleMeSHPositives": 5011,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 14,
+          "precisionAt20": 0.7,
+          "recallAt20": 0.0027938535222510478,
+          "ndcgAt20": 0.7505459803351946,
+          "searchSeconds": 0.0388
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.002195170624625823,
+          "ndcgAt20": 0.483157846380924,
+          "searchSeconds": 0.1629
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 15,
+          "precisionAt20": 0.75,
+          "recallAt20": 0.0029934144881261227,
+          "ndcgAt20": 0.7992521831513871,
+          "searchSeconds": 0.199
+        }
+      }
+    },
+    {
+      "query": "Mitochondria",
+      "meshId": "D008928",
+      "eligibleMeSHPositives": 2663,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 16,
+          "precisionAt20": 0.8,
+          "recallAt20": 0.0060082613593691325,
+          "ndcgAt20": 0.8538893512236511,
+          "searchSeconds": 0.0053
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 14,
+          "precisionAt20": 0.7,
+          "recallAt20": 0.005257228689447991,
+          "ndcgAt20": 0.7248482015646985,
+          "searchSeconds": 0.1629
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 15,
+          "precisionAt20": 0.75,
+          "recallAt20": 0.005632745024408562,
+          "ndcgAt20": 0.7827661493731034,
+          "searchSeconds": 0.1684
+        }
+      }
+    },
+    {
+      "query": "Inflammation",
+      "meshId": "D007249",
+      "eligibleMeSHPositives": 9762,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 16,
+          "precisionAt20": 0.8,
+          "recallAt20": 0.0016390083999180496,
+          "ndcgAt20": 0.815864277730969,
+          "searchSeconds": 0.0199
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.0011268182749436591,
+          "ndcgAt20": 0.6130262403981614,
+          "searchSeconds": 0.1725
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 15,
+          "precisionAt20": 0.75,
+          "recallAt20": 0.0015365703749231714,
+          "ndcgAt20": 0.8015826354176566,
+          "searchSeconds": 0.2732
+        }
+      }
+    },
+    {
+      "query": "Microbiota",
+      "meshId": "D064307",
+      "eligibleMeSHPositives": 3493,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 10,
+          "precisionAt20": 0.5,
+          "recallAt20": 0.0028628685943315204,
+          "ndcgAt20": 0.5707492270200862,
+          "searchSeconds": 0.0236
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 3,
+          "precisionAt20": 0.15,
+          "recallAt20": 0.0008588605782994561,
+          "ndcgAt20": 0.1306399766038134,
+          "searchSeconds": 0.1386
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 6,
+          "precisionAt20": 0.3,
+          "recallAt20": 0.0017177211565989122,
+          "ndcgAt20": 0.24553128846925193,
+          "searchSeconds": 0.1339
+        }
+      }
+    },
+    {
+      "query": "Machine learning",
+      "meshId": "D000069550",
+      "eligibleMeSHPositives": 4700,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.002340425531914894,
+          "ndcgAt20": 0.5112403290518746,
+          "searchSeconds": 0.0365
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 4,
+          "precisionAt20": 0.2,
+          "recallAt20": 0.000851063829787234,
+          "ndcgAt20": 0.2386430122413706,
+          "searchSeconds": 0.1383
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 9,
+          "precisionAt20": 0.45,
+          "recallAt20": 0.0019148936170212765,
+          "ndcgAt20": 0.4689657321046339,
+          "searchSeconds": 0.1541
+        }
+      }
+    },
+    {
+      "query": "COVID-19",
+      "meshId": "D000086382",
+      "eligibleMeSHPositives": 21383,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 9,
+          "precisionAt20": 0.45,
+          "recallAt20": 0.0004208951035869616,
+          "ndcgAt20": 0.5655454516937043,
+          "searchSeconds": 0.0568
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 10,
+          "precisionAt20": 0.5,
+          "recallAt20": 0.0004676612262077351,
+          "ndcgAt20": 0.4746870833823159,
+          "searchSeconds": 0.1685
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.0005144273488285086,
+          "ndcgAt20": 0.601955793531048,
+          "searchSeconds": 0.1816
+        }
+      }
+    },
+    {
+      "query": "Hypertension",
+      "meshId": "D006973",
+      "eligibleMeSHPositives": 3934,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.0033045246568378242,
+          "ndcgAt20": 0.6330678442357915,
+          "searchSeconds": 0.0108
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.0033045246568378242,
+          "ndcgAt20": 0.6201966333767021,
+          "searchSeconds": 0.1221
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 9,
+          "precisionAt20": 0.45,
+          "recallAt20": 0.002287747839349263,
+          "ndcgAt20": 0.5319748917093843,
+          "searchSeconds": 0.1398
+        }
+      }
+    },
+    {
+      "query": "Depression",
+      "meshId": "D003863",
+      "eligibleMeSHPositives": 5352,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.002428998505231689,
+          "ndcgAt20": 0.6832718594964112,
+          "searchSeconds": 0.0143
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 12,
+          "precisionAt20": 0.6,
+          "recallAt20": 0.002242152466367713,
+          "ndcgAt20": 0.6850890356127317,
+          "searchSeconds": 0.2896
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.002428998505231689,
+          "ndcgAt20": 0.7148661267199861,
+          "searchSeconds": 0.2091
+        }
+      }
+    },
+    {
+      "query": "Breast neoplasms",
+      "meshId": "D001943",
+      "eligibleMeSHPositives": 7512,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 10,
+          "precisionAt20": 0.5,
+          "recallAt20": 0.0013312034078807242,
+          "ndcgAt20": 0.5513236980801822,
+          "searchSeconds": 0.0192
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.0017305644302449414,
+          "ndcgAt20": 0.7176916068398163,
+          "searchSeconds": 0.1712
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 13,
+          "precisionAt20": 0.65,
+          "recallAt20": 0.0017305644302449414,
+          "ndcgAt20": 0.7003823280197599,
+          "searchSeconds": 0.199
+        }
+      }
+    },
+    {
+      "query": "Obesity",
+      "meshId": "D009765",
+      "eligibleMeSHPositives": 6405,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.001717408274785324,
+          "ndcgAt20": 0.4248976203708396,
+          "searchSeconds": 0.0112
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 17,
+          "precisionAt20": 0.85,
+          "recallAt20": 0.002654176424668228,
+          "ndcgAt20": 0.8582357384320131,
+          "searchSeconds": 0.1794
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 12,
+          "precisionAt20": 0.6,
+          "recallAt20": 0.001873536299765808,
+          "ndcgAt20": 0.6372538921743418,
+          "searchSeconds": 0.1879
+        }
+      }
+    },
+    {
+      "query": "Sleep",
+      "meshId": "D012890",
+      "eligibleMeSHPositives": 2375,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 8,
+          "precisionAt20": 0.4,
+          "recallAt20": 0.003368421052631579,
+          "ndcgAt20": 0.3204712318526488,
+          "searchSeconds": 0.0121
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.0046315789473684215,
+          "ndcgAt20": 0.47752358467631645,
+          "searchSeconds": 0.1208
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 7,
+          "precisionAt20": 0.35,
+          "recallAt20": 0.0029473684210526317,
+          "ndcgAt20": 0.31882498330979375,
+          "searchSeconds": 0.1254
+        }
+      }
+    },
+    {
+      "query": "Parkinson disease",
+      "meshId": "D010300",
+      "eligibleMeSHPositives": 2895,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 16,
+          "precisionAt20": 0.8,
+          "recallAt20": 0.005526770293609672,
+          "ndcgAt20": 0.851215210002145,
+          "searchSeconds": 0.1013
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 7,
+          "precisionAt20": 0.35,
+          "recallAt20": 0.0024179620034542313,
+          "ndcgAt20": 0.2810338903389142,
+          "searchSeconds": 0.2295
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 14,
+          "precisionAt20": 0.7,
+          "recallAt20": 0.004835924006908463,
+          "ndcgAt20": 0.7446600728708209,
+          "searchSeconds": 0.2361
+        }
+      }
+    },
+    {
+      "query": "Apoptosis",
+      "meshId": "D017209",
+      "eligibleMeSHPositives": 6393,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 17,
+          "precisionAt20": 0.85,
+          "recallAt20": 0.0026591584545596746,
+          "ndcgAt20": 0.7867103516333828,
+          "searchSeconds": 0.0174
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 15,
+          "precisionAt20": 0.75,
+          "recallAt20": 0.002346316283435007,
+          "ndcgAt20": 0.6440839518333986,
+          "searchSeconds": 0.1228
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 16,
+          "precisionAt20": 0.8,
+          "recallAt20": 0.002502737368997341,
+          "ndcgAt20": 0.7054817689277861,
+          "searchSeconds": 0.1384
+        }
+      }
+    },
+    {
+      "query": "Exercise",
+      "meshId": "D015444",
+      "eligibleMeSHPositives": 4818,
+      "modes": {
+        "lexical": {
+          "returned": 20,
+          "hits": 8,
+          "precisionAt20": 0.4,
+          "recallAt20": 0.0016604400166044002,
+          "ndcgAt20": 0.4743862910913882,
+          "searchSeconds": 0.0106
+        },
+        "semantic": {
+          "returned": 20,
+          "hits": 11,
+          "precisionAt20": 0.55,
+          "recallAt20": 0.00228310502283105,
+          "ndcgAt20": 0.5942114945165016,
+          "searchSeconds": 0.1157
+        },
+        "hybrid": {
+          "returned": 20,
+          "hits": 7,
+          "precisionAt20": 0.35,
+          "recallAt20": 0.0014528850145288502,
+          "ndcgAt20": 0.337411832134918,
+          "searchSeconds": 0.1243
+        }
+      }
+    }
+  ],
+  "textOnlyProxy": {
+    "lexical": {
+      "meanPrecisionAt20": 0.6219,
+      "meanNdcgAt20": 0.6343,
+      "medianSearchSeconds": 0.0195
+    },
+    "semantic": {
+      "meanPrecisionAt20": 0.5531,
+      "meanNdcgAt20": 0.5453,
+      "medianSearchSeconds": 0.1657
+    },
+    "hybrid": {
+      "meanPrecisionAt20": 0.5781,
+      "meanNdcgAt20": 0.5993,
+      "medianSearchSeconds": 0.1848
+    }
+  },
+  "anchoredEvidence": [
+    {
+      "terms": [
+        "Oxidative stress",
+        "Mitochondria"
+      ],
+      "modes": {
+        "scan": {
+          "seconds": 20.1934,
+          "returned": 5,
+          "gatesPassed": true
+        },
+        "lexical": {
+          "seconds": 3.7475,
+          "returned": 5,
+          "gatesPassed": true
+        },
+        "hybrid": {
+          "seconds": 3.6189,
+          "returned": 5,
+          "gatesPassed": true
+        }
+      }
+    },
+    {
+      "terms": [
+        "Diabetes mellitus, type 2",
+        "Obesity"
+      ],
+      "modes": {
+        "scan": {
+          "seconds": 19.2448,
+          "returned": 5,
+          "gatesPassed": true
+        },
+        "lexical": {
+          "seconds": 7.5035,
+          "returned": 5,
+          "gatesPassed": true
+        },
+        "hybrid": {
+          "seconds": 7.303,
+          "returned": 5,
+          "gatesPassed": true
+        }
+      }
+    },
+    {
+      "terms": [
+        "Microbiota",
+        "Inflammation"
+      ],
+      "modes": {
+        "scan": {
+          "seconds": 19.1384,
+          "returned": 5,
+          "gatesPassed": true
+        },
+        "lexical": {
+          "seconds": 3.8237,
+          "returned": 5,
+          "gatesPassed": true
+        },
+        "hybrid": {
+          "seconds": 3.7562,
+          "returned": 5,
+          "gatesPassed": true
+        }
+      }
+    }
+  ],
+  "indexBytes": 982061400,
+  "peakRssMiB": 1445.9,
+  "integrity": {
+    "documentCountsMatch": true,
+    "sha256Verified": true
+  },
+  "limitations": "MeSH coindexing is an incomplete proxy; fixed convenience queries, not adjudicated relevance, hypothesis novelty, or causal evidence. Timings on Linux, not MacBook.",
+  "httpSmoke": {
+    "metadata": 200,
+    "searchIndex": 200,
+    "unauthorized": 401,
+    "lexical": 200,
+    "semantic": 200,
+    "hybrid": 200,
+    "anchoredEvidence": 200,
+    "autoLexical": 200,
+    "invalid": 400,
+    "missingCutoff": 503
+  }
+}

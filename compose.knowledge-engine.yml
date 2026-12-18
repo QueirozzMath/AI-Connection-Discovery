@@ -1,4 +1,4 @@
-# Start only one of ingest / api against this volume. For an external SSD set
+# Start only one of ingest / index / api against this volume. For an external SSD set
 # SKE_DATA_DIR=/Volumes/YourDisk/knowledge-engine (create the directory first).
 services:
   ingest:
@@ -15,7 +15,7 @@ services:
       SKE_THREADS: ${SKE_THREADS:-2}
       SKE_TEMP_LIMIT: ${SKE_TEMP_LIMIT:-15GB}
     mem_limit: 4g
-    cpus: 2
+    cpus: ${SKE_CPU_LIMIT:-2}
   api:
     profiles: ["api"]
     build:
@@ -32,4 +32,22 @@ services:
       SKE_THREADS: ${SKE_THREADS:-2}
       SKE_TEMP_LIMIT: ${SKE_TEMP_LIMIT:-15GB}
     mem_limit: 4g
-    cpus: 2
+    cpus: ${SKE_CPU_LIMIT:-2}
+  index:
+    profiles: ["index"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    entrypoint: ["python", "-m", "pipeline.knowledge_engine.search_index", "--root", "/data"]
+    command: ["--disk-budget-gb", "15"]
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      SKE_MEMORY: ${SKE_INDEX_MEMORY:-1GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_INDEX_TEMP_LIMIT:-4GB}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    mem_limit: 4g
+    cpus: ${SKE_CPU_LIMIT:-2}

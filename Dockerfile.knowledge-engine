@@ -5,4 +5,4 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY pipeline/knowledge_engine /app/pipeline/knowledge_engine
 COPY pipeline/pubmed_bulk.py /app/pipeline/pubmed_bulk.py
 COPY public/data/mesh-vocabulary.json.gz public/data/graph-2018.json /app/public/data/
-ENV PYTHONUNBUFFERED=1 SKE_MEMORY=2GB SKE_THREADS=2 SKE_TEMP_LIMIT=15GB
+ENV PYTHONUNBUFFERED=1 SKE_MEMORY=2GB SKE_THREADS=2 SKE_TEMP_LIMIT=15GB OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
