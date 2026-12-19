@@ -1,0 +1,25 @@
+\subsection{\Lx{Leitura e revisão}{Reading and review}}
+\Lx{Nas 192 conversas (48 tarefas, dois modelos e duas condições), tanto o analista quanto o revisor escolheram A em todas as decisões. Assim, cada modelo acertou 24 de 48 com e sem grafo. Nenhum par apresentou mudança de acerto e o teste exato de McNemar não tem discordâncias informativas. A igualdade de acurácia reflete preferência extrema de posição neste formato. Ela não demonstra equivalência entre as condições.}
+{In 192 conversations (48 tasks, two models and two conditions), both analyst and reviewer chose A on every decision. Each model therefore solved 24 of 48 with and without links. There were no changes in correctness within pairs and no informative discordances for an exact McNemar test. Equal accuracy reflects extreme position preference in this format. It does not demonstrate equivalence between conditions.}
+
+\begin{table}[t]
+\caption{\Lx{Referências nas justificativas iniciais. Cada linha contém 48 tarefas. $I$ indica algum identificador, $V$ pelo menos um válido por lado e $C$ pelo menos dois por lado. $V$ e $C$ excluem textos com qualquer referência incompatível.}{References in initial explanations. Each row contains 48 tasks. $I$ denotes any ID, $V$ at least one valid ID per side and $C$ at least two per side. Both $V$ and $C$ exclude explanations containing any incompatible reference.}}
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+\Lx{Modelo}{Model}&\Lx{Entrada}{Input}&$I$&$V$&$C$\\\midrule
+SmolLM2&\Lx{Títulos}{Titles}&25&8&5\\
+&+ MeSH&20&5&1\\
+Qwen2.5&\Lx{Títulos}{Titles}&47&18&12\\
+&+ MeSH&48&13&5\\\bottomrule
+\end{tabular}
+\end{table}
+
+\Lx{Verificamos identificadores explícitos de artigos contra a incidência da opção escolhida. Uma menção a um artigo pode ter função crítica, e a ausência de identificador pode refletir o limite de tokens. Por isso, o teste mede correspondência de referências, sem avaliar a validade de cada afirmação. A entrada de SmolLM2 passou de 8.428 para 10.683 tokens com as ligações, e a de Qwen passou de 8.180 para 10.197.}
+{We checked explicit paper IDs against incidence of the selected option. A paper may be mentioned critically, and an omitted ID may reflect the token limit. This test therefore measures reference alignment without evaluating the validity of each claim. Adding links raised input tokens from 8,428 to 10,683 for SmolLM2 and from 8,180 to 10,197 for Qwen.}
+
+\Lx{O viés observado motivou um controle posterior. Invertendo opções e rótulos de incidência, repetimos apenas o primeiro passo do analista. Se $m$ é a diferença de logits A menos B e $m'$ a diferença após a troca, usamos o sinal de $(m-m')/2$ para escolher na ordem original. Essa operação cancela uma preferência aditiva constante pela primeira posição. Mantivemos as justificativas e as decisões originais separadas.}
+{The observed bias motivated a post hoc control. We swapped options and incidence labels and reran only the analyst's first step. For logit margin $m$ of A over B and swapped margin $m'$, we used the sign of $(m-m')/2$ to choose in the original order. This cancels a constant additive preference for the first position. Original explanations and decisions remain separate.}
+
+\Lx{Após a correção, SmolLM2 acertou 25 tarefas com títulos e 16 com ligações (6 ganhos, 15 perdas, $p=0{,}0784$). Qwen acertou 25 e 11, respectivamente (2 ganhos, 16 perdas, $p=0{,}00131$). Os valores provêm de testes exatos bilaterais de McNemar, sem ajuste para comparações múltiplas. As tarefas compartilham literatura. A análise é exploratória. A inversão mostra que os logits contêm informação sobre a apresentação das opções mesmo quando as respostas decodificadas são constantes. Como o texto adicional também muda o comprimento e a repetição das letras, não podemos atribuir o efeito à estrutura do grafo isoladamente.}
+{After correction, SmolLM2 solved 25 tasks with titles and 16 with links (6 gains, 15 losses, $p=0.0784$). Qwen solved 25 and 11, respectively (2 gains, 16 losses, $p=0.00131$). These are two-sided exact McNemar tests without multiplicity correction. Tasks share literature. This analysis is exploratory. Swapping reveals sensitivity to option presentation in logits even when decoded choices are constant. Since the added text also changes length and letter repetition, we cannot attribute the effect to graph structure alone.}

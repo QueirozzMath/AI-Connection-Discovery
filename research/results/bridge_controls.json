@@ -1,0 +1,297 @@
+{
+  "hits": {
+    "count": 48,
+    "mini": 37,
+    "lexical": 24
+  },
+  "answers": [
+    {
+      "id": 0,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 1,
+      "count": "B",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 2,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 3,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 4,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 5,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 6,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 7,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 8,
+      "count": "B",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 9,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 10,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 11,
+      "count": "B",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 12,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 13,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 14,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 15,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 16,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 17,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 18,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 19,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 20,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 21,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 22,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 23,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 24,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 25,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 26,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 27,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 28,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 29,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 30,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 31,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 32,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 33,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 34,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 35,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 36,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 37,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 38,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 39,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 40,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 41,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 42,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 43,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 44,
+      "count": "B",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 45,
+      "count": "A",
+      "mini": "B",
+      "lexical": "A"
+    },
+    {
+      "id": 46,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    },
+    {
+      "id": 47,
+      "count": "A",
+      "mini": "A",
+      "lexical": "A"
+    }
+  ]
+}

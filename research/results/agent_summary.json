@@ -1,0 +1,90 @@
+{
+  "smol": {
+    "draft": {
+      "text": 24,
+      "graph": 24,
+      "gains": 0,
+      "losses": 0,
+      "p": 1.0,
+      "choicesA": [
+        48,
+        48
+      ]
+    },
+    "final": {
+      "text": 24,
+      "graph": 24,
+      "gains": 0,
+      "losses": 0,
+      "p": 1.0,
+      "choicesA": [
+        48,
+        48
+      ]
+    },
+    "text": {
+      "anyID": 25,
+      "unsupported": 15,
+      "both": 8,
+      "complete": 5,
+      "marginAUC": 0.5555555555555556,
+      "finalMarginAUC": 0.40104166666666663,
+      "inputTokens": 8428,
+      "generatedRationaleTokens": 1104
+    },
+    "graph": {
+      "anyID": 20,
+      "unsupported": 15,
+      "both": 5,
+      "complete": 1,
+      "marginAUC": 0.36284722222222227,
+      "finalMarginAUC": 0.5850694444444444,
+      "inputTokens": 10683,
+      "generatedRationaleTokens": 1112
+    }
+  },
+  "qwen": {
+    "draft": {
+      "text": 24,
+      "graph": 24,
+      "gains": 0,
+      "losses": 0,
+      "p": 1.0,
+      "choicesA": [
+        48,
+        48
+      ]
+    },
+    "final": {
+      "text": 24,
+      "graph": 24,
+      "gains": 0,
+      "losses": 0,
+      "p": 1.0,
+      "choicesA": [
+        48,
+        48
+      ]
+    },
+    "text": {
+      "anyID": 47,
+      "unsupported": 27,
+      "both": 18,
+      "complete": 12,
+      "marginAUC": 0.3559027777777778,
+      "finalMarginAUC": 0.484375,
+      "inputTokens": 8180,
+      "generatedRationaleTokens": 1073
+    },
+    "graph": {
+      "anyID": 48,
+      "unsupported": 30,
+      "both": 13,
+      "complete": 5,
+      "marginAUC": 0.2673611111111111,
+      "finalMarginAUC": 0.3819444444444445,
+      "inputTokens": 10197,
+      "generatedRationaleTokens": 1104
+    }
+  }
+}

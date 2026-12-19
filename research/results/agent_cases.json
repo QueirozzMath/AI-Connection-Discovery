@@ -1,0 +1,2546 @@
+[
+  {
+    "year": 2006,
+    "pair": [
+      "D003219",
+      "D009742"
+    ],
+    "pmids": [
+      "14619235",
+      "9455318",
+      "2587315",
+      "10095588",
+      "8047799",
+      "8548568"
+    ],
+    "target": "D004993",
+    "foil": "D015399",
+    "id": 0,
+    "answer": "B",
+    "choices": [
+      "D015399",
+      "D004993"
+    ],
+    "labels": [
+      "Nursing Research",
+      "Ethics, Nursing"
+    ],
+    "lines": [
+      [
+        "L1 Respecting confidentiality.",
+        "B"
+      ],
+      [
+        "R1 Philosophy in nursing.",
+        "B"
+      ],
+      [
+        "L2 To whom it may concern.",
+        "B"
+      ],
+      [
+        "R2 Implementing reflective practice.",
+        "AB"
+      ],
+      [
+        "L3 Confidentiality in the computer age.",
+        "B"
+      ],
+      [
+        "R3 Applying theory to practice.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D005522",
+      "D016526"
+    ],
+    "pmids": [
+      "10269671",
+      "16615403",
+      "10104087",
+      "12038868",
+      "10157352",
+      "12746981"
+    ],
+    "target": "D012179",
+    "foil": "D006707",
+    "id": 1,
+    "answer": "B",
+    "choices": [
+      "D006707",
+      "D012179"
+    ],
+    "labels": [
+      "Homes for the Aged",
+      "Retirement"
+    ],
+    "lines": [
+      [
+        "L1 Westminister Village: dining facilities.",
+        "AB"
+      ],
+      [
+        "R1 Senior physician slowdown-problem or opportunity?",
+        "B"
+      ],
+      [
+        "L2 Lifecare.",
+        "AB"
+      ],
+      [
+        "R2 Stopping work before retirement age.",
+        "B"
+      ],
+      [
+        "L3 Creating prescription diets.",
+        "-"
+      ],
+      [
+        "R3 Daily workload guidelines for cytotechnologists utilizing automated, assisted-screening technologies.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D006754",
+      "D011215"
+    ],
+    "pmids": [
+      "11066785",
+      "15819340",
+      "7648078",
+      "16050556",
+      "10272477",
+      "3939033"
+    ],
+    "target": "D016520",
+    "foil": "D007586",
+    "id": 2,
+    "answer": "B",
+    "choices": [
+      "D007586",
+      "D016520"
+    ],
+    "labels": [
+      "Job Application",
+      "Entrepreneurship"
+    ],
+    "lines": [
+      [
+        "L1 Wanted: CEO with entrepreneurial spirit.",
+        "B"
+      ],
+      [
+        "R1 Dental entrepreneurship.",
+        "B"
+      ],
+      [
+        "L2 Job transition assistance for managers and executives: rekindling entrepreneurial spirit.",
+        "AB"
+      ],
+      [
+        "R2 How to be a better dental entrepreneur.",
+        "B"
+      ],
+      [
+        "L3 Joint ventures popular.",
+        "-"
+      ],
+      [
+        "R3 [Secretarial activity].",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D001132",
+      "D002817"
+    ],
+    "pmids": [
+      "1298730",
+      "8191635",
+      "8266589",
+      "3169918",
+      "12024928",
+      "8030773"
+    ],
+    "target": "D012983",
+    "foil": "D003560",
+    "id": 3,
+    "answer": "A",
+    "choices": [
+      "D012983",
+      "D003560"
+    ],
+    "labels": [
+      "Soft Tissue Neoplasms",
+      "Cysts"
+    ],
+    "lines": [
+      [
+        "L1 [Pathological study on epithelioid sarcoma].",
+        "A"
+      ],
+      [
+        "R1 Parachordoma.",
+        "A"
+      ],
+      [
+        "L2 Leiomyosarcoma of the upper extremity.",
+        "A"
+      ],
+      [
+        "R2 Cytological and cytochemical diagnosis of chordoma by fine needle aspiration biopsy--a case report.",
+        "A"
+      ],
+      [
+        "L3 Cystic schwannoma--a case report.",
+        "AB"
+      ],
+      [
+        "R3 Parachordoma.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D000060",
+      "D012637"
+    ],
+    "pmids": [
+      "10296812",
+      "7566714",
+      "10345118",
+      "15141535",
+      "8304407",
+      "12515108"
+    ],
+    "target": "D004189",
+    "foil": "D000552",
+    "id": 4,
+    "answer": "A",
+    "choices": [
+      "D004189",
+      "D000552"
+    ],
+    "labels": [
+      "Disaster Planning",
+      "Ambulances"
+    ],
+    "lines": [
+      [
+        "L1 Missing aircraft. If disaster strikes, is your program prepared?",
+        "AB"
+      ],
+      [
+        "R1 How to handle a bomb threat.",
+        "A"
+      ],
+      [
+        "L2 Surviving a helicopter crash.",
+        "A"
+      ],
+      [
+        "R2 How quickly can we respond?",
+        "A"
+      ],
+      [
+        "L3 The ultimate price.",
+        "-"
+      ],
+      [
+        "R3 ED managers react to threat against hospitals: here are security strategies.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D003695",
+      "D009729"
+    ],
+    "pmids": [
+      "11643041",
+      "11987640",
+      "15044288",
+      "16623288",
+      "3981092",
+      "7923039"
+    ],
+    "target": "D006806",
+    "foil": "D004993",
+    "id": 5,
+    "answer": "A",
+    "choices": [
+      "D006806",
+      "D004993"
+    ],
+    "labels": [
+      "Human Rights",
+      "Ethics, Nursing"
+    ],
+    "lines": [
+      [
+        "L1 Consensus and health policy in Hungary.",
+        "A"
+      ],
+      [
+        "R1 The Code of Ethics for Nurses.",
+        "AB"
+      ],
+      [
+        "L2 Waking governments up to their obligations.",
+        "A"
+      ],
+      [
+        "R2 Caring in a forgotten land.",
+        "A"
+      ],
+      [
+        "L3 Computers and health maintenance.",
+        "-"
+      ],
+      [
+        "R3 Four strong winds.",
+        "B"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D007987",
+      "D008807"
+    ],
+    "pmids": [
+      "3926355",
+      "1723474",
+      "7828025",
+      "1605471",
+      "16689276",
+      "10078360"
+    ],
+    "target": "D011863",
+    "foil": "D004967",
+    "id": 6,
+    "answer": "A",
+    "choices": [
+      "D011863",
+      "D004967"
+    ],
+    "labels": [
+      "Radioimmunoassay",
+      "Estrogens"
+    ],
+    "lines": [
+      [
+        "L1 Male gonadal dysfunction.",
+        "AB"
+      ],
+      [
+        "R1 Epitope mapping of metallothionein antibodies.",
+        "A"
+      ],
+      [
+        "L2 Detection and localization of gonadotrophin-releasing hormone (GnRH)-like material in the frog, Rana esculenta, ovary.",
+        "A"
+      ],
+      [
+        "R2 Occurrence of vasoactive intestinal peptide (VIP) in lymphoid organs from rat and mouse.",
+        "A"
+      ],
+      [
+        "L3 [Neurons synthesizing GnRH family peptides].",
+        "B"
+      ],
+      [
+        "R3 Attempted infection of mice, rats and chickens by porcine strains of Lawsonia intracellularis.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D009055",
+      "D012720"
+    ],
+    "pmids": [
+      "7861328",
+      "16336532",
+      "9805437",
+      "15339082",
+      "3468575",
+      "15967939"
+    ],
+    "target": "D009059",
+    "foil": "D009061",
+    "id": 7,
+    "answer": "B",
+    "choices": [
+      "D009061",
+      "D009059"
+    ],
+    "labels": [
+      "Mouth Mucosa",
+      "Mouth Diseases"
+    ],
+    "lines": [
+      [
+        "L1 S100 protein in oral biology and pathology.",
+        "B"
+      ],
+      [
+        "R1 Case of pemphigus vulgaris in oral mucosa showing an extension to the body surface with recurrent varicella.",
+        "AB"
+      ],
+      [
+        "L2 The folklore in your mouth.",
+        "B"
+      ],
+      [
+        "R2 Juvenile pemphigus vegetans of the glans penis.",
+        "AB"
+      ],
+      [
+        "L3 [Intraoral orthoscopy].",
+        "-"
+      ],
+      [
+        "R3 Chronic cutaneous fusariosis.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D011247",
+      "D011944"
+    ],
+    "pmids": [
+      "15575383",
+      "2007339",
+      "7679870",
+      "3230744",
+      "7888008",
+      "16012844"
+    ],
+    "target": "D011987",
+    "foil": "D011980",
+    "id": 8,
+    "answer": "B",
+    "choices": [
+      "D011980",
+      "D011987"
+    ],
+    "labels": [
+      "Receptors, Progesterone",
+      "Receptors, Steroid"
+    ],
+    "lines": [
+      [
+        "L1 [Structural characteristics of tubal pregnancy].",
+        "B"
+      ],
+      [
+        "R1 Prostatic cancer--immunohistochemistry of steroid hormone receptors.",
+        "AB"
+      ],
+      [
+        "L2 The presence of steroid receptors in \"nontarget\" tissues and its significance.",
+        "AB"
+      ],
+      [
+        "R2 [Functional steroid receptors in prostatic carcinoma. A comparison between viable cell assay and fluorescent staining me",
+        "B"
+      ],
+      [
+        "L3 Warm chain for breastfeeding.",
+        "-"
+      ],
+      [
+        "R3 Pseudoangiomatous spindle cell lipoma with \"true\" angiomatous features.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D004500",
+      "D008284"
+    ],
+    "pmids": [
+      "7658785",
+      "10108592",
+      "8266063",
+      "10280216",
+      "17176516",
+      "10110811"
+    ],
+    "target": "D004738",
+    "foil": "D006076",
+    "id": 9,
+    "answer": "A",
+    "choices": [
+      "D004738",
+      "D006076"
+    ],
+    "labels": [
+      "Engineering",
+      "Government"
+    ],
+    "lines": [
+      [
+        "L1 Many degrees, not enough jobs for PhDs.",
+        "AB"
+      ],
+      [
+        "R1 Consulting engineering giants.",
+        "A"
+      ],
+      [
+        "L2 M.D.-Ph.D. degrees.",
+        "A"
+      ],
+      [
+        "R2 Are there any hospital engineers left?",
+        "A"
+      ],
+      [
+        "L3 Nanobiotechnology: small talk.",
+        "-"
+      ],
+      [
+        "R3 Does engineering as a profession exist in Europe?",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D010551",
+      "D015438"
+    ],
+    "pmids": [
+      "8696668",
+      "1634713",
+      "17083642",
+      "11974075",
+      "7632701",
+      "10110298"
+    ],
+    "target": "D008019",
+    "foil": "D004635",
+    "id": 10,
+    "answer": "B",
+    "choices": [
+      "D004635",
+      "D008019"
+    ],
+    "labels": [
+      "Emergency Medicine",
+      "Life Style"
+    ],
+    "lines": [
+      [
+        "L1 Are some people born dissatisfied?",
+        "B"
+      ],
+      [
+        "R1 Health style.",
+        "B"
+      ],
+      [
+        "L2 On burnout and other demons.",
+        "AB"
+      ],
+      [
+        "R2 [Wholesome Christmas fish].",
+        "B"
+      ],
+      [
+        "L3 Leadership development.",
+        "-"
+      ],
+      [
+        "R3 Patients may not be entirely to blame for their lifestyles.",
+        "B"
+      ]
+    ]
+  },
+  {
+    "year": 2006,
+    "pair": [
+      "D002454",
+      "D011149"
+    ],
+    "pmids": [
+      "3554860",
+      "3833279",
+      "7954685",
+      "3454192",
+      "10575488",
+      "9249178"
+    ],
+    "target": "D010455",
+    "foil": "D000918",
+    "id": 11,
+    "answer": "B",
+    "choices": [
+      "D000918",
+      "D010455"
+    ],
+    "labels": [
+      "Antibody Specificity",
+      "Peptides"
+    ],
+    "lines": [
+      [
+        "L1 [Transforming growth factor in F9 embryonal carcinoma cells and its immunocytochemical localization].",
+        "B"
+      ],
+      [
+        "R1 Somatostatin-like immunoreactivity in the chicken brain stem. II. The pons and the tegmentum of the mesencephalon.",
+        "B"
+      ],
+      [
+        "L2 Localization of mammary-derived growth inhibitor in capillary endothelial cells of the bovine mammary gland.",
+        "B"
+      ],
+      [
+        "R2 Distribution of the somatostatin-like immunoreactivity in the chick embryo medulla and pons.",
+        "B"
+      ],
+      [
+        "L3 Cardiac cell transplantation: the autologous skeletal myoblast implantation for myocardial regeneration.",
+        "-"
+      ],
+      [
+        "R3 Immunohistologic diagnosis of pseudorabies (Aujeszky's disease) using monoclonal antibodies.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D006113",
+      "D010307"
+    ],
+    "pmids": [
+      "18947077",
+      "9822935",
+      "18300655",
+      "2478728",
+      "17712928",
+      "10465480"
+    ],
+    "target": "D011471",
+    "foil": "D017430",
+    "id": 12,
+    "answer": "A",
+    "choices": [
+      "D011471",
+      "D017430"
+    ],
+    "labels": [
+      "Prostatic Neoplasms",
+      "Prostate-Specific Antigen"
+    ],
+    "lines": [
+      [
+        "L1 Prostate cancer hope.",
+        "A"
+      ],
+      [
+        "R1 Misleading PSA immunopositivity.",
+        "AB"
+      ],
+      [
+        "L2 Ask and you will learn.",
+        "A"
+      ],
+      [
+        "R2 Prostate cancer with solitary parotid metastasis correctly diagnosed with immunohistochemical stains.",
+        "AB"
+      ],
+      [
+        "L3 Anne McLaren 1927-2007.",
+        "-"
+      ],
+      [
+        "R3 Systemic metastases of glioblastoma multiforme.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D016045",
+      "D016896"
+    ],
+    "pmids": [
+      "18509387",
+      "16364788",
+      "18777830",
+      "11677276",
+      "7765051",
+      "17882758"
+    ],
+    "target": "D020022",
+    "foil": "D000686",
+    "id": 13,
+    "answer": "B",
+    "choices": [
+      "D000686",
+      "D020022"
+    ],
+    "labels": [
+      "Amyloidosis",
+      "Genetic Predisposition to Disease"
+    ],
+    "lines": [
+      [
+        "L1 Who are we?",
+        "B"
+      ],
+      [
+        "R1 Sebaceous adenitis.",
+        "B"
+      ],
+      [
+        "L2 Gene genie.",
+        "B"
+      ],
+      [
+        "R2 Amyloidosis.",
+        "AB"
+      ],
+      [
+        "L3 Megasequencing and biotechnology.",
+        "-"
+      ],
+      [
+        "R3 Dermacase. Melanoma.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D002417",
+      "D040541"
+    ],
+    "pmids": [
+      "11601525",
+      "15966135",
+      "11583135",
+      "19668175",
+      "11601524",
+      "16821383"
+    ],
+    "target": "D008004",
+    "foil": "D000827",
+    "id": 14,
+    "answer": "A",
+    "choices": [
+      "D008004",
+      "D000827"
+    ],
+    "labels": [
+      "Licensure",
+      "Animal Welfare"
+    ],
+    "lines": [
+      [
+        "L1 Welfare movement licensing.",
+        "AB"
+      ],
+      [
+        "R1 Licensing highlights.",
+        "A"
+      ],
+      [
+        "L2 Welfare movement licensing.",
+        "AB"
+      ],
+      [
+        "R2 Public biotech 2008--the numbers.",
+        "A"
+      ],
+      [
+        "L3 Welfare movement licensing.",
+        "AB"
+      ],
+      [
+        "R3 Supermarket weep.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D011637",
+      "D014186"
+    ],
+    "pmids": [
+      "8233911",
+      "10104376",
+      "3853412",
+      "8546944",
+      "2343634",
+      "17696059"
+    ],
+    "target": "D001336",
+    "foil": "D001334",
+    "id": 15,
+    "answer": "A",
+    "choices": [
+      "D001336",
+      "D001334"
+    ],
+    "labels": [
+      "Automobiles",
+      "Automobile Driving"
+    ],
+    "lines": [
+      [
+        "L1 On the road.",
+        "A"
+      ],
+      [
+        "R1 Driving the NHS.",
+        "A"
+      ],
+      [
+        "L2 [District nurse without car to boot. County Council outside and bicycling?].",
+        "A"
+      ],
+      [
+        "R2 Raw deals for two wheels.",
+        "A"
+      ],
+      [
+        "L3 [No storm about automobile reimbursement--in Sjobo district nurses drive \"business car\"].",
+        "A"
+      ],
+      [
+        "R3 Making the most of the daily commute.",
+        "AB"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D008954",
+      "D011057"
+    ],
+    "pmids": [
+      "20560496",
+      "9400399",
+      "8819109",
+      "9400398",
+      "17574032",
+      "9400397"
+    ],
+    "target": "D006304",
+    "foil": "D004721",
+    "id": 16,
+    "answer": "B",
+    "choices": [
+      "D004721",
+      "D006304"
+    ],
+    "labels": [
+      "Endoplasmic Reticulum",
+      "Health Status"
+    ],
+    "lines": [
+      [
+        "L1 [Method of express evaluation of physiological resources in individuals with intensive and long occupational activities]",
+        "B"
+      ],
+      [
+        "R1 The US attack on Cuba's health.",
+        "B"
+      ],
+      [
+        "L2 Facts and a postulate on the mode of action of potentiated remedies.",
+        "B"
+      ],
+      [
+        "R2 The US attack on Cuba's health.",
+        "B"
+      ],
+      [
+        "L3 SnapShot: ER-associated protein degradation pathways.",
+        "A"
+      ],
+      [
+        "R3 The US attack on Cuba's health.",
+        "B"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D003748",
+      "D016526"
+    ],
+    "pmids": [
+      "3234044",
+      "9614763",
+      "3248419",
+      "9339140",
+      "3868281",
+      "12746981"
+    ],
+    "target": "D006804",
+    "foil": "D001331",
+    "id": 17,
+    "answer": "B",
+    "choices": [
+      "D001331",
+      "D006804"
+    ],
+    "labels": [
+      "Automation",
+      "Ergonomics"
+    ],
+    "lines": [
+      [
+        "L1 [Alternatives].",
+        "B"
+      ],
+      [
+        "R1 The wrath of demos.",
+        "B"
+      ],
+      [
+        "L2 [Unit equipment].",
+        "B"
+      ],
+      [
+        "R2 History and future of ergonomics in building and construction.",
+        "B"
+      ],
+      [
+        "L3 [\"New style\" in dentistry].",
+        "B"
+      ],
+      [
+        "R3 Daily workload guidelines for cytotechnologists utilizing automated, assisted-screening technologies.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D005455",
+      "D013091"
+    ],
+    "pmids": [
+      "3076165",
+      "8711213",
+      "2132076",
+      "3927396",
+      "2567998",
+      "3161119"
+    ],
+    "target": "D013094",
+    "foil": "D000135",
+    "id": 18,
+    "answer": "B",
+    "choices": [
+      "D000135",
+      "D013094"
+    ],
+    "labels": [
+      "Acid Phosphatase",
+      "Spermatozoa"
+    ],
+    "lines": [
+      [
+        "L1 Production and characterization of monoclonal antibodies to human sperm specific antigens.",
+        "B"
+      ],
+      [
+        "R1 Developmental expression and possible role of perinuclear theca proteins in mammalian spermatozoa.",
+        "B"
+      ],
+      [
+        "L2 Immunoelectron microscopy of human spermatozoa.",
+        "B"
+      ],
+      [
+        "R2 Autoradiographic and enzymhistochemical studies on male \"gonia\" during gametogenesis in mammals and man.",
+        "B"
+      ],
+      [
+        "L3 Seminal proteins binding to spermatozoa.",
+        "B"
+      ],
+      [
+        "R3 Enzymhistochemical studies on the disturbances of human spermatogenesis.",
+        "AB"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D004625",
+      "D017430"
+    ],
+    "pmids": [
+      "8637628",
+      "8579498",
+      "8069293",
+      "7522941",
+      "10342433",
+      "7543013"
+    ],
+    "target": "D012701",
+    "foil": "D011471",
+    "id": 19,
+    "answer": "A",
+    "choices": [
+      "D012701",
+      "D011471"
+    ],
+    "labels": [
+      "Serotonin",
+      "Prostatic Neoplasms"
+    ],
+    "lines": [
+      [
+        "L1 Growth cones and axon trajectories of the earliest descending serotonergic pathway of Xenopus.",
+        "A"
+      ],
+      [
+        "R1 [Apudoma of the prostate].",
+        "AB"
+      ],
+      [
+        "L2 Distribution of serotonin-like immunoreactive neurones in the embryonic nervous system of lymnaeid and planorbid snails.",
+        "A"
+      ],
+      [
+        "R2 [Immunohistochemical study of neuroendocrine cells and prostate-specific antigen in prostate carcinoma].",
+        "AB"
+      ],
+      [
+        "L3 The morphological pattern of the vertebrate brain.",
+        "-"
+      ],
+      [
+        "R3 Prostate-specific antigen as a tumor marker in prostate cancer.",
+        "B"
+      ]
+    ]
+  },
+  {
+    "year": 2010,
+    "pair": [
+      "D001512",
+      "D005764"
+    ],
+    "pmids": [
+      "9577530",
+      "17536026",
+      "9026664",
+      "8565408",
+      "8183692",
+      "9441377"
+    ],
+    "target": "D001249",
+    "foil": "D000485",
+    "id": 20,
+    "answer": "A",
+    "choices": [
+      "D001249",
+      "D000485"
+    ],
+    "labels": [
+      "Asthma",
+      "Allergens"
+    ],
+    "lines": [
+      [
+        "L1 Home environment and asthma.",
+        "AB"
+      ],
+      [
+        "R1 Gastro-oesophageal reflux and tachykinins in asthma and chronic cough.",
+        "A"
+      ],
+      [
+        "L2 [Dermatophagoides pteronyssinus mites in the Republic of Tajikistan].",
+        "A"
+      ],
+      [
+        "R2 Gastroesophageal reflux and sinusitis in asthma.",
+        "A"
+      ],
+      [
+        "L3 Bedding slats.",
+        "-"
+      ],
+      [
+        "R3 [Reflux, lung and heart].",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D003093",
+      "D007091"
+    ],
+    "pmids": [
+      "9863469",
+      "7826690",
+      "10650270",
+      "16418570",
+      "20653648",
+      "17268780"
+    ],
+    "target": "D003106",
+    "foil": "D001973",
+    "id": 21,
+    "answer": "A",
+    "choices": [
+      "D003106",
+      "D001973"
+    ],
+    "labels": [
+      "Colon",
+      "Bromodeoxyuridine"
+    ],
+    "lines": [
+      [
+        "L1 Differentiating ulcerative colitis from Crohn's disease: false dawn for CD44.",
+        "A"
+      ],
+      [
+        "R1 Cryptic 3-D images. Three-dimensional computerised analysis of epithelial cell proliferation in the gastrointestinal tra",
+        "AB"
+      ],
+      [
+        "L2 Demonstration of Epstein-Barr virus localized in the colonic and ileal mucosa of a patient with ulcerative colitis.",
+        "A"
+      ],
+      [
+        "R2 Hitting the target: measuring EGFR response to tyrosine kinase inhibitors.",
+        "A"
+      ],
+      [
+        "L3 Intercellular adhesion molecule-1 (ICAM-1) in ulcerative colitis: presence, visualization, and significance.",
+        "A"
+      ],
+      [
+        "R3 CT demonstration of omovertebral bone.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D004189",
+      "D007150"
+    ],
+    "pmids": [
+      "2012887",
+      "12492559",
+      "8834852",
+      "8063119",
+      "8716062",
+      "17416876"
+    ],
+    "target": "D002617",
+    "foil": "D000059",
+    "id": 22,
+    "answer": "A",
+    "choices": [
+      "D002617",
+      "D000059"
+    ],
+    "labels": [
+      "Chemical Industry",
+      "Accidents"
+    ],
+    "lines": [
+      [
+        "L1 Major chemical disasters.",
+        "A"
+      ],
+      [
+        "R1 Lymphomatoid allergic contact dermatitis from para-phenylenediamine.",
+        "A"
+      ],
+      [
+        "L2 Nowhere to hide.",
+        "A"
+      ],
+      [
+        "R2 [Informative value of immunity indicators in mass examinations of workers].",
+        "A"
+      ],
+      [
+        "L3 Practise makes perfect: disaster management.",
+        "B"
+      ],
+      [
+        "R3 Hemangiomas: an overview.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D014066",
+      "D014626"
+    ],
+    "pmids": [
+      "10576627",
+      "9710699",
+      "9988646",
+      "8955728",
+      "20699528",
+      "9202889"
+    ],
+    "target": "D008403",
+    "foil": "D001065",
+    "id": 23,
+    "answer": "A",
+    "choices": [
+      "D008403",
+      "D001065"
+    ],
+    "labels": [
+      "Mass Screening",
+      "Appendix"
+    ],
+    "lines": [
+      [
+        "L1 Immunohistochemical evaluation of tonsillar tissue for preclinical screening of scrapie based on surveillance in Belgium",
+        "A"
+      ],
+      [
+        "R1 Cervical screening standards.",
+        "A"
+      ],
+      [
+        "L2 Diagnostic test scores high marks in study.",
+        "AB"
+      ],
+      [
+        "R2 Screening for cervical cancer.",
+        "A"
+      ],
+      [
+        "L3 Fibrolipoma of the tonsil.",
+        "-"
+      ],
+      [
+        "R3 The role of statistics in cytopathology.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D000273",
+      "D009999"
+    ],
+    "pmids": [
+      "17397499",
+      "21883388",
+      "7730134",
+      "10071255",
+      "11877839",
+      "10650288"
+    ],
+    "target": "D008067",
+    "foil": "D000686",
+    "id": 24,
+    "answer": "A",
+    "choices": [
+      "D008067",
+      "D000686"
+    ],
+    "labels": [
+      "Lipoma",
+      "Amyloidosis"
+    ],
+    "lines": [
+      [
+        "L1 Spindle cell lipoma: an uncommon tumour with distinctive morphology.",
+        "A"
+      ],
+      [
+        "R1 Subcutaneous ossifying lipoma with infiltration of transforming growth factor-\u03b2-producing cells.",
+        "A"
+      ],
+      [
+        "L2 Expression of sialylparagloboside in a case of liposarcoma: aberrant glycosylation in tumors arising in adipose tissues.",
+        "A"
+      ],
+      [
+        "R2 Ossifying lipoma.",
+        "A"
+      ],
+      [
+        "L3 [Diagnostics and therapy of amyloidosis].",
+        "B"
+      ],
+      [
+        "R3 Metaplastic ossification of a benign colonic polyp.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D009475",
+      "D012016"
+    ],
+    "pmids": [
+      "7686768",
+      "10994777",
+      "9409465",
+      "1719898",
+      "7692513",
+      "17084448"
+    ],
+    "target": "D013373",
+    "foil": "D015740",
+    "id": 25,
+    "answer": "A",
+    "choices": [
+      "D013373",
+      "D015740"
+    ],
+    "labels": [
+      "Substance P",
+      "Calcitonin Gene-Related Peptide"
+    ],
+    "lines": [
+      [
+        "L1 [Morphology of the nerve terminals in the mammalian heart with special reference to sensory nerves].",
+        "AB"
+      ],
+      [
+        "R1 Immunolocalization of substance P in human skin mast cells.",
+        "A"
+      ],
+      [
+        "L2 Substance P and nociceptive afferent neurones.",
+        "AB"
+      ],
+      [
+        "R2 The glycine-extended SP precursor, SP-G, is normally expressed in SP-containing neurons.",
+        "A"
+      ],
+      [
+        "L3 SP/CGRP-immunoreactive nerves in the tracheal epithelium of rats: immunohistochemical and ultrastructural study.",
+        "AB"
+      ],
+      [
+        "R3 Expression of dysadherin and E-cadherin in trophoblastic tissue in normal and abnormal pregnancies.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D007633",
+      "D007797"
+    ],
+    "pmids": [
+      "2414963",
+      "8673869",
+      "9588145",
+      "3159874",
+      "7507740",
+      "7987964"
+    ],
+    "target": "D005881",
+    "foil": "D010159",
+    "id": 26,
+    "answer": "B",
+    "choices": [
+      "D010159",
+      "D005881"
+    ],
+    "labels": [
+      "Palate",
+      "Gingiva"
+    ],
+    "lines": [
+      [
+        "L1 Differential distribution of immunohistochemically detected keratin proteins in mammalian oral epithelia.",
+        "AB"
+      ],
+      [
+        "R1 Use of TCA as a decalcifying agent for laminin immunohistochemistry.",
+        "B"
+      ],
+      [
+        "L2 Distribution of keratin polypeptides in adult, juvenile and rapidly progressive periodontitis.",
+        "B"
+      ],
+      [
+        "R2 Ultrastructural and immunohistochemical similarities in the attachment of human oral epithelium to the tooth in vivo and",
+        "AB"
+      ],
+      [
+        "L3 The poncho graft and root-form implants.",
+        "AB"
+      ],
+      [
+        "R3 Laminin localization and gelatinolytic activity of epithelial rest of Malassez grown on titanium.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D008297",
+      "D056890"
+    ],
+    "pmids": [
+      "8953551",
+      "4011305",
+      "17317806",
+      "12070966",
+      "10750152",
+      "10724511"
+    ],
+    "target": "D005393",
+    "foil": "D006790",
+    "id": 27,
+    "answer": "A",
+    "choices": [
+      "D005393",
+      "D006790"
+    ],
+    "labels": [
+      "Fish Diseases",
+      "Host-Parasite Interactions"
+    ],
+    "lines": [
+      [
+        "L1 The use of kidney biopsy of broodstock steelhead trout (Oncorhyncus mykiss) to determine the status of bacterial kidney ",
+        "A"
+      ],
+      [
+        "R1 [Cytochemical characteristics of the myxosporidian Henneguya cerebralis (Myxosporidia, Myxobolidae) and pathohistologica",
+        "AB"
+      ],
+      [
+        "L2 Two independent cases of spontaneously occurring branchioblastomas in koi carp (Cyprinus carpio).",
+        "A"
+      ],
+      [
+        "R2 [Myxosporidian fauna from Gadidae in the Far East Sea].",
+        "AB"
+      ],
+      [
+        "L3 [The parasitic fauna of the Anadyr chum salmon (Oncorhynchys keta Walbaum)].",
+        "A"
+      ],
+      [
+        "R3 What is a protist?",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D011379",
+      "D016265"
+    ],
+    "pmids": [
+      "23573610",
+      "14531359",
+      "15088091",
+      "16960556",
+      "17982408",
+      "22852547"
+    ],
+    "target": "D002986",
+    "foil": "D000971",
+    "id": 28,
+    "answer": "B",
+    "choices": [
+      "D000971",
+      "D002986"
+    ],
+    "labels": [
+      "Antineoplastic Combined Chemotherapy Protocols",
+      "Clinical Trials as Topic"
+    ],
+    "lines": [
+      [
+        "L1 [Current review and status of IHC and FISH in breast carcinoma. Role of further diagnostic methods].",
+        "AB"
+      ],
+      [
+        "R1 [Does \"commercial bias\" exist?].",
+        "B"
+      ],
+      [
+        "L2 [Immunohistochemical studies].",
+        "B"
+      ],
+      [
+        "R2 Dealing with disclosure.",
+        "B"
+      ],
+      [
+        "L3 Molecular assays to predict prognosis of breast cancer.",
+        "B"
+      ],
+      [
+        "R3 Editors' note.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2014,
+    "pair": [
+      "D004502",
+      "D014857"
+    ],
+    "pmids": [
+      "4063928",
+      "12905585",
+      "10272178",
+      "8855048",
+      "4055302",
+      "10546317"
+    ],
+    "target": "D013685",
+    "foil": "D006751",
+    "id": 29,
+    "answer": "B",
+    "choices": [
+      "D006751",
+      "D013685"
+    ],
+    "labels": [
+      "Hospital Information Systems",
+      "Telecommunications"
+    ],
+    "lines": [
+      [
+        "L1 Teleconferencing for a journal club.",
+        "B"
+      ],
+      [
+        "R1 Military hospitals. Wired at war.",
+        "AB"
+      ],
+      [
+        "L2 ITFS at Emory University still going strong.",
+        "B"
+      ],
+      [
+        "R2 Blending gadgets and skill on the battlefield.",
+        "B"
+      ],
+      [
+        "L3 Platitudinous insights.",
+        "-"
+      ],
+      [
+        "R3 [\"Progress can be made only by understanding the heritage from the past\"].",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D000827",
+      "D009936"
+    ],
+    "pmids": [
+      "23101336",
+      "20698082",
+      "22774267",
+      "11467124",
+      "26637613",
+      "8273814"
+    ],
+    "target": "D010067",
+    "foil": "D000822",
+    "id": 30,
+    "answer": "B",
+    "choices": [
+      "D000822",
+      "D010067"
+    ],
+    "labels": [
+      "Animal Husbandry",
+      "Ownership"
+    ],
+    "lines": [
+      [
+        "L1 [The misunderstood animal].",
+        "AB"
+      ],
+      [
+        "R1 Open source expected to improve innovation.",
+        "B"
+      ],
+      [
+        "L2 Pet owner's pledge.",
+        "AB"
+      ],
+      [
+        "R2 Holding medical records in the palm of your hand.",
+        "B"
+      ],
+      [
+        "L3 All take and no give?",
+        "B"
+      ],
+      [
+        "R3 The nurse intrapreneur. How to innovate from within.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D024382",
+      "D057231"
+    ],
+    "pmids": [
+      "25523993",
+      "19939989",
+      "26679912",
+      "24700832",
+      "30352921",
+      "26275750"
+    ],
+    "target": "D005523",
+    "foil": "D001516",
+    "id": 31,
+    "answer": "A",
+    "choices": [
+      "D005523",
+      "D001516"
+    ],
+    "labels": [
+      "Food Supply",
+      "Bees"
+    ],
+    "lines": [
+      [
+        "L1 Feeding the world: the role of vets in food sustainability.",
+        "AB"
+      ],
+      [
+        "R1 Editorial comment: helping the vulnerable.",
+        "A"
+      ],
+      [
+        "L2 Fighting food waste, feeding the planet.",
+        "A"
+      ],
+      [
+        "R2 Climate science. In new report, IPCC gets more specific about warming risks.",
+        "A"
+      ],
+      [
+        "L3 Improving Patient Safety in Interventional Radiology.",
+        "-"
+      ],
+      [
+        "R3 Countries must prepare for more frequent food shortages, says task force.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D001694",
+      "D010380"
+    ],
+    "pmids": [
+      "15604367",
+      "24092725",
+      "11871790",
+      "17523266",
+      "12534161",
+      "15138514"
+    ],
+    "target": "D022126",
+    "foil": "D005607",
+    "id": 32,
+    "answer": "A",
+    "choices": [
+      "D022126",
+      "D005607"
+    ],
+    "labels": [
+      "Access to Information",
+      "Fraud"
+    ],
+    "lines": [
+      [
+        "L1 Breakthrough of the year. Scorecard 2003.",
+        "A"
+      ],
+      [
+        "R1 Who's afraid of peer review?",
+        "AB"
+      ],
+      [
+        "L2 Too much learning is a dangerous thing.",
+        "A"
+      ],
+      [
+        "R2 ONE for all: the next step for PLoS.",
+        "A"
+      ],
+      [
+        "L3 Early warning technology.",
+        "-"
+      ],
+      [
+        "R3 Open access and scientific societies.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D008833",
+      "D012307"
+    ],
+    "pmids": [
+      "2462767",
+      "17598046",
+      "4054561",
+      "17600005",
+      "9567187",
+      "16933959"
+    ],
+    "target": "D013927",
+    "foil": "D000337",
+    "id": 33,
+    "answer": "B",
+    "choices": [
+      "D000337",
+      "D013927"
+    ],
+    "labels": [
+      "Aerospace Medicine",
+      "Thrombosis"
+    ],
+    "lines": [
+      [
+        "L1 [Morphologic criteria of disseminated intravascular coagulation (a review of the literature)].",
+        "B"
+      ],
+      [
+        "R1 Does thrombosis cause intravascular fasciitis?",
+        "B"
+      ],
+      [
+        "L2 [Disseminated intravascular coagulation syndrome: its pathological anatomy and morphogenesis].",
+        "B"
+      ],
+      [
+        "R2 Long haul flights double the risk of thrombosis related to air travel.",
+        "AB"
+      ],
+      [
+        "L3 [Features of kinetics of thrombocytic thrombi growth in the microcirculatory system].",
+        "B"
+      ],
+      [
+        "R3 Thrombosis after travel.",
+        "B"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D000004",
+      "D005378"
+    ],
+    "pmids": [
+      "10644156",
+      "7574037",
+      "8965065",
+      "16960556",
+      "11681172",
+      "22817961"
+    ],
+    "target": "D002986",
+    "foil": "D004989",
+    "id": 34,
+    "answer": "B",
+    "choices": [
+      "D004989",
+      "D002986"
+    ],
+    "labels": [
+      "Ethics",
+      "Clinical Trials as Topic"
+    ],
+    "lines": [
+      [
+        "L1 Trial acronyms a trial.",
+        "B"
+      ],
+      [
+        "R1 The publication of commercially supported supplements statement.",
+        "AB"
+      ],
+      [
+        "L2 Acronymia.",
+        "B"
+      ],
+      [
+        "R2 Dealing with disclosure.",
+        "B"
+      ],
+      [
+        "L3 Acronym acrimony. Do whimsical names encourage sales over science?",
+        "AB"
+      ],
+      [
+        "R3 Chariots of fries.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D006331",
+      "D049691"
+    ],
+    "pmids": [
+      "11379183",
+      "3526240",
+      "10174650",
+      "21342858",
+      "17401060",
+      "18020203"
+    ],
+    "target": "D002309",
+    "foil": "D004452",
+    "id": 35,
+    "answer": "B",
+    "choices": [
+      "D004452",
+      "D002309"
+    ],
+    "labels": [
+      "Echocardiography",
+      "Cardiology"
+    ],
+    "lines": [
+      [
+        "L1 MedBytes.",
+        "B"
+      ],
+      [
+        "R1 [Discovery of the lesser circulation].",
+        "B"
+      ],
+      [
+        "L2 Greek, Chicago hospitals link cardiology services.",
+        "AB"
+      ],
+      [
+        "R2 When was ventricular septal defect first defined?",
+        "B"
+      ],
+      [
+        "L3 The greying of cardiology: implications for management.",
+        "B"
+      ],
+      [
+        "R3 [To make anatomy].",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D000383",
+      "D025061"
+    ],
+    "pmids": [
+      "7744636",
+      "21111916",
+      "11606983",
+      "11928119",
+      "7804646",
+      "14993424"
+    ],
+    "target": "D001717",
+    "foil": "D005247",
+    "id": 36,
+    "answer": "B",
+    "choices": [
+      "D005247",
+      "D001717"
+    ],
+    "labels": [
+      "Feeding Behavior",
+      "Birds"
+    ],
+    "lines": [
+      [
+        "L1 Facts about ratites.",
+        "B"
+      ],
+      [
+        "R1 Of moas and men: Richard Owen's dinosaur dinner.",
+        "AB"
+      ],
+      [
+        "L2 Birds fly in the face of 'green' farming incentive scheme.",
+        "B"
+      ],
+      [
+        "R2 [Disappearance of the avian teeth or \"when birds had teeth\"].",
+        "B"
+      ],
+      [
+        "L3 Field phase.",
+        "-"
+      ],
+      [
+        "R3 Science advisors, representation, and hollywood films.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D006338",
+      "D007371"
+    ],
+    "pmids": [
+      "9768956",
+      "27256346",
+      "8712487",
+      "8344662",
+      "17264343",
+      "8379371"
+    ],
+    "target": "D015850",
+    "foil": "D007375",
+    "id": 37,
+    "answer": "A",
+    "choices": [
+      "D015850",
+      "D007375"
+    ],
+    "labels": [
+      "Interleukin-6",
+      "Interleukin-1"
+    ],
+    "lines": [
+      [
+        "L1 Interleukin-6 and \"complex\" cardiac myxoma.",
+        "A"
+      ],
+      [
+        "R1 Multiple cytokine-producing primary cutaneous anaplastic large cell lymphoma.",
+        "A"
+      ],
+      [
+        "L2 Myocardial infarction in myxoma patients with normal coronary arteries. Case reports.",
+        "A"
+      ],
+      [
+        "R2 In situ expression of cytokines and serine esterase B in small-bowel allograft rejection.",
+        "AB"
+      ],
+      [
+        "L3 Cardiac primitive neuroectodermal tumor presenting as acute coronary syndrome.",
+        "-"
+      ],
+      [
+        "R3 Dissection of human Langerhans cell allostimulatory function, modulation by interferon-gamma.",
+        "AB"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D005135",
+      "D036103"
+    ],
+    "pmids": [
+      "2276255",
+      "19734923",
+      "4074164",
+      "19099059",
+      "8453230",
+      "17443190"
+    ],
+    "target": "D008027",
+    "foil": "D010789",
+    "id": 38,
+    "answer": "A",
+    "choices": [
+      "D008027",
+      "D010789"
+    ],
+    "labels": [
+      "Light",
+      "Phototherapy"
+    ],
+    "lines": [
+      [
+        "L1 Measurements of light transmission through phototherapy eyeshields.",
+        "AB"
+      ],
+      [
+        "R1 Nanophotonics: Making the most of photons.",
+        "A"
+      ],
+      [
+        "L2 Glove-wrapper 'contact lens' for light reduction during cataract surgery.",
+        "A"
+      ],
+      [
+        "R2 Tunable light emission using quantum dot-coated upconverters.",
+        "A"
+      ],
+      [
+        "L3 The effectiveness of eye protection during high-intensity phototherapy.",
+        "AB"
+      ],
+      [
+        "R3 Cell biology: close-up on cell biology.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D008564",
+      "D009039"
+    ],
+    "pmids": [
+      "4057682",
+      "9881840",
+      "11771288",
+      "11175866",
+      "12886781",
+      "10753737"
+    ],
+    "target": "D008959",
+    "foil": "D002458",
+    "id": 39,
+    "answer": "B",
+    "choices": [
+      "D002458",
+      "D008959"
+    ],
+    "labels": [
+      "Cell Fractionation",
+      "Models, Neurological"
+    ],
+    "lines": [
+      [
+        "L1 [Estimation of the mechanism of information processing in the neuron].",
+        "B"
+      ],
+      [
+        "R1 Motor perception and anatomical realism in Classical Greek art.",
+        "B"
+      ],
+      [
+        "L2 [Model of generation and propagation of impulses in neurons].",
+        "B"
+      ],
+      [
+        "R2 Direction selectivity in ganglion cells: pre or post?",
+        "B"
+      ],
+      [
+        "L3 Mitochondrial function.",
+        "A"
+      ],
+      [
+        "R3 Vision: can colour contribute to motion?",
+        "B"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D003586",
+      "D005755"
+    ],
+    "pmids": [
+      "8382449",
+      "3510411",
+      "26956961",
+      "2945100",
+      "26234246",
+      "7513732"
+    ],
+    "target": "D005767",
+    "foil": "D003587",
+    "id": 40,
+    "answer": "B",
+    "choices": [
+      "D003587",
+      "D005767"
+    ],
+    "labels": [
+      "Cytomegalovirus",
+      "Gastrointestinal Diseases"
+    ],
+    "lines": [
+      [
+        "L1 Detection of cytomegalovirus in the gastrointestinal tract: seeking a gold standard.",
+        "AB"
+      ],
+      [
+        "R1 The endocrine cells of the gastrointestinal tract. The normal endocrine cells and their hyperplasias. Part I.",
+        "B"
+      ],
+      [
+        "L2 [Histologic detection of cytomegalovirus and its application in gastrointestinal cytomegalovirus infection].",
+        "AB"
+      ],
+      [
+        "R2 Gastrin (G) cells in chronic gastritis, gastric ulcer and duodenal ulcer. An immunohistochemical and electrono-optical s",
+        "B"
+      ],
+      [
+        "L3 Nodular Cytomegalovirus Pneumonia.",
+        "-"
+      ],
+      [
+        "R3 Residue-specific immunochemical sequence prediction.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D001709",
+      "D004558"
+    ],
+    "pmids": [
+      "2375027",
+      "15328749",
+      "2234069",
+      "15338711",
+      "11558658",
+      "10596879"
+    ],
+    "target": "D000827",
+    "foil": "D000003",
+    "id": 41,
+    "answer": "B",
+    "choices": [
+      "D000003",
+      "D000827"
+    ],
+    "labels": [
+      "Abattoirs",
+      "Animal Welfare"
+    ],
+    "lines": [
+      [
+        "L1 [Ethics and biotechnology].",
+        "B"
+      ],
+      [
+        "R1 Slaughter without prestunning.",
+        "AB"
+      ],
+      [
+        "L2 Bills pass at last minute.",
+        "B"
+      ],
+      [
+        "R2 Slaughter without prestunning.",
+        "AB"
+      ],
+      [
+        "L3 Animal welfare implications of biotechnology.",
+        "B"
+      ],
+      [
+        "R3 Electrical stunning of poultry.",
+        "AB"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D000485",
+      "D017207"
+    ],
+    "pmids": [
+      "8308259",
+      "7832485",
+      "19378067",
+      "8360685",
+      "9893203",
+      "10078360"
+    ],
+    "target": "D015151",
+    "foil": "D000324",
+    "id": 42,
+    "answer": "B",
+    "choices": [
+      "D000324",
+      "D015151"
+    ],
+    "labels": [
+      "Adrenocorticotropic Hormone",
+      "Immunoblotting"
+    ],
+    "lines": [
+      [
+        "L1 Immunogold electron microscopic localization of timothy grass (Phleum pratense) pollen major allergens Phl p I and Phl p",
+        "B"
+      ],
+      [
+        "R1 Immunocytochemical localization of ACTH-(4-10) in the rat spinal cord following peripheral nerve trauma.",
+        "AB"
+      ],
+      [
+        "L2 Grid-immunoblotting.",
+        "B"
+      ],
+      [
+        "R2 Antibodies raised against synthetic peptides react with choline acetyltransferase in various immunoassays and in immunoh",
+        "B"
+      ],
+      [
+        "L3 Mite allergen (Der p 1) is not only carried on mite feces.",
+        "-"
+      ],
+      [
+        "R3 Attempted infection of mice, rats and chickens by porcine strains of Lawsonia intracellularis.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D005500",
+      "D015139"
+    ],
+    "pmids": [
+      "17488732",
+      "10620400",
+      "10429622",
+      "10907962",
+      "11819746",
+      "16497548"
+    ],
+    "target": "D020133",
+    "foil": "D016019",
+    "id": 43,
+    "answer": "A",
+    "choices": [
+      "D020133",
+      "D016019"
+    ],
+    "labels": [
+      "Reverse Transcriptase Polymerase Chain Reaction",
+      "Survival Analysis"
+    ],
+    "lines": [
+      [
+        "L1 The state of HER-2 status.",
+        "AB"
+      ],
+      [
+        "R1 Clusterin in human corneal endothelium and aqueous humor.",
+        "A"
+      ],
+      [
+        "L2 Diagnosis, treatment and prognosis of patients with synovial sarcoma. The Scandinavian Sarcoma Group experience.",
+        "AB"
+      ],
+      [
+        "R2 Circulating melanoma-associated markers detected by RT-PCR in patients with classic Kaposi's sarcoma.",
+        "A"
+      ],
+      [
+        "L3 Expressions of ICAM-1 and its mRNA in sera and tissues of patients with hepatocellular carcinoma.",
+        "A"
+      ],
+      [
+        "R3 Absence of Borna disease virus in the CNS of epilepsy patients.",
+        "A"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D005102",
+      "D012935"
+    ],
+    "pmids": [
+      "17872932",
+      "15457890",
+      "17463459",
+      "19030683",
+      "17185704",
+      "26544508"
+    ],
+    "target": "D018166",
+    "foil": "D004465",
+    "id": 44,
+    "answer": "B",
+    "choices": [
+      "D004465",
+      "D018166"
+    ],
+    "labels": [
+      "Economic Competition",
+      "Health Care Reform"
+    ],
+    "lines": [
+      [
+        "L1 The Wanless review.",
+        "B"
+      ],
+      [
+        "R1 'Healthy Mae' just might be Frist's biggest legacy.",
+        "B"
+      ],
+      [
+        "L2 Why single-payer health systems spark endless debate.",
+        "B"
+      ],
+      [
+        "R2 Public tensions, private woes in Chile.",
+        "AB"
+      ],
+      [
+        "L3 Shooting down the NHS reform track.",
+        "B"
+      ],
+      [
+        "R3 The gift of unity over injustice.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D005201",
+      "D012941"
+    ],
+    "pmids": [
+      "26485867",
+      "9130854",
+      "8509287",
+      "3583726",
+      "1986414",
+      "23875430"
+    ],
+    "target": "D012922",
+    "foil": "D004325",
+    "id": 45,
+    "answer": "A",
+    "choices": [
+      "D012922",
+      "D004325"
+    ],
+    "labels": [
+      "Social Change",
+      "Dreams"
+    ],
+    "lines": [
+      [
+        "L1 [Elektropolis].",
+        "A"
+      ],
+      [
+        "R1 Upon finding a Nazi anatomy atlas: the lessons of Nazi medicine.",
+        "A"
+      ],
+      [
+        "L2 The darker forces: Freud and the movies.",
+        "AB"
+      ],
+      [
+        "R2 Viewpoint: The national disease: technique over purpose.",
+        "A"
+      ],
+      [
+        "L3 Sky dreams: high above the clouds.",
+        "-"
+      ],
+      [
+        "R3 Disclosure.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D000293",
+      "D018279"
+    ],
+    "pmids": [
+      "19447198",
+      "25121626",
+      "8317611",
+      "26930008",
+      "17537229",
+      "10583565"
+    ],
+    "target": "D004379",
+    "foil": "D001652",
+    "id": 46,
+    "answer": "A",
+    "choices": [
+      "D004379",
+      "D001652"
+    ],
+    "labels": [
+      "Duodenal Neoplasms",
+      "Bile Ducts"
+    ],
+    "lines": [
+      [
+        "L1 Image of the month. Upper gastrointestinal bleeding caused by metastatic testicular choriocarcinoma.",
+        "A"
+      ],
+      [
+        "R1 Signet-ring cell carcinoma of the nonampullary duodenum and proximal jejunum: a case report with an immunohistochemical ",
+        "A"
+      ],
+      [
+        "L2 Neuroectodermal differentiation of the gastrointestinal tumors in the Carney triad. An ultrastructural and immunohistoch",
+        "A"
+      ],
+      [
+        "R2 An Unusual Lesion Presenting as Cholangiopathy.",
+        "AB"
+      ],
+      [
+        "L3 Circumcision.",
+        "-"
+      ],
+      [
+        "R3 Clear cell change in colonic adenocarcinoma: an equally unusual finding.",
+        "-"
+      ]
+    ]
+  },
+  {
+    "year": 2018,
+    "pair": [
+      "D005239",
+      "D010344"
+    ],
+    "pmids": [
+      "4079352",
+      "18316927",
+      "17077799",
+      "1731357",
+      "16581631",
+      "3847811"
+    ],
+    "target": "D001293",
+    "foil": "D013727",
+    "id": 47,
+    "answer": "A",
+    "choices": [
+      "D001293",
+      "D013727"
+    ],
+    "labels": [
+      "Attitude to Death",
+      "Terminal Care"
+    ],
+    "lines": [
+      [
+        "L1 Another look at castration anxiety and fear of death.",
+        "A"
+      ],
+      [
+        "R1 The game of what if?",
+        "A"
+      ],
+      [
+        "L2 Towards a definition of death anxiety.",
+        "A"
+      ],
+      [
+        "R2 Can we care to the end? Do nurses have the skills for terminal care?",
+        "AB"
+      ],
+      [
+        "L3 Shedding your fears: bedside etiquette for dying patients.",
+        "AB"
+      ],
+      [
+        "R3 Back to basics.",
+        "-"
+      ]
+    ]
+  }
+]

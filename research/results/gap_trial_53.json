@@ -1,0 +1,359 @@
+{
+  "corpus": "9f27d01aecd16b4338630ab915f1207bf1e0333da9c28997da7e9abd5a92f07f",
+  "vocab": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e",
+  "files": {
+    "mini.onnx": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
+    "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+  },
+  "rows": [
+    {
+      "year": 2006,
+      "bootstrap": null,
+      "treePairs": 79986,
+      "rhoTree": 0.13089071243021982,
+      "rhoRA": 0.27062016319097937,
+      "shared": 1,
+      "methods": {
+        "ltc": {
+          "ap": 0.0415109764066628,
+          "hits": 9,
+          "grounded": 99,
+          "groundedHits": 8,
+          "gap": 0.8157938852439283
+        },
+        "ra": {
+          "ap": 0.048180550641469144,
+          "hits": 8,
+          "grounded": 100,
+          "groundedHits": 8,
+          "gap": 0.8128898214703624
+        },
+        "semantic": {
+          "ap": 0.011215050033160054,
+          "hits": 3,
+          "grounded": 34,
+          "groundedHits": 2,
+          "gap": 0.35948665487101117
+        },
+        "lr": {
+          "ap": 0.06527548655927885,
+          "hits": 21,
+          "grounded": 87,
+          "groundedHits": 18,
+          "gap": 0.7398335859614459
+        },
+        "hybrid": {
+          "ap": 0.06551710123833854,
+          "hits": 20,
+          "grounded": 85,
+          "groundedHits": 17,
+          "gap": 0.6566428813025037
+        },
+        "uncertainty": {
+          "ap": 0.06480622954900882,
+          "hits": 19,
+          "grounded": 85,
+          "groundedHits": 16,
+          "gap": 0.6559271798228538
+        },
+        "grounding": {
+          "ap": 0.06694293007970814,
+          "hits": 19,
+          "grounded": 93,
+          "groundedHits": 18,
+          "gap": 0.6497848091507187
+        },
+        "gapOnly": {
+          "ap": 0.06554909266300962,
+          "hits": 20,
+          "grounded": 85,
+          "groundedHits": 17,
+          "gap": 0.6566428813025037
+        },
+        "priority": {
+          "ap": 0.06692921786569912,
+          "hits": 19,
+          "grounded": 94,
+          "groundedHits": 18,
+          "gap": 0.6625119829545691
+        },
+        "opportunity": {
+          "ap": 0.06640973986232686,
+          "hits": 19,
+          "grounded": 95,
+          "groundedHits": 18,
+          "gap": 0.6633593774746249
+        },
+        "baggedGraph": {
+          "ap": 0.06489898819150695,
+          "hits": 21,
+          "grounded": 85,
+          "groundedHits": 18,
+          "gap": 0.7312161504330027
+        }
+      }
+    },
+    {
+      "year": 2010,
+      "bootstrap": null,
+      "treePairs": 79988,
+      "rhoTree": 0.12162434657439734,
+      "rhoRA": 0.2585153771221393,
+      "shared": 3,
+      "methods": {
+        "ltc": {
+          "ap": 0.03664508213888211,
+          "hits": 11,
+          "grounded": 99,
+          "groundedHits": 11,
+          "gap": 0.8057240271312722
+        },
+        "ra": {
+          "ap": 0.0374581704469647,
+          "hits": 9,
+          "grounded": 100,
+          "groundedHits": 9,
+          "gap": 0.8152527658737765
+        },
+        "semantic": {
+          "ap": 0.011603525450688516,
+          "hits": 8,
+          "grounded": 37,
+          "groundedHits": 6,
+          "gap": 0.37090853982355476
+        },
+        "lr": {
+          "ap": 0.041993018597825324,
+          "hits": 10,
+          "grounded": 98,
+          "groundedHits": 10,
+          "gap": 0.7438242355340466
+        },
+        "hybrid": {
+          "ap": 0.042811135186035645,
+          "hits": 8,
+          "grounded": 96,
+          "groundedHits": 8,
+          "gap": 0.6858350659662769
+        },
+        "uncertainty": {
+          "ap": 0.04390030755090799,
+          "hits": 10,
+          "grounded": 95,
+          "groundedHits": 10,
+          "gap": 0.6873911359221648
+        },
+        "grounding": {
+          "ap": 0.04331243423018862,
+          "hits": 8,
+          "grounded": 97,
+          "groundedHits": 8,
+          "gap": 0.6880927687312698
+        },
+        "gapOnly": {
+          "ap": 0.043235627504071554,
+          "hits": 10,
+          "grounded": 95,
+          "groundedHits": 10,
+          "gap": 0.6947378346566445
+        },
+        "priority": {
+          "ap": 0.04371452606170128,
+          "hits": 10,
+          "grounded": 97,
+          "groundedHits": 10,
+          "gap": 0.6973255993669233
+        },
+        "opportunity": {
+          "ap": 0.04343933970481643,
+          "hits": 10,
+          "grounded": 97,
+          "groundedHits": 10,
+          "gap": 0.6956112305601985
+        },
+        "baggedGraph": {
+          "ap": 0.04062183572752572,
+          "hits": 9,
+          "grounded": 98,
+          "groundedHits": 9,
+          "gap": 0.7445265084204296
+        }
+      }
+    },
+    {
+      "year": 2014,
+      "bootstrap": null,
+      "treePairs": 79988,
+      "rhoTree": 0.12102492067609016,
+      "rhoRA": 0.2620435608508946,
+      "shared": 1,
+      "methods": {
+        "ltc": {
+          "ap": 0.04405390586847436,
+          "hits": 13,
+          "grounded": 100,
+          "groundedHits": 13,
+          "gap": 0.811588129033194
+        },
+        "ra": {
+          "ap": 0.046083631162062204,
+          "hits": 13,
+          "grounded": 99,
+          "groundedHits": 13,
+          "gap": 0.8130935023086318
+        },
+        "semantic": {
+          "ap": 0.008588622637655228,
+          "hits": 3,
+          "grounded": 33,
+          "groundedHits": 0,
+          "gap": 0.3739920371690213
+        },
+        "lr": {
+          "ap": 0.0486730651947709,
+          "hits": 17,
+          "grounded": 94,
+          "groundedHits": 16,
+          "gap": 0.7710697385597187
+        },
+        "hybrid": {
+          "ap": 0.049170057632896426,
+          "hits": 11,
+          "grounded": 91,
+          "groundedHits": 11,
+          "gap": 0.6982374139170487
+        },
+        "uncertainty": {
+          "ap": 0.0494299270388183,
+          "hits": 13,
+          "grounded": 90,
+          "groundedHits": 11,
+          "gap": 0.698061964451966
+        },
+        "grounding": {
+          "ap": 0.04945820918988673,
+          "hits": 11,
+          "grounded": 96,
+          "groundedHits": 11,
+          "gap": 0.7033226827456638
+        },
+        "gapOnly": {
+          "ap": 0.04988018854833637,
+          "hits": 11,
+          "grounded": 92,
+          "groundedHits": 11,
+          "gap": 0.7011731291869965
+        },
+        "priority": {
+          "ap": 0.05024205875123126,
+          "hits": 11,
+          "grounded": 97,
+          "groundedHits": 11,
+          "gap": 0.7113828249838862
+        },
+        "opportunity": {
+          "ap": 0.050189411056430294,
+          "hits": 11,
+          "grounded": 97,
+          "groundedHits": 11,
+          "gap": 0.7164217680129014
+        },
+        "baggedGraph": {
+          "ap": 0.0491244337776978,
+          "hits": 16,
+          "grounded": 93,
+          "groundedHits": 15,
+          "gap": 0.7763129502968567
+        }
+      }
+    },
+    {
+      "year": 2018,
+      "bootstrap": null,
+      "treePairs": 79989,
+      "rhoTree": 0.1114446848434348,
+      "rhoRA": 0.2617520818783661,
+      "shared": 0,
+      "methods": {
+        "ltc": {
+          "ap": 0.015598551135534197,
+          "hits": 4,
+          "grounded": 100,
+          "groundedHits": 4,
+          "gap": 0.8038796176402524
+        },
+        "ra": {
+          "ap": 0.017713946245956735,
+          "hits": 3,
+          "grounded": 100,
+          "groundedHits": 3,
+          "gap": 0.8037780779419953
+        },
+        "semantic": {
+          "ap": 0.005781964440448898,
+          "hits": 1,
+          "grounded": 36,
+          "groundedHits": 1,
+          "gap": 0.40081311032251704
+        },
+        "lr": {
+          "ap": 0.01843768704558257,
+          "hits": 5,
+          "grounded": 96,
+          "groundedHits": 5,
+          "gap": 0.775182665862698
+        },
+        "hybrid": {
+          "ap": 0.020291195642695416,
+          "hits": 4,
+          "grounded": 94,
+          "groundedHits": 4,
+          "gap": 0.7028761876163999
+        },
+        "uncertainty": {
+          "ap": 0.019609261842357662,
+          "hits": 4,
+          "grounded": 94,
+          "groundedHits": 4,
+          "gap": 0.7028531965421139
+        },
+        "grounding": {
+          "ap": 0.020662771605342717,
+          "hits": 4,
+          "grounded": 98,
+          "groundedHits": 4,
+          "gap": 0.707929392534692
+        },
+        "gapOnly": {
+          "ap": 0.019920838814965456,
+          "hits": 4,
+          "grounded": 94,
+          "groundedHits": 4,
+          "gap": 0.7055023255059399
+        },
+        "priority": {
+          "ap": 0.020287139091400733,
+          "hits": 4,
+          "grounded": 99,
+          "groundedHits": 4,
+          "gap": 0.7199402893639314
+        },
+        "opportunity": {
+          "ap": 0.0203415785398488,
+          "hits": 4,
+          "grounded": 98,
+          "groundedHits": 4,
+          "gap": 0.7117463143853339
+        },
+        "baggedGraph": {
+          "ap": 0.019156015376213333,
+          "hits": 5,
+          "grounded": 97,
+          "groundedHits": 5,
+          "gap": 0.77127475457776
+        }
+      }
+    }
+  ],
+  "seed": 53
+}

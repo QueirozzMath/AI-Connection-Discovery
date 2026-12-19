@@ -1,0 +1,482 @@
+[
+  {
+    "id": 0,
+    "graph": false,
+    "swapped": 2.7166290283203125
+  },
+  {
+    "id": 0,
+    "graph": true,
+    "swapped": 4.391880035400391
+  },
+  {
+    "id": 1,
+    "graph": false,
+    "swapped": 3.5148849487304688
+  },
+  {
+    "id": 1,
+    "graph": true,
+    "swapped": 4.82225227355957
+  },
+  {
+    "id": 2,
+    "graph": false,
+    "swapped": 3.2759552001953125
+  },
+  {
+    "id": 2,
+    "graph": true,
+    "swapped": 3.096851348876953
+  },
+  {
+    "id": 3,
+    "graph": false,
+    "swapped": 1.35845947265625
+  },
+  {
+    "id": 3,
+    "graph": true,
+    "swapped": 2.757894515991211
+  },
+  {
+    "id": 4,
+    "graph": false,
+    "swapped": 2.0135879516601562
+  },
+  {
+    "id": 4,
+    "graph": true,
+    "swapped": 4.0361328125
+  },
+  {
+    "id": 5,
+    "graph": false,
+    "swapped": 2.3292236328125
+  },
+  {
+    "id": 5,
+    "graph": true,
+    "swapped": 4.6634521484375
+  },
+  {
+    "id": 6,
+    "graph": false,
+    "swapped": 1.9524459838867188
+  },
+  {
+    "id": 6,
+    "graph": true,
+    "swapped": 2.938138961791992
+  },
+  {
+    "id": 7,
+    "graph": false,
+    "swapped": 2.302591323852539
+  },
+  {
+    "id": 7,
+    "graph": true,
+    "swapped": 2.8761367797851562
+  },
+  {
+    "id": 8,
+    "graph": false,
+    "swapped": 1.9805679321289062
+  },
+  {
+    "id": 8,
+    "graph": true,
+    "swapped": 2.820526123046875
+  },
+  {
+    "id": 9,
+    "graph": false,
+    "swapped": 4.0135498046875
+  },
+  {
+    "id": 9,
+    "graph": true,
+    "swapped": 5.147422790527344
+  },
+  {
+    "id": 10,
+    "graph": false,
+    "swapped": 2.6225204467773438
+  },
+  {
+    "id": 10,
+    "graph": true,
+    "swapped": 3.9638595581054688
+  },
+  {
+    "id": 11,
+    "graph": false,
+    "swapped": 2.0554542541503906
+  },
+  {
+    "id": 11,
+    "graph": true,
+    "swapped": 3.673215866088867
+  },
+  {
+    "id": 12,
+    "graph": false,
+    "swapped": 2.389677047729492
+  },
+  {
+    "id": 12,
+    "graph": true,
+    "swapped": 2.9804611206054688
+  },
+  {
+    "id": 13,
+    "graph": false,
+    "swapped": 3.3624916076660156
+  },
+  {
+    "id": 13,
+    "graph": true,
+    "swapped": 3.891355514526367
+  },
+  {
+    "id": 14,
+    "graph": false,
+    "swapped": 2.6442489624023438
+  },
+  {
+    "id": 14,
+    "graph": true,
+    "swapped": 3.897462844848633
+  },
+  {
+    "id": 15,
+    "graph": false,
+    "swapped": 2.581632614135742
+  },
+  {
+    "id": 15,
+    "graph": true,
+    "swapped": 4.25006103515625
+  },
+  {
+    "id": 16,
+    "graph": false,
+    "swapped": 2.1509647369384766
+  },
+  {
+    "id": 16,
+    "graph": true,
+    "swapped": 3.628978729248047
+  },
+  {
+    "id": 17,
+    "graph": false,
+    "swapped": 3.616487503051758
+  },
+  {
+    "id": 17,
+    "graph": true,
+    "swapped": 4.273120880126953
+  },
+  {
+    "id": 18,
+    "graph": false,
+    "swapped": 1.828399658203125
+  },
+  {
+    "id": 18,
+    "graph": true,
+    "swapped": 3.580659866333008
+  },
+  {
+    "id": 19,
+    "graph": false,
+    "swapped": 2.5044288635253906
+  },
+  {
+    "id": 19,
+    "graph": true,
+    "swapped": 3.3212318420410156
+  },
+  {
+    "id": 20,
+    "graph": false,
+    "swapped": 1.880340576171875
+  },
+  {
+    "id": 20,
+    "graph": true,
+    "swapped": 2.969097137451172
+  },
+  {
+    "id": 21,
+    "graph": false,
+    "swapped": 1.6457157135009766
+  },
+  {
+    "id": 21,
+    "graph": true,
+    "swapped": 3.9389381408691406
+  },
+  {
+    "id": 22,
+    "graph": false,
+    "swapped": 2.6074790954589844
+  },
+  {
+    "id": 22,
+    "graph": true,
+    "swapped": 3.6562328338623047
+  },
+  {
+    "id": 23,
+    "graph": false,
+    "swapped": 1.9026126861572266
+  },
+  {
+    "id": 23,
+    "graph": true,
+    "swapped": 2.8685264587402344
+  },
+  {
+    "id": 24,
+    "graph": false,
+    "swapped": 2.0892868041992188
+  },
+  {
+    "id": 24,
+    "graph": true,
+    "swapped": 3.2990036010742188
+  },
+  {
+    "id": 25,
+    "graph": false,
+    "swapped": 1.6598072052001953
+  },
+  {
+    "id": 25,
+    "graph": true,
+    "swapped": 3.3349380493164062
+  },
+  {
+    "id": 26,
+    "graph": false,
+    "swapped": 1.4938201904296875
+  },
+  {
+    "id": 26,
+    "graph": true,
+    "swapped": 3.631256103515625
+  },
+  {
+    "id": 27,
+    "graph": false,
+    "swapped": 1.6091423034667969
+  },
+  {
+    "id": 27,
+    "graph": true,
+    "swapped": 1.9968128204345703
+  },
+  {
+    "id": 28,
+    "graph": false,
+    "swapped": 2.1446800231933594
+  },
+  {
+    "id": 28,
+    "graph": true,
+    "swapped": 2.9726295471191406
+  },
+  {
+    "id": 29,
+    "graph": false,
+    "swapped": 2.8241615295410156
+  },
+  {
+    "id": 29,
+    "graph": true,
+    "swapped": 4.0631103515625
+  },
+  {
+    "id": 30,
+    "graph": false,
+    "swapped": 2.698118209838867
+  },
+  {
+    "id": 30,
+    "graph": true,
+    "swapped": 4.01127815246582
+  },
+  {
+    "id": 31,
+    "graph": false,
+    "swapped": 3.070446014404297
+  },
+  {
+    "id": 31,
+    "graph": true,
+    "swapped": 4.647382736206055
+  },
+  {
+    "id": 32,
+    "graph": false,
+    "swapped": 2.2759132385253906
+  },
+  {
+    "id": 32,
+    "graph": true,
+    "swapped": 4.245685577392578
+  },
+  {
+    "id": 33,
+    "graph": false,
+    "swapped": 2.480894088745117
+  },
+  {
+    "id": 33,
+    "graph": true,
+    "swapped": 3.184612274169922
+  },
+  {
+    "id": 34,
+    "graph": false,
+    "swapped": 3.2174949645996094
+  },
+  {
+    "id": 34,
+    "graph": true,
+    "swapped": 3.4662742614746094
+  },
+  {
+    "id": 35,
+    "graph": false,
+    "swapped": 2.5078601837158203
+  },
+  {
+    "id": 35,
+    "graph": true,
+    "swapped": 3.4762229919433594
+  },
+  {
+    "id": 36,
+    "graph": false,
+    "swapped": 2.029296875
+  },
+  {
+    "id": 36,
+    "graph": true,
+    "swapped": 3.1482295989990234
+  },
+  {
+    "id": 37,
+    "graph": false,
+    "swapped": 1.4727115631103516
+  },
+  {
+    "id": 37,
+    "graph": true,
+    "swapped": 3.730449676513672
+  },
+  {
+    "id": 38,
+    "graph": false,
+    "swapped": 2.05224609375
+  },
+  {
+    "id": 38,
+    "graph": true,
+    "swapped": 3.061492919921875
+  },
+  {
+    "id": 39,
+    "graph": false,
+    "swapped": 3.0071792602539062
+  },
+  {
+    "id": 39,
+    "graph": true,
+    "swapped": 3.494600296020508
+  },
+  {
+    "id": 40,
+    "graph": false,
+    "swapped": 1.3873176574707031
+  },
+  {
+    "id": 40,
+    "graph": true,
+    "swapped": 3.138824462890625
+  },
+  {
+    "id": 41,
+    "graph": false,
+    "swapped": 2.7462501525878906
+  },
+  {
+    "id": 41,
+    "graph": true,
+    "swapped": 3.5485763549804688
+  },
+  {
+    "id": 42,
+    "graph": false,
+    "swapped": 1.9083251953125
+  },
+  {
+    "id": 42,
+    "graph": true,
+    "swapped": 2.8059825897216797
+  },
+  {
+    "id": 43,
+    "graph": false,
+    "swapped": 1.974130630493164
+  },
+  {
+    "id": 43,
+    "graph": true,
+    "swapped": 2.9127941131591797
+  },
+  {
+    "id": 44,
+    "graph": false,
+    "swapped": 2.1906051635742188
+  },
+  {
+    "id": 44,
+    "graph": true,
+    "swapped": 3.8195571899414062
+  },
+  {
+    "id": 45,
+    "graph": false,
+    "swapped": 2.7842140197753906
+  },
+  {
+    "id": 45,
+    "graph": true,
+    "swapped": 3.867586135864258
+  },
+  {
+    "id": 46,
+    "graph": false,
+    "swapped": 2.230121612548828
+  },
+  {
+    "id": 46,
+    "graph": true,
+    "swapped": 4.264736175537109
+  },
+  {
+    "id": 47,
+    "graph": false,
+    "swapped": 2.173433303833008
+  },
+  {
+    "id": 47,
+    "graph": true,
+    "swapped": 4.274431228637695
+  }
+]

@@ -1,0 +1,100 @@
+\section{\Lx{Distância semântica e lacunas de evidência}{Semantic distance and evidence gaps}}
+\Lx{Um termo pode estar próximo de outro por nome, posição na taxonomia ou uso compartilhado na literatura. Representamos o nome preferido em inglês de cada descritor por um vetor MiniLM de 384 dimensões, com média dos tokens não mascarados e normalização unitária \citep{minilmcard}. O cosseno $c$ compara esses nomes. Para a distância taxonômica $D$, contamos as arestas do menor caminho entre quaisquer posições dos dois descritores nas árvores MeSH, com raiz comum e um nível por letra de categoria. Excluímos apenas desse cálculo os pares sem posição conhecida.}
+{Two terms may be close in wording, taxonomy or usage across papers. We represent each preferred English descriptor name by a 384-dimensional MiniLM vector with mean pooling over unmasked tokens and unit normalization \citep{minilmcard}. Cosine $c$ compares names. For taxonomic distance $D$, we count edges on the shortest path across all placements of the two descriptors in MeSH trees, with a common root and one level for category letters. Pairs missing a placement are excluded only from this calculation.}
+
+\begin{table}[t]
+\caption{\Lx{Correlações de Spearman. $n$ conta pares com localização taxonômica. A última coluna mostra quantos pares aparecem nas duas listas de cem primeiros por cosseno e RA.}{Spearman correlations. $n$ counts pairs with taxonomic placements. The last column reports overlap of the top hundred by cosine and RA.}}
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+$t$&$n$&$\rho(1-c,D)$&$\rho(c,s_{\rm RA})$&$\cap$\\\midrule
+2006&79\,978&.126&.267&0\\
+2010&79\,982&.127&.263&4\\
+2014&79\,983&.124&.267&1\\
+2018&79\,995&.115&.261&2\\\bottomrule
+\end{tabular}
+\end{table}
+
+\Lx{As correlações positivas são fracas, sobretudo para a taxonomia. Em 2006 as listas de cem pares por RA e por cosseno foram disjuntas. Esse resultado vale para pares sem coindexação e com intermediário elegível. O MiniLM é um codificador geral recente. Seu treino pode incluir conhecimento posterior ao corte. Tratamos a comparação como retrospectiva.}
+{The positive correlations are weak, especially for taxonomy. In 2006 the top hundred by RA and by cosine were disjoint. This result concerns previously unlinked pairs with supported intermediaries. MiniLM is a recent general encoder whose training may include later knowledge. We treat this comparison as retrospective.}
+
+\subsection{\Lx{Como ordenar pares sem evidência direta}{Ranking pairs without direct evidence}}
+\Lx{A contagem de intermediários (LTC), as medidas de associação indireta e os filtros de literatura fornecem referências para a ordenação \citep{henry2019,lion2019,preiss2017}. Propomos um escore de prioridade para pares elegíveis. O objetivo é reservar parte da atenção para conexões semanticamente distantes cuja previsão varia entre amostras de treino, com preferência por uma premissa específica.}
+{Linking term count (LTC), indirect association measures and literature filters provide ranking baselines \citep{henry2019,lion2019,preiss2017}. We propose a priority score for eligible pairs. The goal is to direct some attention to semantically distant connections whose forecasts vary across training samples, favoring a specific premise.}
+
+\[
+g=(1-c)/2,\quad F=1+0.25\,I_{\rm strict},
+\qquad S=F(\mu+g\sigma).
+\]
+\Lx{O indicador exige ao menos uma ponte estrita. Para estimar a média $\mu$ e o desvio padrão $\sigma$ das previsões, treinamos 32 regressões logísticas em reamostragens com reposição dos 80.000 pares de $t-4$, com desfechos conhecidos até $t$. Cada regressão usa o cosseno e dez atributos padronizados na coorte de treino. São eles vizinhos comuns, Adamic--Adar, RA, Jaccard, logaritmo do produto dos graus, cosseno ponderado, volumes mínimo e máximo de publicação em escala logarítmica e crescimentos mínimo e máximo entre janelas consecutivas de quatro anos.}
+{The indicator requires at least one strict bridge. We estimate forecast mean $\mu$ and standard deviation $\sigma$ by fitting 32 logistic regressions on bootstrap samples of the 80,000 pairs at $t-4$ with outcomes known through $t$. Each regression uses cosine and ten features standardized on training data. These are common neighbors, Adamic--Adar, RA, Jaccard, log degree product, weighted cosine, minimum and maximum log publication volumes and minimum and maximum growth across consecutive four-year windows.}
+
+\Lx{A dispersão mede sensibilidade à amostra de treino. O bônus de 25\% é heurístico e o escore não é uma probabilidade. Como diagnóstico posterior, ponderamos a incerteza pela oportunidade de observar uma ligação. Se $n_a,n_c$ são volumes históricos em $N$ artigos, definimos $o=1-\exp(-n_a n_c/N)$ e $S_o=F(\mu+og\sigma)$. A aproximação de Poisson dá mais peso à ausência de coindexação entre termos frequentes. Ela pode privilegiar temas populares.}
+{Dispersion measures sensitivity to the training sample. The 25\% bonus is heuristic and the score is not a probability. As a post hoc diagnostic we weight uncertainty by the opportunity to observe a link. For historical counts $n_a,n_c$ in $N$ papers, let $o=1-\exp(-n_a n_c/N)$ and $S_o=F(\mu+og\sigma)$. This Poisson approximation puts more weight on missing co-indexing between frequent terms. It may favor popular topics.}
+
+\begin{table}[t]
+\caption{\Lx{Média da AP e totais nas quatro listas de cem pares, semente 17. $H$ conta acertos futuros, $B$ pares com ponte estrita e $H_B$ acertos com essa ponte.}{Mean AP and totals over four shortlists of a hundred pairs, seed 17. $H$ counts future hits, $B$ pairs with a strict bridge and $H_B$ hits with such a bridge.}}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+\Lx{Escore}{Score}&AP&$H$&$B$&$H_B$\\\midrule
+MiniLM&.01058&13&137&9\\
+LTC&.03795&36&391&35\\
+RA&.04094&31&395&31\\
+\Lx{Logística}{Logistic}&.05024&52&368&51\\
+\Lx{Grafo, 32 ajustes}{Graph, 32 fits}&.05122&54&368&52\\
+$\mu$&.05136&51&364&49\\
+$\mu+\sigma$&.05181&53&365&51\\
+$\mu+g\sigma$&.05122&53&366&51\\
+$F\mu$&.05250&54&379&54\\
+$S$&.05234&53&380&53\\
+$S_o$&.05313&52&380&52\\\bottomrule
+\end{tabular}
+\end{table}
+
+\Lx{$S$ superou RA em AP em cada corte. Entretanto, os intervalos percentis de 95\% para a diferença incluíram zero nos quatro cortes. Reamostramos os descritores presentes nos pares 500 vezes por corte e ponderamos cada par pelo produto das multiplicidades de seus extremos, sem retreinar. A diferença de AP entre $S$ e $F\mu$ também foi inconclusiva. A distância média $1-c$ nas listas aumentou de 0,667 para 0,676 ao incluir o bônus de exploração, com um acerto a menos.}
+{$S$ exceeded RA in AP at every cutoff. However, 95\% percentile intervals for the difference included zero at each cutoff. We resampled descriptors present in the pairs 500 times per cutoff and weighted each pair by the product of its endpoint multiplicities without refitting. The AP difference between $S$ and $F\mu$ was also inconclusive. Mean shortlist distance $1-c$ rose from 0.667 to 0.676 with the exploration bonus, at the cost of one hit.}
+
+\subsection{\Lx{Sensibilidade à amostragem}{Sampling sensitivity}}
+\Lx{Repetimos o treino e a avaliação com sementes base 31 e 53, além de 17. As três amostras compartilham artigos e podem compartilhar pares. A média sobre 12 combinações de corte e semente resume a variação da amostragem. Não corresponde a 12 replicações independentes.}
+{We repeated training and evaluation with base seeds 31 and 53 in addition to 17. The three samples share papers and can share pairs. Averaging across 12 cutoff and seed combinations summarizes sampling variation. These are not 12 independent replications.}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,x=.69cm,y=.64cm]
+\foreach \x in {0,2,4,6,8}{
+\draw[black!15] (\x,0) -- (\x,4.6);
+\node[below] at (\x,0) {\pgfmathparse{int(20+\x*5)}\pgfmathresult};}
+\foreach \y/\l/\a/\b/\c in {4/RA/4.188/2.978/3.472,3/$\mu$/6.272/3.648/4.890,2/$S$/6.468/3.804/5.058,1/$S_o$/6.626/3.802/5.020}{
+\node[left] at (0,\y) {\l};
+\draw[ink!60] (\b,\y)--(\a,\y);
+\fill[sea] (\a,\y) circle (2.4pt);
+\draw[ink,thick] (\b-.1,\y-.10) rectangle (\b+.1,\y+.10);
+\node[text=rust] at (\c,\y) {$\blacktriangle$};}
+\node at (4,-1) {AP $\times\,1000$};
+\end{tikzpicture}
+\caption{\Lx{AP média em quatro cortes por semente. Círculo 17, quadrado 31 e triângulo 53. A linha mostra a amplitude entre sementes.}{AP averaged over four cutoffs per seed. Circle 17, square 31 and triangle 53. Lines span the seed range.}}
+\end{figure}
+
+\Lx{$S$ obteve AP maior que RA em 11 de 12 comparações e maior que $F\mu$ em sete. Nas 1.200 posições das listas, a regressão logística estrutural recuperou mais acertos que $S$ (149 contra 138). $S_o$ teve a maior AP média na análise exploratória, com valor próximo ao de $S$. A escolha entre métodos depende do orçamento e da exigência de evidência. Esses dados não demonstram superioridade geral do bônus de incerteza.}
+{$S$ achieved higher AP than RA in 11 of 12 comparisons and higher AP than $F\mu$ in seven. Across 1,200 shortlist slots, structural logistic regression returned more hits than $S$ (149 versus 138). $S_o$ achieved the highest exploratory mean AP, close to that of $S$. Method choice depends on budget and evidence requirements. These data do not establish a general advantage for the uncertainty bonus.}
+
+\begin{table}[t]
+\caption{\Lx{Três sementes e quatro cortes. Os totais contabilizam posições, com possíveis repetições de pares.}{Three seeds and four cutoffs. Totals count slots, allowing repeated pairs.}}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\Lx{Escore}{Score}&AP&$H$&$H_B$\\\midrule
+MiniLM&.00922&38&22\\
+LTC&.03546&102&100\\
+RA&.03773&97&97\\
+\Lx{Logística}{Logistic}&.04415&149&137\\
+\Lx{Grafo, 32 ajustes}{Graph, 32 fits}&.04449&147&136\\
+$\mu$&.04468&136&125\\
+$\mu+\sigma$&.04499&144&131\\
+$\mu+g\sigma$&.04482&141&130\\
+$F\mu$&.04542&137&133\\
+$S$&.04555&138&134\\
+$S_o$&.04575&137&134\\\bottomrule
+\end{tabular}
+\end{table}

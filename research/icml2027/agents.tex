@@ -1,0 +1,28 @@
+\section{\Lx{Agentes com e sem acesso às ligações}{Agents with and without access to links}}
+
+\Lx{Uma política pode recuperar o caminho correto sem que o agente consiga reconhecê-lo. Para isolar a leitura das ligações, fixamos os seis títulos de PS nas 48 tarefas em que existe uma ponte estrita. Em cada tarefa, oferecemos dois nomes de descritores. Um satisfaz a regra de dois artigos por lado. O outro é o descritor elegível mais frequente entre os que falham nessa regra nos seis artigos, com desempate por identificador. Em todos os casos o distrator ocorre em até três artigos. Esse desequilíbrio permite resolver a tarefa por frequência total e limita sua dificuldade.}
+{A policy may retrieve the right path even when an agent cannot recognize it. To isolate link reading, we fix the six PS titles on the 48 tasks with a feasible strict bridge. Each task offers two descriptor names. One satisfies the two-papers-per-side rule. The other is the most frequent eligible descriptor failing that rule in the six papers, with ties broken by identifier. In every case the distractor occurs in at most three papers. This imbalance permits a total-frequency shortcut and limits task difficulty.}
+
+\Lx{Em ambas as condições o agente vê o mesmo par de opções e os mesmos títulos, truncados a 120 caracteres, com identificadores L1 a R3. A condição com grafo acrescenta a cada artigo as ligações de incidência com A e B. O agente observa assim um subgrafo local, sem acesso livre ao catálogo. A outra condição omite as ligações, embora os artigos tenham sido escolhidos por PS. A resposta correta aparece 24 vezes em cada posição, com ordem idêntica nas condições pareadas.}
+{In both conditions the agent sees the same two options and titles truncated to 120 characters, with IDs L1 through R3. The graph condition adds incidence links from each paper to A and B. The agent thus sees a local subgraph without unrestricted catalog access. The other condition hides links, although PS selected the papers. Each position is correct 24 times, with identical ordering across paired conditions.}
+
+\Lx{Executamos localmente SmolLM2-360M-Instruct e Qwen2.5-0.5B-Instruct \citep{smollm2,qwen25} em Q4\_K\_M. Cada modelo assume dois papéis sequenciais na mesma conversa. O analista escolhe A ou B pelo maior logit e gera uma justificativa livre após a palavra \emph{because}, com decodificação gulosa de até 24 tokens. O revisor recebe a conversa e escolhe novamente entre A e B. Os dois papéis compartilham pesos. A comparação mantém fixos os papéis e o limite de saída. Exibir as ligações aumenta a entrada.}
+{We ran SmolLM2-360M-Instruct and Qwen2.5-0.5B-Instruct locally \citep{smollm2,qwen25} in Q4\_K\_M. Each model takes two sequential roles in one conversation. The analyst selects A or B by the higher logit and generates a free explanation after the word \emph{because}, greedily decoding up to 24 tokens. The reviewer sees the conversation and chooses again between A and B. Both roles share weights. Roles and output limits stay fixed. Displaying links increases input length.}
+
+\Lx{Como controles, calculamos o cosseno entre cada opção e os seis títulos, com TF--IDF ajustado aos oito textos da tarefa ou com MiniLM. Para cada opção tomamos a segunda maior similaridade por lado e escolhemos a opção com maior mínimo entre lados, preferindo A em empates. TF--IDF acertou 24 tarefas e MiniLM acertou 37. Com incidência binária no lugar da similaridade, a regra acertou as 48 por construção.}
+{As controls, we computed cosine between each option and the six titles using TF--IDF fitted to the eight task texts or MiniLM. For each option we took the second largest similarity per side and selected the option maximizing the smaller of those two values, favoring A on ties. TF--IDF solved 24 tasks and MiniLM solved 37. With binary incidence replacing similarity, the rule solved all 48 by construction.}
+
+\input{agent_results}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\foreach \n/\x in {L1/0,R1/1,L2/2,R2/3,L3/4,R3/5}{
+\node[draw=ink,fill=ink!5,rounded corners=2pt,inner sep=3pt] (\n) at (\x,1.5) {\n};}
+\node[draw=rust,fill=rust!5,align=center] (a) at (.9,0) {A\\Nursing Research};
+\node[draw=sea,fill=sea!5,align=center] (b) at (4.1,0) {B\\Ethics, Nursing};
+\foreach \n in {L1,R1,L2,R2,L3}{\draw[sea,thick] (\n.south)--(b.north);}
+\foreach \n in {R2,R3}{\draw[rust,thick,dashed] (\n.south)--(a.north);}
+\end{tikzpicture}
+\caption{\Lx{Primeira tarefa, corte de 2006. B tem três artigos à esquerda e dois à direita. A tem apenas dois à direita. SmolLM2 escolheu A mesmo ao receber as ligações.}{First task, 2006 cutoff. B has three left papers and two right papers. A has only two right papers. SmolLM2 chose A even with the links.}}
+\end{figure}

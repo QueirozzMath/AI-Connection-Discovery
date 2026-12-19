@@ -1,0 +1,31 @@
+\section{\Lx{Incerteza na ordenação}{Ranking uncertainty}}
+\Lx{Na semente 17, os limites abaixo são os percentis 2,5 e 97,5 das diferenças pareadas de AP. Cada descritor recebe uma multiplicidade de reamostragem. Assim, pares com um mesmo extremo compartilham parte da variação. Mantemos as previsões fixas. Esses intervalos não incluem a incerteza de um novo treino nem a da seleção de outra coleção.}
+{For seed 17 these limits are percentiles 2.5 and 97.5 of paired AP differences. Each descriptor receives a resampling multiplicity. Pairs sharing an endpoint thus share part of the variation. Predictions remain fixed. The intervals do not include uncertainty from refitting or sampling a different collection.}
+\begin{center}
+\small
+\begin{tabular}{rrr}
+\toprule
+$t$&$S-\mathrm{RA}$&$S-F\mu$\\\midrule
+2006&$[-.0097,.0471]$&$[-.0036,.0016]$\\
+2010&$[-.0041,.0320]$&$[-.0017,.0015]$\\
+2014&$[-.0095,.0222]$&$[-.0010,.0017]$\\
+2018&$[-.0162,.0752]$&$[-.0073,.0070]$\\\bottomrule
+\end{tabular}
+\end{center}
+\Lx{As listas de $S$ em \nolinkurl{gap_portfolio.csv} mostram por par o cosseno, a média e a dispersão das previsões, o escore e quatro PMIDs históricos. Preferimos uma ponte estrita quando disponível e, em seguida, o menor grau. O arquivo omite desfechos futuros.}
+{The $S$ shortlists in \nolinkurl{gap_portfolio.csv} give each pair's cosine, forecast mean and dispersion, score and four historical PMIDs. We prioritize strict bridges when available, then lower degree. The file excludes future outcomes.}
+
+\section{\Lx{Condições de geração}{Generation conditions}}
+\Lx{Usamos o mesmo formato de conversa ChatML nos dois modelos, janela de 1.024 tokens e semente 2027. A primeira resposta começa por um token A ou B, seguido de um conector fornecido. Em 143 das 192 conversas, o texto atingiu o limite de 24 tokens livres, o que restringe a avaliação de referências. A pergunta original em inglês inclui seis títulos e as duas opções.}
+{Both models use the same ChatML conversation format, a 1,024-token context and seed 2027. The first response starts with a single A or B token and a supplied connective. In 143 of 192 conversations the text reached the 24-token limit, constraining reference evaluation. The English question includes six titles and both options.}
+
+\begin{quote}\small
+Which topic links at least two L papers AND two R papers? [\ldots] Choose A or B and briefly explain using paper IDs.
+\end{quote}
+\Lx{Na condição com grafo, cada título recebe uma lista de ligações com as opções. A instrução de revisão é idêntica em ambas as condições.}
+{In the graph condition each title receives a list of links to the options. The review instruction is identical across conditions.}
+\begin{quote}\small
+As independent reviewer, check both sides. Correct the analyst if needed. Final answer A or B only.
+\end{quote}
+\Lx{O termo \emph{independent} faz parte do comando. O revisor vê a resposta inicial e está sujeito à sua influência. A concordância entre os papéis não constitui validação independente.}
+{The word \emph{independent} is part of the instruction. The reviewer sees the initial response and may be influenced by it. Role agreement does not constitute independent validation.}
