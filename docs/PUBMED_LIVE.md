@@ -1,0 +1,9 @@
+# PubMed sob demanda
+
+Em /hypotheses?source=pubmed use A e C em inglês ou ID MeSH. B é opcional. A e C podem ser pesquisados por texto sem exigir descritores, inclusive quando a amostra não fornece uma ponte. A busca livre usa o índice do NCBI, com paginação sujeita à janela de 10.000 do ESearch. Restrinja as datas para consultar resultados mais profundos.
+
+O total global é uma fotografia compacta. Atualize com Node 24 executando `node scripts/pubmed-coverage.mjs` antes do build. Os filtros globais e períodos não são partições disjuntas. O catálogo remoto muda. Os contadores ao vivo incluem todos os resultados das consultas MeSH exatas sem expansão de descendentes. Os braços exigem resumo e a contagem A–C não. Selecionamos até 30 registros por lado por relevância e verificamos ano, resumo, retratações e correspondência de descritores. As pontes são candidatas, com pelo menos dois PMIDs por braço, sem inferência causal. Os agentes executam novas consultas e podem receber artigos diferentes. A exportação registra consultas, data, contagens, títulos e PMIDs, sem chaves nem resumos.
+
+O servidor retém até 16 resultados de metadados em memória por instância com validade de cinco minutos. Não grava cópias integrais do PubMed. Cada análise sem cache usa três chamadas ESearch e no máximo uma EFetch antes da investigação. As filas por instância não coordenam a quota global entre réplicas. Para volume alto use limitação centralizada e configure NCBI_EMAIL e NCBI_API_KEY apenas no servidor. Os termos pesquisados são enviados ao NCBI. A execução de IA envia evidências ao provedor escolhido. Evite dados pessoais.
+
+Esta modalidade depende da disponibilidade do NCBI. Não substitui o espelho Parquet versionado para reprocessar todas as arestas, treinar embeddings em lote ou reproduzir um corte imutável. Os mapas estáticos, a auditoria de 5M e os resultados do artigo conservam seus escopos originais.

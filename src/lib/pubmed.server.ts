@@ -242,3 +242,47 @@ export async function searchPubmedIndex(input: PubmedSearchInput): Promise<Pubme
   }
   return page;
 }
+
+/** Counts cover the whole matching set. Only the bounded ID sample is materialized. */
+export async function pubmedCount(term: string, limit = 0) {
+  const response = await ncbiFetch(
+    EUTILS +
+      "/esearch.fcgi?" +
+      withKey({
+        db: "pubmed",
+        term,
+        retmax: String(limit),
+        retmode: "json",
+        sort: "relevance",
+      }),
+  );
+  if (!response.ok) throw new Error("NCBI HTTP " + response.status);
+  const r = (
+    (await response.json()) as {
+      esearchresult?: {
+        count: string;
+        idlist: string[];
+        errorlist?: { phrasesnotfound?: string[]; fieldsnotfound?: string[] };
+        querytranslation: string;
+        warninglist?: { quotedphrasesnotfound?: string[] };
+      };
+    }
+  ).esearchresult;
+  if (
+    !r ||
+    !/^\d+$/.test(r.count) ||
+    !Array.isArray(r.idlist) ||
+    r.errorlist?.fieldsnotfound?.length ||
+    r.warninglist?.quotedphrasesnotfound?.length ||
+    !r.idlist.every((id) => /^\d+$/.test(id)) ||
+    r.idlist.length > limit
+  )
+    throw new Error("Invalid NCBI query or response");
+  return {
+    term,
+    total: Number(r.count),
+    ids: r.idlist,
+    translated: r.querytranslation,
+    at: new Date().toISOString(),
+  };
+}

@@ -1,0 +1,95 @@
+{
+  "all": {
+    "term": "all[filter]",
+    "total": 41617035,
+    "ids": [],
+    "translated": "\"all\"[Filter]",
+    "at": "2026-12-19T19:40:35.467Z"
+  },
+  "counts": [
+    {
+      "term": "hasabstract[filter]",
+      "total": 29900416,
+      "ids": [],
+      "translated": "\"hasabstract\"[All Fields]",
+      "at": "2026-12-19T19:40:36.373Z"
+    },
+    {
+      "term": "medline[sb]",
+      "total": 33939279,
+      "ids": [],
+      "translated": "\"medlinestatus medline\"[All Fields]",
+      "at": "2026-12-19T19:40:37.468Z"
+    },
+    {
+      "term": "\"1930\"[dp] : \"1939\"[dp]",
+      "total": 55846,
+      "ids": [],
+      "translated": "1930/01/01:1939/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:38.028Z"
+    },
+    {
+      "term": "\"1940\"[dp] : \"1949\"[dp]",
+      "total": 296841,
+      "ids": [],
+      "translated": "1940/01/01:1949/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:40.580Z"
+    },
+    {
+      "term": "\"1950\"[dp] : \"1959\"[dp]",
+      "total": 1059206,
+      "ids": [],
+      "translated": "1950/01/01:1959/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:41.774Z"
+    },
+    {
+      "term": "\"1960\"[dp] : \"1969\"[dp]",
+      "total": 1634227,
+      "ids": [],
+      "translated": "1960/01/01:1969/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:42.299Z"
+    },
+    {
+      "term": "\"1970\"[dp] : \"1979\"[dp]",
+      "total": 2458615,
+      "ids": [],
+      "translated": "1970/01/01:1979/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:43.094Z"
+    },
+    {
+      "term": "\"1980\"[dp] : \"1989\"[dp]",
+      "total": 3331452,
+      "ids": [],
+      "translated": "1980/01/01:1989/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:43.733Z"
+    },
+    {
+      "term": "\"1990\"[dp] : \"1999\"[dp]",
+      "total": 4443158,
+      "ids": [],
+      "translated": "1990/01/01:1999/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:44.172Z"
+    },
+    {
+      "term": "\"2000\"[dp] : \"2009\"[dp]",
+      "total": 6531068,
+      "ids": [],
+      "translated": "2000/01/01:2009/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:44.568Z"
+    },
+    {
+      "term": "\"2010\"[dp] : \"2019\"[dp]",
+      "total": 10625489,
+      "ids": [],
+      "translated": "2010/01/01:2019/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:45.142Z"
+    },
+    {
+      "term": "\"2020\"[dp] : \"2029\"[dp]",
+      "total": 11174991,
+      "ids": [],
+      "translated": "2020/01/01:2029/12/31[Date - Publication]",
+      "at": "2026-12-19T19:40:45.759Z"
+    }
+  ]
+}

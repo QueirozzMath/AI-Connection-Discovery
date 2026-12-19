@@ -40,6 +40,7 @@ function ProgressPage() {
     [tr("Índices lexical, semântico e híbrido", "Lexical, semantic and hybrid indices"), true],
     [tr("1 milhão de registros", "1 million records"), true],
     [tr("5 milhões de registros · auditoria", "5 million records · audit"), true],
+    [tr("Mapa agregado do corpus histórico", "Aggregated historical corpus map"), true],
     [tr("10 milhões de registros", "10 million records"), false],
     [tr("Baseline integral e atualizações oficiais", "Full baseline and official updates"), false],
     [tr("Avaliação científica controlada e revisão humana", "Controlled scientific evaluation and human review"), false],
@@ -78,10 +79,10 @@ function ProgressPage() {
           <div className="rounded-lg border border-border p-4">
             <p className="text-sm text-muted-foreground">{tr("Motor externo validado", "Validated external engine")}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{fmt(status.records)}</p>
-            <p className="text-sm text-muted-foreground">{tr("Não incorporado ao site", "Not bundled with the site")}</p>
+            <p className="text-sm text-muted-foreground">{tr("Grafos agregados publicados; índice externo", "Aggregated graphs published; external index")}</p>
           </div>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tr("O painel mostra resultados versionados, não telemetria ao vivo. O corpus ampliado não está hospedado neste site; sua exploração requer uma API externa conectada. Os números não alteram a base utilizada pelos agentes.", "This panel displays versioned results, not live telemetry. The expanded corpus is not hosted on this site; exploring it requires a connected external API. These numbers do not change the corpus used by the agents.")}</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tr("O painel mostra resultados versionados, não telemetria ao vivo. Os grafos agregados do corpus ampliado estão disponíveis no Mapa, mas a busca exaustiva de artigos e agentes requer uma API externa conectada. Os números não alteram a base utilizada pelos agentes.", "This panel displays versioned results, not live telemetry. Aggregated graphs of the expanded corpus are available in the Map, while exhaustive article search and agents require a connected external API. These numbers do not change the corpus used by the agents.")}</p>
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-border bg-card p-5">

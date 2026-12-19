@@ -16,6 +16,8 @@ import {
   selectMapNodes,
   summarizeMap,
 } from "@/lib/map-selection";
+import { archiveCatalog, archivePeriods, getArchivePeriod, loadArchiveGraph } from "@/lib/archive-atlas";
+import { ArchiveConceptBrowser, ArchiveArticleNotice } from "@/components/ArchiveConceptBrowser";
 import { MapArticles } from "@/components/MapArticles";
 import { mapCatalog, mapPeriodGraph } from "@/lib/map-api.functions";
 import type { MapCatalog, TemporalGraph } from "@/lib/map-api-types";
@@ -69,7 +71,7 @@ export const Route = createFileRoute("/")({
   ) => ({
     from: Number.isInteger(Number(search.from)) ? Number(search.from) : undefined,
     to: Number.isInteger(Number(search.to)) ? Number(search.to) : undefined,
-    dataset: search.dataset === "snapshot" ? ("snapshot" as const) : ("annual" as const),
+    dataset: search.dataset === "snapshot" ? ("snapshot" as const) : search.dataset === "archive" ? ("archive" as const) : ("annual" as const),
     op: search.op === "and" ? ("and" as const) : ("or" as const),
     view:
       search.view === "articles"
@@ -133,7 +135,10 @@ function MapPage() {
     queryFn: () => mapCatalog(),
     staleTime: 60_000,
   });
-  const catalog = catalogQuery.data ?? null;
+  const liveCatalog = catalogQuery.data ?? null;
+  const archive = search.dataset === "archive" || (!liveCatalog && search.dataset !== "snapshot");
+  const archivePeriod = getArchivePeriod(search.from, search.to);
+  const catalog = archive ? archiveCatalog : liveCatalog;
   const start = Math.max(
     catalog?.start ?? idx.corpus_years[0],
     Math.min(
@@ -143,12 +148,17 @@ function MapPage() {
   );
   const end = Math.max(
     start,
-    Math.min(catalog?.end ?? idx.corpus_years[1], search.to ?? search.year ?? idx.default_cutoff),
+    Math.min(
+      catalog?.end ?? idx.corpus_years[1],
+      search.to ?? search.year ?? (catalog?.temporalBasis ? catalog.end : idx.default_cutoff),
+    ),
   );
   const annual = !!catalog && search.dataset !== "snapshot";
+  const actualStart = archive ? archivePeriod.start : start;
+  const actualEnd = archive ? archivePeriod.end : end;
   const periodQuery = useQuery({
-    queryKey: ["map-period", catalog?.revision, start, end],
-    queryFn: () => mapPeriodGraph({ data: { start, end } }),
+    queryKey: ["map-period", archive ? "archive" : "live", catalog?.revision, actualStart, actualEnd],
+    queryFn: () => archive ? loadArchiveGraph(archivePeriod) : mapPeriodGraph({ data: { start: actualStart, end: actualEnd } }),
     enabled: annual,
     staleTime: Infinity,
     retry: 1,
@@ -191,13 +201,15 @@ function MapPage() {
     cutoffs: idx.cutoffs,
     onCutoff: setCutoff,
     catalog,
+    archive,
+    liveAvailable: !!liveCatalog,
     temporal: annual ? periodQuery.data : undefined,
-    start: annual ? start : idx.corpus_years[0],
-    end: annual ? end : cutoff,
+    start: annual ? actualStart : idx.corpus_years[0],
+    end: annual ? actualEnd : cutoff,
   };
   return annual ? (
     <MapForCutoff
-      key={start + ":" + end}
+      key={(archive ? "archive" : "live") + ":" + actualStart + ":" + actualEnd}
       {...props}
       graph={periodQuery.data!}
       candidates={EMPTY_CANDIDATES}
@@ -214,6 +226,8 @@ interface MapViewProps {
   cutoffs: number[];
   onCutoff: (value: number) => void;
   catalog: MapCatalog | null;
+  archive: boolean;
+  liveAvailable: boolean;
   temporal: TemporalGraph | undefined;
   start: number;
   end: number;
@@ -241,6 +255,8 @@ function MapForCutoff({
   cutoffs,
   onCutoff,
   catalog,
+  archive,
+  liveAvailable,
   temporal,
   start,
   end,
@@ -498,6 +514,14 @@ function MapForCutoff({
               <Localized value={num(graph.meta.n_articles)} />
               <Localized value={" artigos do PubMed "} />
             </p>
+            {temporal && catalog?.temporalBasis && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                <Localized value={catalog.source} />
+                {" · "}
+                <Localized value={catalog.evidenceArticles ?? 0} />
+                <Localized value={" resumos elegíveis no corpus completo desta importação"} />
+              </p>
+            )}
           </div>
           <p className="hidden text-[10px] text-muted-foreground lg:block">
             <Localized value={" Arraste as divisórias para ajustar os painéis. "} />
@@ -506,36 +530,31 @@ function MapForCutoff({
             <Localized value={" Restaurar tamanho dos painéis "} />
           </button>
 
+          <div className="space-y-2 border border-border rounded-lg p-3">
+            <label className="block text-sm font-medium" htmlFor="map-corpus-source">{_uiLanguage === "en" ? "Corpus" : "Base do mapa"}</label>
+            <select id="map-corpus-source" className="w-full rounded border border-border bg-background p-2 text-sm"
+              value={archive ? "archive" : temporal ? "annual" : "snapshot"}
+              onChange={(event) => {
+                const dataset = event.currentTarget.value as "archive" | "annual" | "snapshot";
+                void navigate({ search: previous => ({ ...previous, dataset, from: undefined, to: undefined, year: undefined, q: "", cats: "" }), replace: true });
+              }}>
+              <option value="archive">{_uiLanguage === "en" ? "Historical corpus · 5.01M" : "Corpus histórico · 5,01 milhões"}</option>
+              <option value="snapshot">{_uiLanguage === "en" ? "Recent sample · validated cutoffs" : "Amostra recente · recortes validados"}</option>
+              {liveAvailable && <option value="annual">{_uiLanguage === "en" ? "Connected engine · dynamic" : "Motor conectado · dinâmico"}</option>}
+            </select>
+            {archive && <>
+              <label className="block text-sm" htmlFor="historical-period">{_uiLanguage === "en" ? "Audited period" : "Período auditado"}</label>
+              <select id="historical-period" className="w-full rounded border border-border bg-background p-2 text-sm" value={start + ":" + end}
+                onChange={(event) => { const [from,to] = event.currentTarget.value.split(":").map(Number); void navigate({ search: prev => ({...prev, from, to}), replace: true }); }}>
+                {archivePeriods.map(p => <option key={p.file} value={p.start+":"+p.end}>{p.start}–{p.end} · {num(p.records)}</option>)}
+              </select>
+              <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Precomputed aggregates from every record in this period. Not a live database. Recent sample remains separate." : "Agregados pré-calculados de todos os registros do período. Não é uma base ao vivo. A amostra recente permanece separada."}</p>
+            </>}
+          </div>
           <Localized
             value={
-              catalog && (
+              catalog && !archive && (
                 <div className="space-y-2 text-xs">
-                  <div className="flex gap-2">
-                    <button
-                      aria-pressed={!!temporal}
-                      className="rounded border border-border px-2 py-1 aria-pressed:bg-primary/20"
-                      onClick={() =>
-                        void navigate({
-                          search: (previous) => ({ ...previous, dataset: "annual" }),
-                          replace: true,
-                        })
-                      }
-                    >
-                      <Localized value={" Período anual "} />
-                    </button>
-                    <button
-                      aria-pressed={!temporal}
-                      className="rounded border border-border px-2 py-1 aria-pressed:bg-primary/20"
-                      onClick={() =>
-                        void navigate({
-                          search: (previous) => ({ ...previous, dataset: "snapshot" }),
-                          replace: true,
-                        })
-                      }
-                    >
-                      <Localized value={" Recortes validados "} />
-                    </button>
-                  </div>
                   <Localized
                     value={
                       temporal && (
@@ -1130,7 +1149,7 @@ function MapForCutoff({
           <Localized
             value={
               view === "articles" ? (
-                <MeshHierarchyExplorer
+                temporal ? <ArchiveConceptBrowser graph={graph} matches={matches} onSelect={(id) => setSelected(graph.nodes.findIndex(n => n.id === id))} /> : <MeshHierarchyExplorer
                   start={start}
                   end={end}
                   graph={graph}
@@ -1362,6 +1381,16 @@ function MapForCutoff({
                             <Localized value={num(node.pubs)} />
                             <Localized value={" artigos "} />
                           </p>
+                          {node.evidencePubs !== undefined && (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              <Localized value={num(node.evidencePubs)} />
+                              <Localized
+                                value={
+                                  " artigos coindexados com resumo elegível (não prova causal)"
+                                }
+                              />
+                            </p>
+                          )}
                           <p className="mt-1 text-xs text-muted-foreground">
                             <Localized value={" Crescimento:"} />
                             <Localized value={" "} />
@@ -1546,12 +1575,12 @@ function MapForCutoff({
           />
           <Localized
             value={
-              <MapArticles
+              archive ? <ArchiveArticleNotice graph={graph} selectedIds={articleMeshIds} start={start} end={end} /> : <MapArticles
                 key={start + ":" + end + ":" + articleMeshIds.join(",")}
                 start={start}
                 end={end}
                 meshIds={articleMeshIds}
-                remote={!!catalog}
+                remote={!!temporal && !!catalog}
               />
             }
           />

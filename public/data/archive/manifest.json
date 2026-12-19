@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "catalog": {
+    "start": 1962,
+    "end": 1993,
+    "articles": 5010000,
+    "records": 5010000,
+    "evidenceArticles": 2434253,
+    "revision": "ef013ddf34b8a5185ef8c65994decb81cda36ae926fb0a0b3d39188162751864",
+    "source": "PubMed XML 2026 — recorte parcial",
+    "edition": 2026,
+    "baselineComplete": false,
+    "baselineBatches": 167,
+    "expectedBaselineBatches": 1334,
+    "updateBatches": 0,
+    "lastBatch": 167,
+    "temporalBasis": "current-record-publication-year",
+    "schemaVersion": "1"
+  },
+  "periods": [
+    {
+      "examplesFile": "articles-1962-1993.json.gz",
+      "exampleRecords": 2063,
+      "start": 1962,
+      "end": 1993,
+      "records": 5010000,
+      "nodes": 1200,
+      "edges": 12000,
+      "file": "graph-1962-1993.json.gz",
+      "bytes": 139597,
+      "sha256": "862f313f77e2dde46ecad9bb7b28d6ccffba8f8c1c3125baf0bbabe13b0a0f13"
+    },
+    {
+      "examplesFile": "articles-1962-1969.json.gz",
+      "exampleRecords": 1873,
+      "start": 1962,
+      "end": 1969,
+      "records": 193249,
+      "nodes": 1200,
+      "edges": 12000,
+      "file": "graph-1962-1969.json.gz",
+      "bytes": 118503,
+      "sha256": "4248c4c00ba83054768f6db30ba132bcc65006da07ee9aeaf75dc2d3131b7b37"
+    },
+    {
+      "examplesFile": "articles-1970-1979.json.gz",
+      "exampleRecords": 1830,
+      "start": 1970,
+      "end": 1979,
+      "records": 1999738,
+      "nodes": 1200,
+      "edges": 12000,
+      "file": "graph-1970-1979.json.gz",
+      "bytes": 131476,
+      "sha256": "bff422f62f6e7c1b125687a1558bbc5f9d02a29d938fb327e939d10e78b9e0e5"
+    },
+    {
+      "examplesFile": "articles-1980-1989.json.gz",
+      "exampleRecords": 2109,
+      "start": 1980,
+      "end": 1989,
+      "records": 1688303,
+      "nodes": 1200,
+      "edges": 12000,
+      "file": "graph-1980-1989.json.gz",
+      "bytes": 131368,
+      "sha256": "980de773daaf3d0c185a0094b99ea7208fb69402fe69713fc15236349f0eaa66"
+    },
+    {
+      "examplesFile": "articles-1990-1993.json.gz",
+      "exampleRecords": 1922,
+      "start": 1990,
+      "end": 1993,
+      "records": 1128710,
+      "nodes": 1200,
+      "edges": 12000,
+      "file": "graph-1990-1993.json.gz",
+      "bytes": 129024,
+      "sha256": "1f3c4293a5a61442c2f2e3e204d77d59175737a079d9ea41ff6eb9ca0d477d4a"
+    }
+  ],
+  "mode": "precomputed-bounded-graph",
+  "description": "All records in the selected interval contribute to aggregates; rendered nodes/edges bounded. Not a time-of-publication snapshot."
+}
