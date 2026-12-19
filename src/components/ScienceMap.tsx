@@ -114,7 +114,7 @@ export function ScienceMap({
 
     if (showEdges) {
       const limit = Math.min(visibleEdges.length, v.scale > 12 ? 25000 : 15000);
-      ctx.lineWidth = 0.5;
+      ctx.lineWidth = graph.meta?.source === "PubMed" ? 1 : 0.5;
       ctx.strokeStyle =
         theme === "light"
           ? selected == null
@@ -123,6 +123,7 @@ export function ScienceMap({
           : selected == null
             ? "rgba(140,180,220,0.08)"
             : "rgba(140,180,220,0.025)";
+      if (graph.meta?.source === "PubMed") ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.35)" : "rgba(140,190,235,0.32)";
       ctx.beginPath();
       for (let e = 0; e < limit; e++) {
         const [a, b] = visibleEdges[e]!;
@@ -136,7 +137,8 @@ export function ScienceMap({
     // Selection reveals every exported one-hop edge, regardless of the background edge limit.
     if (selected != null && (!matches || matches.has(selected))) {
       ctx.lineWidth = 1.4;
-      for (const [a, b] of focusEdges) {
+      for (const [a, b, weight] of focusEdges) {
+        if (graph.meta?.source === "PubMed") ctx.lineWidth = 0.8 + Math.log10(1 + weight);
         const neighbor = a === selected ? b : a;
         ctx.strokeStyle = catColor(graph.nodes[neighbor]!.cat);
         ctx.globalAlpha = 0.7;

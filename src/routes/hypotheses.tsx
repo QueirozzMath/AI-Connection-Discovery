@@ -133,7 +133,7 @@ function HypothesesEntry() {
       </div>
       <div className="min-h-0 flex-1">
         {search.source === "pubmed" ? (
-          <LiveGraph />
+          <LiveGraph key={JSON.stringify(search)} initial={search} />
         ) : search.source === "engine" ? (
           <EngineDiscoveryPanel />
         ) : (
