@@ -23,7 +23,7 @@ O seletor de pontes exige suporte em ambos os braços e descarta intermediários
 
 O teste retrospectivo avaliou 80 mil pares em cada um dos cortes 2006, 2010, 2014 e 2018, com quatro anos de acompanhamento. Restringir as pontes reteve aproximadamente 6% dos candidatos e 42–49% das futuras coocorrências. Essa restrição reduziu a precisão média frente a Resource Allocation nos quatro cortes. O estudo mede a formação de ligações bibliográficas. A avaliação cega dos pareceres por pesquisadores segue em aberto.
 
-[Manuscrito em PDF](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Pacote Overleaf](research/icml2027/overleaf.zip) · [Resultados completos em CSV](research/icml2027/results_all.csv) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
+[Artigo em português](research/icml2027/manuscript_pt.pdf) · [Artigo em inglês](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Pacote Overleaf](research/icml2027/overleaf.zip) · [Resultados completos em CSV](research/icml2027/results_all.csv) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
 
 ## O que a plataforma oferece
 

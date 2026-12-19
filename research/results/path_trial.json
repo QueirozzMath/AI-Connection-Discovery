@@ -1,0 +1,134 @@
+{
+  "corpus": "9f27d01aecd16b4338630ab915f1207bf1e0333da9c28997da7e9abd5a92f07f",
+  "vocabulary": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e",
+  "results": [
+    {
+      "year": 2006,
+      "positives": 321,
+      "articles": 56334,
+      "text": {
+        "ap": 0.026513023309862473,
+        "hits": 7
+      },
+      "graph": {
+        "ap": 0.05413408325282088,
+        "hits": 13
+      },
+      "shared": 9,
+      "sharedHits": 1,
+      "feasible": 12,
+      "strict": {
+        "TS": 1,
+        "TA": 1,
+        "TM": 1,
+        "GS": 0,
+        "GA": 0,
+        "PS": 12
+      },
+      "counts": {
+        "TS": 165,
+        "TA": 166,
+        "TM": 234,
+        "GS": 220,
+        "GA": 239,
+        "PS": 151
+      }
+    },
+    {
+      "year": 2010,
+      "positives": 240,
+      "articles": 66334,
+      "text": {
+        "ap": 0.02365298952216369,
+        "hits": 9
+      },
+      "graph": {
+        "ap": 0.03650827114287427,
+        "hits": 5
+      },
+      "shared": 12,
+      "sharedHits": 1,
+      "feasible": 9,
+      "strict": {
+        "TS": 0,
+        "TA": 0,
+        "TM": 0,
+        "GS": 0,
+        "GA": 0,
+        "PS": 9
+      },
+      "counts": {
+        "TS": 167,
+        "TA": 171,
+        "TM": 230,
+        "GS": 229,
+        "GA": 242,
+        "PS": 170
+      }
+    },
+    {
+      "year": 2014,
+      "positives": 234,
+      "articles": 76334,
+      "text": {
+        "ap": 0.02155928847770418,
+        "hits": 2
+      },
+      "graph": {
+        "ap": 0.033791603479219404,
+        "hits": 5
+      },
+      "shared": 8,
+      "sharedHits": 1,
+      "feasible": 9,
+      "strict": {
+        "TS": 0,
+        "TA": 0,
+        "TM": 0,
+        "GS": 0,
+        "GA": 0,
+        "PS": 9
+      },
+      "counts": {
+        "TS": 176,
+        "TA": 175,
+        "TM": 232,
+        "GS": 223,
+        "GA": 242,
+        "PS": 157
+      }
+    },
+    {
+      "year": 2018,
+      "positives": 138,
+      "articles": 86551,
+      "text": {
+        "ap": 0.029386180122374147,
+        "hits": 8
+      },
+      "graph": {
+        "ap": 0.0393254796812956,
+        "hits": 8
+      },
+      "shared": 5,
+      "sharedHits": 1,
+      "feasible": 18,
+      "strict": {
+        "TS": 0,
+        "TA": 0,
+        "TM": 0,
+        "GS": 0,
+        "GA": 0,
+        "PS": 18
+      },
+      "counts": {
+        "TS": 162,
+        "TA": 165,
+        "TM": 229,
+        "GS": 227,
+        "GA": 247,
+        "PS": 178
+      }
+    }
+  ]
+}
