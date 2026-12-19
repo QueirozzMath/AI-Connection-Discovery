@@ -315,3 +315,46 @@ sealed revision-specific index. Gate success requires meeting the requested
 goal AND a valid index. It validates aggregate totals, not every individual pair
 independently. The complete baseline still needs official daily updates afterward.
 See [scientific and scaling roadmap](../../research/ROADMAP.md).
+
+### Compact MeSH atlas
+
+Use the compact path to expand the atlas on a small disk. It keeps the PMID,
+publication year, eligibility flag, MeSH descriptor IDs, and deletion marker.
+Each shard records its official source MD5 and SHA-256. Raw XML is removed after
+projection. Book records and daily updates are outside this run. The window
+follows the publication year recorded in the annual edition.
+
+From the repository root, with the knowledge-engine Python dependencies and
+`lxml` installed, run:
+
+```sh
+python -m pipeline.knowledge_engine.compact_atlas \
+  --root ../atlas-2026 --edition 2026 --target-batches 667
+python -m pipeline.knowledge_engine.compact_export \
+  --root ../atlas-2026 --target-batches 667 --out ../atlas-export/archive
+```
+
+An interrupted ingest can use the same command to resume from the existing
+verified shards. The exporter requires the requested contiguous prefix, checks
+that its first 167 official sources match the 5.01-million revision, and uses
+the latest event when a PMID occurs multiple times. It exports exact node and
+pair counts for the displayed concepts, with up to 1,200 nodes and 12,000 edges
+per period and up to three example PMIDs per visible concept. The audit records
+the edition, checksums, unique PMID count, time coverage and storage measurements.
+
+For a large baseline, compile the native helpers and pass the resulting
+executables to the same commands. The Python paths remain available for smaller
+runs and cross-checks.
+
+```sh
+c++ -O3 -std=c++17 pipeline/knowledge_engine/compact_xml.cpp -lexpat -lz -o ../compact-xml
+c++ -O3 -shared -fPIC pipeline/knowledge_engine/compact_pairs.cpp -o ../compact-pairs.so
+# On Linux, optionally add -DCOMPACT_LIBDEFLATE and -ldeflate for canonical NLM XML.
+# Add --native-parser ../compact-xml to compact_atlas.
+# Add --pair-library ../compact-pairs.so to compact_export.
+```
+
+Publish the archive files and their manifest together. The compact atlas retains
+no titles or abstracts. Follow its example PMID links to read source records,
+or use the separate live PubMed mode. The compact projection does not rebuild
+the existing BM25, LSA, or hybrid indices.
