@@ -1,0 +1,70 @@
+# Start only one of ingest / index / api against this volume. For an external SSD set
+# SKE_DATA_DIR=/Volumes/YourDisk/knowledge-engine (create the directory first).
+services:
+  ingest:
+    profiles: ["ingest"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    entrypoint: ["python", "-m", "pipeline.knowledge_engine.ingest", "--root", "/data"]
+    command: ["--status"]
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      SKE_MEMORY: ${SKE_MEMORY:-2GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_TEMP_LIMIT:-15GB}
+    mem_limit: 4g
+    cpus: ${SKE_CPU_LIMIT:-2}
+  api:
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    command: ["python", "-m", "pipeline.knowledge_engine.api", "--root", "/data", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      MAP_API_TOKEN: ${MAP_API_TOKEN:-}
+      SKE_MEMORY: ${SKE_MEMORY:-2GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_TEMP_LIMIT:-15GB}
+    mem_limit: 4g
+    cpus: ${SKE_CPU_LIMIT:-2}
+  index:
+    profiles: ["index"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    entrypoint: ["python", "-m", "pipeline.knowledge_engine.search_index", "--root", "/data"]
+    command: ["--disk-budget-gb", "15"]
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      SKE_MEMORY: ${SKE_INDEX_MEMORY:-1GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_INDEX_TEMP_LIMIT:-4GB}
+      SKE_INDEX_FREE_RESERVE_GIB: ${SKE_INDEX_FREE_RESERVE_GIB:-2}
+      SKE_INDEX_HEADROOM_GIB: ${SKE_INDEX_HEADROOM_GIB:-0.25}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    mem_limit: 4g
+    cpus: ${SKE_CPU_LIMIT:-2}
+  scale:
+    profiles: ["scale"]
+    build:
+      context: .
+      dockerfile: Dockerfile.knowledge-engine
+    entrypoint: ["python", "-m", "pipeline.knowledge_engine.scale", "--root", "/data"]
+    command: ["--edition", "2026", "--target-records", "5000000", "--max-files", "8"]
+    volumes:
+      - ${SKE_DATA_DIR:-./pipeline/data/knowledge-engine}:/data
+    environment:
+      SKE_MEMORY: ${SKE_SCALE_MEMORY:-1GB}
+      SKE_THREADS: ${SKE_THREADS:-2}
+      SKE_TEMP_LIMIT: ${SKE_SCALE_TEMP_LIMIT:-2GB}
+    mem_limit: 4g
+    cpus: ${SKE_CPU_LIMIT:-2}

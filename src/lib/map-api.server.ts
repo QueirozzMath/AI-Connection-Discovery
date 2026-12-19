@@ -1,6 +1,16 @@
 /** Only this server module knows the private query service address and token. */
 export async function queryMapService<T>(
-  path: "metadata" | "graph" | "articles",
+  path:
+    | "metadata"
+    | "graph"
+    | "articles"
+    | "evidence"
+    | "search"
+    | "search-index"
+    | "concepts"
+    | "discover"
+    | "validate-plan"
+    | "index-status",
   body?: unknown,
 ): Promise<T> {
   const base = process.env["MAP_API_URL"] ?? (import.meta.env.DEV ? "http://127.0.0.1:8090" : "");
@@ -13,6 +23,7 @@ export async function queryMapService<T>(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
+    redirect: "error",
     signal: AbortSignal.timeout(30000),
   });
   if (!response.ok)

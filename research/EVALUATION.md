@@ -61,3 +61,17 @@ The legacy `public/data/metrics-*.json` snapshots use different sampled candidat
 - Relation translations in embedding space. [Bordes et al.](https://proceedings.neurips.cc/paper_files/paper/2013/hash/1cecc7a77928ca8133fa24680a88d2f9-Abstract.html)
 - Precision–recall evaluation under class imbalance. [Saito and Rehmsmeier](https://doi.org/10.1371/journal.pone.0118432)
 - Paired AUROC inference. [DeLong et al.](https://pubmed.ncbi.nlm.nih.gov/3203132/)
+
+## Paired title and path experiment
+
+Run from the repository root using the versions above. The experiment is offline and uses the tracked corpus. It writes aggregate results and the ordered PMID lists under research/results. No model key is required.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python pipeline/path_trial.py
+python pipeline/check_paths.py
+python pipeline/bridge_audit.py
+```
+
+TS and TA use static and adaptive title retrieval. TM uses title scoring and MeSH feedback. GS and GA use static and adaptive graph retrieval. PS fixes a specific bridge when feasible. The verifier replays every PMID, date, side, distinctness and broad bridge count against raw metadata. It reports results excluding Humans and the paired GA versus TA bootstrap. Strict eligibility uses the same vocabulary policy as evaluate_temporal.py. These are deterministic information retrieval experiments. The agent protocol in research/investigation requires separate generation and human review.
+
+The bilingual paper uses main_en.tex or main_pt.tex with shared paper.tex. The previous English technical draft is preserved as anchored_en.tex.

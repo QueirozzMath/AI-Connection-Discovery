@@ -1,0 +1,224 @@
+{
+  "catalog": {
+    "start": 1853,
+    "end": 2026,
+    "articles": 330000,
+    "records": 330000,
+    "evidenceArticles": 283196,
+    "revision": "57849f185fba81961f8e5cb897bc32fb6adcf7285fcfb182c1d5497a87a3748b",
+    "source": "PubMed XML 2026 — recorte parcial",
+    "edition": 2026,
+    "baselineComplete": false,
+    "baselineBatches": 11,
+    "expectedBaselineBatches": 1334,
+    "updateBatches": 0,
+    "lastBatch": 1210,
+    "temporalBasis": "current-record-publication-year",
+    "schemaVersion": "1"
+  },
+  "sourceBatches": [
+    {
+      "edition": 26,
+      "batch": 1200,
+      "kind": "baseline",
+      "source_sha256": "7745328305c6c872980736f165c8df18583bd4c73aaf16e469722f4031b62ba2",
+      "source_md5": "6606992412406709bd474888d90e79bb",
+      "events": 30000,
+      "parquet_sha256": "08e7ce7e1642328159b4897fd43e6666abc78e1fe93b0d45238795154d1f48c4"
+    },
+    {
+      "edition": 26,
+      "batch": 1201,
+      "kind": "baseline",
+      "source_sha256": "e7e6e342566bdfe9fcb6d75928ef35c37136b66fffc143a0d14449f1869d25ac",
+      "source_md5": "2ec4529bcf1cd3cd788cd2ea863bf13c",
+      "events": 30000,
+      "parquet_sha256": "85eb340bd90d1cc238e2e74d70c2a7d8912b167e5238a38b6e5a6dd5b56988dc"
+    },
+    {
+      "edition": 26,
+      "batch": 1202,
+      "kind": "baseline",
+      "source_sha256": "0066738b897a20f713e61c263e82aadcd62aba55cd41fed6ea232ab49fc64d63",
+      "source_md5": "4c50947df8378622d4a4f9cf6438f513",
+      "events": 30000,
+      "parquet_sha256": "26d7677bfa33833f90eb2a4f1f685f97be071b6f027844d2747d346a05b64843"
+    },
+    {
+      "edition": 26,
+      "batch": 1203,
+      "kind": "baseline",
+      "source_sha256": "e321c9ecbac93e97c3d05b80a2aae311ac97a098d4dfe198d32d61aa401a9a94",
+      "source_md5": "c7f52cdf7c4b1629c375c5863b8080e6",
+      "events": 30000,
+      "parquet_sha256": "035bfd1f5b736020d20d00e7d71ce7b6d223a47c60e37b950ac3fe3e23ed905f"
+    },
+    {
+      "edition": 26,
+      "batch": 1204,
+      "kind": "baseline",
+      "source_sha256": "5fc24472a38036370b1d822912dfc28439b4cde7e5e5d4543ffe43999a4ab830",
+      "source_md5": "0ffa857c4644781d934dfe59c2bfe2bf",
+      "events": 30000,
+      "parquet_sha256": "e0916833274a22ba014d0765b043573e055b31c67165431626513716f9099f85"
+    },
+    {
+      "edition": 26,
+      "batch": 1205,
+      "kind": "baseline",
+      "source_sha256": "f6bd9a7adeb15320b992a31e4a3a1312e60686600c3a536057fcb1730ac94e05",
+      "source_md5": "243c8aaf3b5442dbf144a5f09e56dfc6",
+      "events": 30000,
+      "parquet_sha256": "eb3403ce9eceffa812108862a925f775a306e65728a2daa036bcf3645564c13b"
+    },
+    {
+      "edition": 26,
+      "batch": 1206,
+      "kind": "baseline",
+      "source_sha256": "b8ea38559ae9a6f31edf16cfa2148508407b4314203432c4b8d08e60487a3435",
+      "source_md5": "35bae680be76a82c7ec6697a6bc76e26",
+      "events": 30000,
+      "parquet_sha256": "2e820122f093413633943696f85c4f93d7afe3bbdd88466b41b645de099c6b17"
+    },
+    {
+      "edition": 26,
+      "batch": 1207,
+      "kind": "baseline",
+      "source_sha256": "135eea813baeb94b2981a2525188eb4915b22ac30f9ce1a3ee7fd88f360bc621",
+      "source_md5": "a681d9507aaa11d21e93a60576206eb0",
+      "events": 30000,
+      "parquet_sha256": "84ddcf5fa5c890353d391bae6711e8e0c42fe7e5e15d5292741ecc8b7db3e6e9"
+    },
+    {
+      "edition": 26,
+      "batch": 1208,
+      "kind": "baseline",
+      "source_sha256": "baf67854a0cccf5cdbf1e77c0c07a6c12c858ef437b8d748355714f46ca0bff6",
+      "source_md5": "263bbd86651206c9296eab0610e1a70b",
+      "events": 30000,
+      "parquet_sha256": "15623191d396f0adf53e26a439500250d562aec70c092875090c1c1ee3eee018"
+    },
+    {
+      "edition": 26,
+      "batch": 1209,
+      "kind": "baseline",
+      "source_sha256": "7c914d1d987edf3a8fbeffd20ab624c0cc60af38883c13e283a15d39bdb093ec",
+      "source_md5": "50ee61705180bc9dcf9be1534351e69e",
+      "events": 30000,
+      "parquet_sha256": "e540c391dbc42a4c8b23652712d439427caa1065b095a182043c8832145f4ad0"
+    },
+    {
+      "edition": 26,
+      "batch": 1210,
+      "kind": "baseline",
+      "source_sha256": "4ccb47f7c75a2620ad4c062c2db76cfa17d30d17ab58f4f9cb08d1ae7e44e66f",
+      "source_md5": "f2f02ec6e95339e152700ddfee384316",
+      "events": 30000,
+      "parquet_sha256": "030029897528aaa9af1a75ee0ce5ab4bbf254f0d4a06fdfd4cedac92c09172d4"
+    }
+  ],
+  "invariants": {
+    "uniquePmids": 330000,
+    "articleMesh": 1485601,
+    "datedPostings": 1485601,
+    "eligiblePostings": 1382883,
+    "annualPairRows": 1868101,
+    "pairEvents": 5749123,
+    "eligiblePairEvents": 5510425,
+    "totalsMatched": true
+  },
+  "apiSmoke": {
+    "graphNodes": 1200,
+    "graphEdges": 12000,
+    "graphJsonBytes": 444351,
+    "articlePage": 20,
+    "neighborRows": 100,
+    "overviewAreas": 16,
+    "evidence": {
+      "ids": [
+        "D005260",
+        "D006801"
+      ],
+      "returned": 5,
+      "cutoff": 2026
+    },
+    "bridges": {
+      "plans": 3,
+      "directCooccurrence": 34142,
+      "floorPassed": true
+    },
+    "seconds": {
+      "graph": 1.203,
+      "articles": 0.299,
+      "neighbors": 0.04,
+      "overview": 0.039,
+      "evidence": 7.38,
+      "bridges": 0.481
+    }
+  },
+  "disk": {
+    "duckdbBytes": 632041472,
+    "parquetBytes": 206987352
+  },
+  "peakRssMiB": 892.6,
+  "note": "Operational smoke test, not representative scientific benchmark; timings from this machine, not MacBook.",
+  "httpSmoke": {
+    "metadata": 200,
+    "unauthorized": 401,
+    "graph": 200,
+    "articles": 200,
+    "neighbors": 200,
+    "overview": 200,
+    "evidence": 200,
+    "bridges": 200,
+    "invalidQuery": 400
+  },
+  "lastBatchMeasured": {
+    "batch": 1210,
+    "edition": 26,
+    "status": "imported",
+    "events": 30000,
+    "parquetBytes": 19294464,
+    "seconds": 16.02,
+    "peakRssMiB": 554.9
+  },
+  "atlas": {
+    "catalog": {
+      "start": 1853,
+      "end": 2026,
+      "articles": 330000,
+      "records": 330000,
+      "evidenceArticles": 283196,
+      "revision": "57849f185fba81961f8e5cb897bc32fb6adcf7285fcfb182c1d5497a87a3748b",
+      "source": "PubMed XML 2026 — recorte parcial",
+      "edition": 2026,
+      "baselineComplete": false,
+      "baselineBatches": 11,
+      "expectedBaselineBatches": 1334,
+      "updateBatches": 0,
+      "lastBatch": 1210,
+      "temporalBasis": "current-record-publication-year",
+      "schemaVersion": "1"
+    },
+    "period": [
+      1853,
+      2026
+    ],
+    "files": {
+      "graph.json": {
+        "bytes": 444351,
+        "sha256": "5aa3feb8a3dc0cf79886e1276ed5f3ccef180583902a404c36dccd0c68ce4fa3"
+      },
+      "overview.json": {
+        "bytes": 1284,
+        "sha256": "282600460310381c865e80dd2b46e8324adc312b5cf6624192d3428dd7b5400a"
+      },
+      "adjacency.json": {
+        "bytes": 1645903,
+        "sha256": "51afd5bf19b61953b201ea73f1b8e79db65b8c465109bd04748f4dfc3355b514"
+      }
+    },
+    "kind": "derived-visible-subgraph",
+    "note": "No article texts; adjacency is limited to visible graph. Not a historical indexing snapshot."
+  }
+}

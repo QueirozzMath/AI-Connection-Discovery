@@ -39,3 +39,10 @@ pipeline/cache/desc*.xml.gz
 
 # Local NeuriCo installation, OAuth and research outputs
 .neurico/
+
+# Private knowledge-engine data, source XML, spills and local Python environment
+pipeline/data/
+.venv/
+__pycache__/
+*.duckdb
+*.duckdb.wal

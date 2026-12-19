@@ -6,6 +6,12 @@ export interface MapCatalog {
   articles: number;
   revision: string;
   source: string;
+  records?: number;
+  evidenceArticles?: number;
+  baselineComplete?: boolean;
+  baselineBatches?: number;
+  expectedBaselineBatches?: number | null;
+  temporalBasis?: string;
 }
 export interface MapArticle {
   pmid: string;

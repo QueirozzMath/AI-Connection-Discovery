@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+.output
+.wrangler
+pipeline/data
+pipeline/cache
+.venv
+**/__pycache__
+.env
+.env.*

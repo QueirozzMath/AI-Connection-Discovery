@@ -143,7 +143,10 @@ function MapPage() {
   );
   const end = Math.max(
     start,
-    Math.min(catalog?.end ?? idx.corpus_years[1], search.to ?? search.year ?? idx.default_cutoff),
+    Math.min(
+      catalog?.end ?? idx.corpus_years[1],
+      search.to ?? search.year ?? (catalog?.temporalBasis ? catalog.end : idx.default_cutoff),
+    ),
   );
   const annual = !!catalog && search.dataset !== "snapshot";
   const periodQuery = useQuery({
@@ -498,6 +501,14 @@ function MapForCutoff({
               <Localized value={num(graph.meta.n_articles)} />
               <Localized value={" artigos do PubMed "} />
             </p>
+            {temporal && catalog?.temporalBasis && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                <Localized value={catalog.source} />
+                {" · "}
+                <Localized value={catalog.evidenceArticles ?? 0} />
+                <Localized value={" resumos elegíveis no corpus completo desta importação"} />
+              </p>
+            )}
           </div>
           <p className="hidden text-[10px] text-muted-foreground lg:block">
             <Localized value={" Arraste as divisórias para ajustar os painéis. "} />
@@ -1362,6 +1373,16 @@ function MapForCutoff({
                             <Localized value={num(node.pubs)} />
                             <Localized value={" artigos "} />
                           </p>
+                          {node.evidencePubs !== undefined && (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              <Localized value={num(node.evidencePubs)} />
+                              <Localized
+                                value={
+                                  " artigos coindexados com resumo elegível (não prova causal)"
+                                }
+                              />
+                            </p>
+                          )}
                           <p className="mt-1 text-xs text-muted-foreground">
                             <Localized value={" Crescimento:"} />
                             <Localized value={" "} />
@@ -1551,7 +1572,7 @@ function MapForCutoff({
                 start={start}
                 end={end}
                 meshIds={articleMeshIds}
-                remote={!!catalog}
+                remote={!!temporal && !!catalog}
               />
             }
           />

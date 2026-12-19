@@ -13,6 +13,7 @@ export interface GraphNode {
   hy: number;
   deg: number;
   pubs: number;
+  evidencePubs?: number;
   growth: number;
   growthAvailable?: boolean;
 }
@@ -40,6 +41,8 @@ export interface ScienceGraph {
   model: LinkModel;
   nodes: GraphNode[];
   edges: [number, number, number][];
+  /** Parallel per-edge eligible-PMID counts, not causal support. */
+  edgeEvidence?: number[];
 }
 
 export interface Candidate {

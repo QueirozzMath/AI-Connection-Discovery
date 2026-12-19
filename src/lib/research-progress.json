@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-18",
+  "sourceBranch": "research/pubmed-scale-5m",
+  "edition": 2026,
+  "revision": "ef013ddf34b8a5185ef8c65994decb81cda36ae926fb0a0b3d39188162751864",
+  "records": 5010000,
+  "eligible": 2434253,
+  "firstYear": 1962,
+  "lastYear": 1993,
+  "baselineBatches": 167,
+  "baselineExpected": 1334,
+  "nextBatch": 168,
+  "baselineComplete": false,
+  "meshAssociations": 49710854,
+  "pairEvents": 269790405,
+  "diskBytes": 6944437631,
+  "indexBytes": 2194416296,
+  "indexBuildSeconds": 381.98,
+  "indexPeakRssMiB": 1505.7,
+  "auditPassed": true,
+  "exactIndexPopulation": true,
+  "queries": {
+    "lexical": {
+      "medianSeconds": 0.3877,
+      "maxSeconds": 3.4094,
+      "runs": 6
+    },
+    "semantic": {
+      "medianSeconds": 0.6729,
+      "maxSeconds": 2.2804,
+      "runs": 6
+    },
+    "hybrid": {
+      "medianSeconds": 0.6592,
+      "maxSeconds": 0.8104,
+      "runs": 6
+    }
+  },
+  "graph": {
+    "nodes": 1200,
+    "edges": 12000,
+    "seconds": 2.7575
+  },
+  "discoverySeconds": [
+    8.5097,
+    8.0859
+  ],
+  "capacity": {
+    "targetRecords": 10000000,
+    "estimatedFits": false,
+    "observedFreeBytes": 5065261056,
+    "requiredFreeBytes": 39818269727,
+    "peakRootBytes": 30656579998,
+    "assumptions": {
+      "newDataGrowthFactor": 2.0,
+      "indexGrowthFactor": 1.5,
+      "futureEligibilityFraction": 1,
+      "existingIndexRetained": true,
+      "tempGiB": 4.0,
+      "reserveGiB": 15.0,
+      "budgetGiB": 40.0
+    }
+  }
+}

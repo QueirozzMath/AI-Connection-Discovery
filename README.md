@@ -19,10 +19,11 @@ O seletor de pontes exige suporte em ambos os braços e descarta intermediários
 **Artigos → PubMed completo** consulta o índice remoto do NCBI por termo e período. Os visitantes podem pesquisar fora da amostra de 105.051 artigos usada no mapa. O espelho Parquet opcional armazena os metadados de cada lote com ZSTD. As consultas ao índice remoto funcionam independentemente desse espelho.
 
 ### Pesquisa e resultados
+[Análise para o ICML 2027, comparação com trabalhos anteriores e nova ablação de pontes](research/ICML_DECISION.md)
 
 O teste retrospectivo avaliou 80 mil pares em cada um dos cortes 2006, 2010, 2014 e 2018, com quatro anos de acompanhamento. Restringir as pontes reteve aproximadamente 6% dos candidatos e 42–49% das futuras coocorrências. Essa restrição reduziu a precisão média frente a Resource Allocation nos quatro cortes. O estudo mede a formação de ligações bibliográficas. A avaliação cega dos pareceres por pesquisadores segue em aberto.
 
-[Manuscrito em PDF](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Pacote Overleaf](research/icml2027/overleaf.zip) · [Resultados completos em CSV](research/icml2027/results_all.csv) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
+[Artigo em português](research/icml2027/manuscript_pt.pdf) · [Artigo em inglês](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Pacote Overleaf](research/icml2027/overleaf.zip) · [Resultados completos em CSV](research/icml2027/results_all.csv) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
 
 ## O que a plataforma oferece
 
@@ -206,3 +207,64 @@ python pipeline/pubmed_parquet.py --output pipeline/data/2026 arquivos/pubmed26n
 Abra DuckDB no diretório de saída e carregue [pubmed_current.sql](pipeline/pubmed_current.sql). Os lotes contêm metadados de artigos e descritores. Registros de livros e textos integrais ficam fora da conversão. Uma cobertura nacional integral requer a baseline completa e todos os incrementos subsequentes, com armazenamento fora do navegador. [Distribuição oficial do PubMed](https://pubmed.ncbi.nlm.nih.gov/download/)
 
 A classificação terapêutica pode ser reconstruída com `python pipeline/mesh_therapeutic_actions.py pa2026.xml`. [Arquivo de ações farmacológicas do MeSH](https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/pa2026.xml)
+
+## Pesquisa experimental: investigação adaptativa (P0)
+
+Nesta branch, a aba **Agentes** possui um painel experimental separado para comparar recuperação textual e grafos, em regimes fixo e adaptativo. Ele registra evidências com proveniência, mecanismos concorrentes, consultas de contraevidência e uma crítica em etapa distinta. As hipóteses continuam exploratórias; não foram validadas cientificamente.
+
+Consulte a [arquitetura matemática, referências, comandos de execução e protocolo do benchmark](research/investigation/ARCHITECTURE.md). O benchmark usa corpus congelado e um modelo Ollama local, sem depender de chave paga. O fluxo original e o Site publicado não são modificados por esta branch.
+
+
+## Scientific Knowledge Engine 2.0 — infraestrutura escalável (experimental)
+
+O motor opcional em [pipeline/knowledge_engine](pipeline/knowledge_engine/README.md)
+processa arquivos XML oficiais, preserva eventos em Parquet/ZSTD e materializa um
+catálogo DuckDB com resumos, associações MeSH e agregações anuais de coocorrências e
+disponibilidade bibliográfica. A ingestão é retomável, com hashes, atualizações e exclusões
+transacionais, limites de memória e guarda de espaço em disco.
+
+O mapa pode usar o serviço local/remoto via `MAP_API_URL`. O painel experimental dos agentes
+pode usar o corpus importado via `INVESTIGATION_CORPUS=knowledge-engine`, sem trocar
+silenciosamente de corpus em caso de falha. As rotas originais e recortes publicados são
+preservados. Consulte o [guia Docker / MacBook Air](pipeline/knowledge_engine/README.md)
+para importar lotes, servir a API, exportar o atlas compacto e interpretar as limitações.
+
+A [auditoria operacional de 330 mil registros](research/knowledge-engine/README.md)
+documenta os resultados e limites da primeira importação real.
+
+### Phase 2 — recuperação indexada
+
+A [busca textual e semântica local](pipeline/knowledge_engine/README.md#indexed-search-phase-2)
+usa um índice FTS5/BM25 somente textual, LSA/TF-IDF com vetores int8 em disco e fusão de rankings.
+O índice é versionado por corpus e ano de corte, e a aba **Artigos → Busca indexada** permite
+comparar os três modos sem expor a base inteira ao navegador. O painel de investigação pode usar
+`INVESTIGATION_RETRIEVAL=lexical|hybrid|scan|auto` com o motor configurado. Docker não é obrigatório.
+
+[Auditoria do corpus de 1,02 milhão e benchmark de recuperação](research/knowledge-engine/million-validation-notes.md).
+
+### Phase 3 — descoberta e investigação no corpus conectado
+
+Na aba **Agentes → Corpus conectado**, selecione os conceitos MeSH, ano de corte,
+descoberta aberta (A → ?) ou fechada (A → C), e caminhos de 2–4 arestas com
+suporte bibliográfico. Revalidação no servidor na mesma revisão do corpus.
+O agente textual não recebe o caminho; ambos usam mesmo perfil de recuperação,
+corte e orçamento. Não há fallback automático para o corpus antigo. Para cortes
+anteriores, construa o índice correspondente.
+[Piloto e protocolo](research/knowledge-engine/discovery-validation-notes.md) ·
+[Roadmap até PubMed completo e ICML 2027](research/ROADMAP.md).
+
+### Phase 4 — escala contígua até o PubMed completo
+
+A expansão usa um novo volume desde o lote 1, sem alterar a amostra recente
+anterior. O controlador mede registros efetivamente importados, retoma da
+última transação verificada e para nos limites de tempo/disco; o script só
+constrói o índice após atingir a meta e audita a revisão selada.
+
+```bash
+bash tools/knowledge-engine/grow-milestone.sh "$HOME/AI-Connection-Discovery-data/full-2026" 5000000 2026
+```
+
+Substitua o diretório pelo volume local/SSD de sua escolha. Consulte o
+[guia operacional de escala](pipeline/knowledge_engine/README.md#phase-4--contiguous-annual-baseline-scaling-5m--10m--complete)
+antes da importação e a [roadmap científica](research/ROADMAP.md). O corpus e
+índices não são incluídos no Git.

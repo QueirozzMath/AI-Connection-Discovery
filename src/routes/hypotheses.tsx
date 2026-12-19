@@ -11,6 +11,8 @@ import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { useAgentSession } from "@/components/AgentSessionProvider";
 import { HypothesisReport } from "@/components/HypothesisReport";
+import { InvestigationPanel } from "@/components/InvestigationPanel";
+import { EngineDiscoveryPanel } from "@/components/EngineDiscoveryPanel";
 import { CitationText } from "@/components/CitationText";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,6 +53,7 @@ const searchSchema = z.object({
   c: fallback(z.string(), "").default(""),
   cutoff: fallback(z.number(), 0).default(0),
   b: fallback(z.string(), "").default(""),
+  source: fallback(z.enum(["legacy", "engine"]), "legacy").default("legacy"),
 });
 
 export const Route = createFileRoute("/hypotheses")({
@@ -82,7 +85,7 @@ export const Route = createFileRoute("/hypotheses")({
         </div>
       }
     >
-      <HypothesesPage />
+      <HypothesesEntry />
     </Suspense>
   ),
 });
@@ -93,6 +96,39 @@ const VERDICTS: Record<string, { label: string; className: string }> = {
   refutada: { label: "refutada", className: "bg-destructive text-destructive-foreground" },
   sem_evidencia: { label: "sem evidência ainda", className: "" },
 };
+
+function HypothesesEntry() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const en = useLanguage().language === "en";
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div
+        className="flex shrink-0 gap-2 border-b border-border p-2"
+        role="group"
+        aria-label={en ? "Discovery source" : "Fonte da descoberta"}
+      >
+        <Button
+          size="sm"
+          variant={search.source === "legacy" ? "default" : "outline"}
+          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "legacy" }) })}
+        >
+          {en ? "Legacy snapshots" : "Recortes legados"}
+        </Button>
+        <Button
+          size="sm"
+          variant={search.source === "engine" ? "default" : "outline"}
+          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "engine" }) })}
+        >
+          {en ? "Connected corpus" : "Corpus conectado"}
+        </Button>
+      </div>
+      <div className="min-h-0 flex-1">
+        {search.source === "engine" ? <EngineDiscoveryPanel /> : <HypothesesPage />}
+      </div>
+    </div>
+  );
+}
 
 function HypothesesPage() {
   const _uiLanguage = useLanguage().language;
@@ -250,6 +286,15 @@ function HypothesesPage() {
       .filter((p) => (expanded ? p.nodes.length > 3 : p.nodes.length === 3))
       .slice(0, 3);
   }, [pair, graph.data, index, vocabularyQuery.data, expanded]);
+  const experimentalPlans = useMemo(() => {
+    if (!graph.data || !index) return [];
+    const short = planEvidence(pair, graph.data, index, vocabularyQuery.data, 2).slice(0, 2);
+    const long = planEvidence(pair, graph.data, index, vocabularyQuery.data, 4).slice(
+      0,
+      3 - short.length,
+    );
+    return [...short, ...long].map((p) => ({ nodes: p.nodes, arms: p.arms })).slice(0, 3);
+  }, [pair, graph.data, index, vocabularyQuery.data]);
   const assessmentKey = (a: string, c: string, mode = false) => `${cutoff}::${a}::${c}::${mode}`;
   const statusFor = (a: string, c: string) =>
     assessments[assessmentKey(a, c)]?.status === "ready"
@@ -903,6 +948,18 @@ function HypothesesPage() {
               />
             </div>
           </section>
+
+          <InvestigationPanel
+            key={JSON.stringify([pair.a, pair.c, cutoff, language])}
+            a={pair.a}
+            c={pair.c}
+            cutoff={cutoff}
+            plans={experimentalPlans}
+            language={language}
+            ai={ai}
+            apiKey={apiKey || undefined}
+            ready={aiReady && !configurationPending}
+          />
 
           {needsTranslation && (
             <div

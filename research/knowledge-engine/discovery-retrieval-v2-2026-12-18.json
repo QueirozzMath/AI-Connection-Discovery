@@ -1,0 +1,1302 @@
+{
+  "complete": true,
+  "revision": "465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b",
+  "cutoff": 2023,
+  "profile": "text-lexical:465e97a1c84ab73ababcd674768bfca4716dbff28b9ef6949a699d1c38adaa7b:2023:65cfd25fd2266241d72e7b0f1db20009e265cdaec3806eab22a860f893cae674:b809d9d0731efb455c6aa562c811aeefc66531f173deb97c30216c2b16f43054",
+  "datasetSha256": "9433f0010feb7ba0abf09931a9523700e4b2de297d72b4f0b3091bc1b7bf3e36",
+  "stub": true,
+  "model": "--retrieval-only",
+  "seed": 2027,
+  "runs": [
+    {
+      "caseId": "D018384",
+      "mode": "text-static",
+      "seconds": 1.153,
+      "queries": 6,
+      "nonempty": 6,
+      "papers": 20,
+      "armTextHits": [
+        0,
+        0
+      ],
+      "armsWithTwoPapers": 0,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Spatial Learning"
+            ],
+            "kind": "pair"
+          },
+          "pmids": [
+            "38464558",
+            "38016595",
+            "37659123",
+            "37865141",
+            "37788754"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37827221",
+            "37566766",
+            "37526867",
+            "37686794",
+            "37671872"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Spatial Learning"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37815953",
+            "37701028",
+            "37759887",
+            "37833582",
+            "37586617"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Spatial Learning"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "38464558",
+            "38016595",
+            "37659123",
+            "37865141",
+            "37788754"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Spatial Learning"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "38464558"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "37838104",
+            "37599829",
+            "38275623",
+            "38247453",
+            "37670345"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D018384",
+      "mode": "text-adaptive",
+      "seconds": 0.879,
+      "queries": 6,
+      "nonempty": 6,
+      "papers": 20,
+      "armTextHits": [
+        0,
+        0
+      ],
+      "armsWithTwoPapers": 0,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Spatial Learning"
+            ],
+            "kind": "pair"
+          },
+          "pmids": [
+            "38464558",
+            "38016595",
+            "37659123",
+            "37865141",
+            "37788754"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37827221",
+            "37566766",
+            "37526867",
+            "37686794",
+            "37671872"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Spatial Learning"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37815953",
+            "37701028",
+            "37759887",
+            "37833582",
+            "37586617"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Spatial Learning"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "38464558",
+            "38016595",
+            "37659123",
+            "37865141",
+            "37788754"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Spatial Learning"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "38464558"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "37838104",
+            "37599829",
+            "38275623",
+            "38247453",
+            "37670345"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D018384",
+      "mode": "graph-static",
+      "seconds": 0.049,
+      "queries": 6,
+      "nonempty": 2,
+      "papers": 1,
+      "armTextHits": [
+        0,
+        1
+      ],
+      "armsWithTwoPapers": 0,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Maze Learning"
+            ],
+            "kind": "pair",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Maze Learning",
+              "Spatial Learning"
+            ],
+            "kind": "pair",
+            "arm": "E2"
+          },
+          "pmids": [
+            "38149091"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Maze Learning"
+            ],
+            "kind": "counter",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Maze Learning",
+              "Spatial Learning"
+            ],
+            "kind": "counter",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Maze Learning"
+            ],
+            "kind": "broad",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Maze Learning",
+              "Spatial Learning"
+            ],
+            "kind": "broad",
+            "arm": "E2"
+          },
+          "pmids": [
+            "38149091"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D018384",
+      "mode": "graph-adaptive",
+      "seconds": 0.051,
+      "queries": 6,
+      "nonempty": 2,
+      "papers": 1,
+      "armTextHits": [
+        0,
+        1
+      ],
+      "armsWithTwoPapers": 0,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Maze Learning"
+            ],
+            "kind": "pair",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Maze Learning",
+              "Spatial Learning"
+            ],
+            "kind": "pair",
+            "arm": "E2"
+          },
+          "pmids": [
+            "38149091"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Maze Learning"
+            ],
+            "kind": "counter",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Maze Learning",
+              "Spatial Learning"
+            ],
+            "kind": "counter",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Oxidative Stress",
+              "Maze Learning"
+            ],
+            "kind": "broad",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Maze Learning",
+              "Spatial Learning"
+            ],
+            "kind": "broad",
+            "arm": "E2"
+          },
+          "pmids": [
+            "38149091"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D008928",
+      "mode": "text-static",
+      "seconds": 0.281,
+      "queries": 6,
+      "nonempty": 3,
+      "papers": 10,
+      "armTextHits": [
+        0,
+        0
+      ],
+      "armsWithTwoPapers": 0,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "pair"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37688421",
+            "37938702",
+            "37805581",
+            "37609280",
+            "37559701"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37688421",
+            "37938702",
+            "37805581",
+            "37609280",
+            "37559701"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "37839666",
+            "37986894",
+            "38042273",
+            "37754117",
+            "37639978"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D008928",
+      "mode": "text-adaptive",
+      "seconds": 0.149,
+      "queries": 6,
+      "nonempty": 3,
+      "papers": 10,
+      "armTextHits": [
+        0,
+        0
+      ],
+      "armsWithTwoPapers": 0,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "pair"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37688421",
+            "37938702",
+            "37805581",
+            "37609280",
+            "37559701"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37688421",
+            "37938702",
+            "37805581",
+            "37609280",
+            "37559701"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "37839666",
+            "37986894",
+            "38042273",
+            "37754117",
+            "37639978"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D008928",
+      "mode": "graph-static",
+      "seconds": 0.162,
+      "queries": 6,
+      "nonempty": 2,
+      "papers": 5,
+      "armTextHits": [
+        5,
+        0
+      ],
+      "armsWithTwoPapers": 1,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Mitochondrial Diseases"
+            ],
+            "kind": "pair",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37887337",
+            "38069070",
+            "37921887",
+            "38234606",
+            "37768688"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondrial Diseases",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "pair",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Mitochondrial Diseases"
+            ],
+            "kind": "counter",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondrial Diseases",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "counter",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Mitochondrial Diseases"
+            ],
+            "kind": "broad",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37887337",
+            "38069070",
+            "37921887",
+            "38234606",
+            "37768688"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondrial Diseases",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "broad",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D008928",
+      "mode": "graph-adaptive",
+      "seconds": 0.12,
+      "queries": 6,
+      "nonempty": 2,
+      "papers": 5,
+      "armTextHits": [
+        5,
+        0
+      ],
+      "armsWithTwoPapers": 1,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Mitochondrial Diseases"
+            ],
+            "kind": "pair",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37887337",
+            "38069070",
+            "37921887",
+            "38234606",
+            "37768688"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondrial Diseases",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "pair",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Mitochondrial Diseases"
+            ],
+            "kind": "counter",
+            "arm": "E1"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondrial Diseases",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "counter",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondrial Diseases",
+              "Acyl-CoA Dehydrogenase, Long-Chain"
+            ],
+            "kind": "broad",
+            "arm": "E2"
+          },
+          "pmids": [],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Mitochondria",
+              "Mitochondrial Diseases"
+            ],
+            "kind": "broad",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37887337",
+            "38069070",
+            "37921887",
+            "38234606",
+            "37768688"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D064307",
+      "mode": "text-static",
+      "seconds": 0.573,
+      "queries": 6,
+      "nonempty": 6,
+      "papers": 20,
+      "armTextHits": [
+        2,
+        2
+      ],
+      "armsWithTwoPapers": 2,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Inulin"
+            ],
+            "kind": "pair"
+          },
+          "pmids": [
+            "38097563",
+            "37554983",
+            "37986462",
+            "37815692",
+            "37820907"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37740058",
+            "37556321",
+            "37653349",
+            "37953319",
+            "37577447"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Inulin"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "38097563",
+            "37739546",
+            "37638034",
+            "37554983",
+            "37721114"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Inulin"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "38097563",
+            "37554983",
+            "37986462",
+            "37815692",
+            "37820907"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Inulin"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "37761209",
+            "37815692",
+            "37657523"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "38019490",
+            "38198414",
+            "37941678",
+            "37596619",
+            "38299151"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D064307",
+      "mode": "text-adaptive",
+      "seconds": 0.551,
+      "queries": 6,
+      "nonempty": 6,
+      "papers": 20,
+      "armTextHits": [
+        2,
+        2
+      ],
+      "armsWithTwoPapers": 2,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Inulin"
+            ],
+            "kind": "pair"
+          },
+          "pmids": [
+            "38097563",
+            "37554983",
+            "37986462",
+            "37815692",
+            "37820907"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "37740058",
+            "37556321",
+            "37653349",
+            "37953319",
+            "37577447"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Inulin"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "38097563",
+            "37739546",
+            "37638034",
+            "37554983",
+            "37721114"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Inulin"
+            ],
+            "kind": "broad"
+          },
+          "pmids": [
+            "38097563",
+            "37554983",
+            "37986462",
+            "37815692",
+            "37820907"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Inulin"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "37761209",
+            "37815692",
+            "37657523"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota"
+            ],
+            "kind": "counter"
+          },
+          "pmids": [
+            "38019490",
+            "38198414",
+            "37941678",
+            "37596619",
+            "38299151"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D064307",
+      "mode": "graph-static",
+      "seconds": 0.435,
+      "queries": 6,
+      "nonempty": 6,
+      "papers": 14,
+      "armTextHits": [
+        12,
+        5
+      ],
+      "armsWithTwoPapers": 2,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Prebiotics"
+            ],
+            "kind": "pair",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37692658",
+            "37986462",
+            "37830929",
+            "37929014",
+            "37742728"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Prebiotics",
+              "Inulin"
+            ],
+            "kind": "pair",
+            "arm": "E2"
+          },
+          "pmids": [
+            "37628977",
+            "37986462",
+            "38097563",
+            "38028837",
+            "37849247"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Prebiotics"
+            ],
+            "kind": "counter",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37720150",
+            "37552810",
+            "37550297",
+            "37789427",
+            "38004665"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Prebiotics",
+              "Inulin"
+            ],
+            "kind": "counter",
+            "arm": "E2"
+          },
+          "pmids": [
+            "38028837"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Prebiotics"
+            ],
+            "kind": "broad",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37692658",
+            "37986462",
+            "37830929",
+            "37929014",
+            "37742728"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Prebiotics",
+              "Inulin"
+            ],
+            "kind": "broad",
+            "arm": "E2"
+          },
+          "pmids": [
+            "37628977",
+            "37986462",
+            "38097563",
+            "38028837",
+            "37849247"
+          ],
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "caseId": "D064307",
+      "mode": "graph-adaptive",
+      "seconds": 0.285,
+      "queries": 6,
+      "nonempty": 6,
+      "papers": 14,
+      "armTextHits": [
+        12,
+        5
+      ],
+      "armsWithTwoPapers": 2,
+      "modelCalls": 0,
+      "stubStages": 5,
+      "candidates": 0,
+      "receipts": [
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Prebiotics"
+            ],
+            "kind": "pair",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37692658",
+            "37986462",
+            "37830929",
+            "37929014",
+            "37742728"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Prebiotics",
+              "Inulin"
+            ],
+            "kind": "pair",
+            "arm": "E2"
+          },
+          "pmids": [
+            "37628977",
+            "37986462",
+            "38097563",
+            "38028837",
+            "37849247"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Prebiotics"
+            ],
+            "kind": "counter",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37720150",
+            "37552810",
+            "37550297",
+            "37789427",
+            "38004665"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Prebiotics",
+              "Inulin"
+            ],
+            "kind": "counter",
+            "arm": "E2"
+          },
+          "pmids": [
+            "38028837"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Microbiota",
+              "Prebiotics"
+            ],
+            "kind": "broad",
+            "arm": "E1"
+          },
+          "pmids": [
+            "37692658",
+            "37986462",
+            "37830929",
+            "37929014",
+            "37742728"
+          ],
+          "status": "ok"
+        },
+        {
+          "query": {
+            "terms": [
+              "Prebiotics",
+              "Inulin"
+            ],
+            "kind": "broad",
+            "arm": "E2"
+          },
+          "pmids": [
+            "37628977",
+            "37986462",
+            "38097563",
+            "38028837",
+            "37849247"
+          ],
+          "status": "ok"
+        }
+      ]
+    }
+  ]
+}
