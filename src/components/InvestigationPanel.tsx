@@ -15,6 +15,7 @@ type Props = {
   ai: AiSettings;
   apiKey: string | undefined;
   ready: boolean;
+  live?: boolean;
   enginePlan?: EnginePlanRef | undefined;
 };
 const storageKey = "acd-experimental-investigation-v1";
@@ -38,10 +39,13 @@ export function InvestigationPanel(p: Props) {
     p.c,
     p.cutoff,
     p.language,
+    ...(p.live ? ["ncbi", p.plans] : []),
     ...(p.enginePlan ? [p.enginePlan] : []),
   ]);
   const [result, setResult] = useState<Result | null>(() => readResult(key));
-  const [mode, setMode] = useState<Mode>(result?.mode ?? "graph-adaptive");
+  const [mode, setMode] = useState<Mode>(
+    result?.mode ?? (p.live && !p.plans.length ? "text-adaptive" : "graph-adaptive"),
+  );
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const run = useServerFn(runInvestigation);
@@ -54,6 +58,7 @@ export function InvestigationPanel(p: Props) {
           a: p.a,
           c: p.c,
           cutoff: p.cutoff,
+          ...(p.live ? { live: true } : {}),
           plans: p.enginePlan ? [] : p.plans,
           ...(p.enginePlan ? { enginePlan: p.enginePlan } : {}),
           language: p.language,
@@ -134,7 +139,7 @@ export function InvestigationPanel(p: Props) {
             disabled={busy}
             onChange={(e) => setMode(e.target.value as Mode)}
           >
-            {MODES.map((m) => (
+            {MODES.filter((m) => !p.live || p.plans.length || m.startsWith("text")).map((m) => (
               <option key={m} value={m}>
                 {title[m]}
               </option>

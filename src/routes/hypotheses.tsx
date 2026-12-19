@@ -1,3 +1,4 @@
+import { LiveGraph } from "../components/LiveGraph";
 import {
   researchIntents,
   RESEARCH_INTENTS,
@@ -53,7 +54,7 @@ const searchSchema = z.object({
   c: fallback(z.string(), "").default(""),
   cutoff: fallback(z.number(), 0).default(0),
   b: fallback(z.string(), "").default(""),
-  source: fallback(z.enum(["legacy", "engine"]), "legacy").default("legacy"),
+  source: fallback(z.enum(["legacy", "engine", "pubmed"]), "legacy").default("legacy"),
 });
 
 export const Route = createFileRoute("/hypotheses")({
@@ -104,7 +105,7 @@ function HypothesesEntry() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div
-        className="flex shrink-0 gap-2 border-b border-border p-2"
+        className="flex shrink-0 flex-wrap gap-2 border-b border-border p-2"
         role="group"
         aria-label={en ? "Discovery source" : "Fonte da descoberta"}
       >
@@ -122,9 +123,22 @@ function HypothesesEntry() {
         >
           {en ? "Connected corpus" : "Corpus conectado"}
         </Button>
+        <Button
+          size="sm"
+          variant={search.source === "pubmed" ? "default" : "outline"}
+          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "pubmed" }) })}
+        >
+          PubMed · NCBI
+        </Button>
       </div>
       <div className="min-h-0 flex-1">
-        {search.source === "engine" ? <EngineDiscoveryPanel /> : <HypothesesPage />}
+        {search.source === "pubmed" ? (
+          <LiveGraph />
+        ) : search.source === "engine" ? (
+          <EngineDiscoveryPanel />
+        ) : (
+          <HypothesesPage />
+        )}
       </div>
     </div>
   );

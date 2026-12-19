@@ -39,6 +39,7 @@ const Input = z
     c: z.string().trim().min(1).max(200),
     cutoff: z.number().int().min(1800).max(2100),
     plans: z.array(Plan).max(3),
+    live: z.boolean().optional(),
     enginePlan: EnginePlan.optional(),
     language: z.enum(["pt", "en"]),
     mode: z.enum(MODES),
@@ -47,6 +48,7 @@ const Input = z
   })
   .refine(
     (x) =>
+      !(x.live && x.enginePlan) &&
       x.a !== x.c &&
       (x.enginePlan ||
         !x.mode.startsWith("graph") ||
@@ -79,7 +81,8 @@ export const runInvestigation = createServerFn({ method: "POST" })
     const { askAiJson } = await import("../ai.server");
     const { esearch, efetch } = await import("../pubmed.server");
     const useEngine =
-      Boolean(data.enginePlan) || process.env["INVESTIGATION_CORPUS"] === "knowledge-engine";
+      Boolean(data.enginePlan) ||
+      (!data.live && process.env["INVESTIGATION_CORPUS"] === "knowledge-engine");
     const { queryMapService } = await import("../map-api.server");
     // Never silently switch literature sources between stages of one experiment.
     let revision: string | undefined = data.enginePlan?.revision;
@@ -156,7 +159,13 @@ export const runInvestigation = createServerFn({ method: "POST" })
               request: result.request,
             };
           }
-          const request = pubmedQuery(q, cutoff);
+          const request =
+            data.live && q.kind === "pair" && q.arm && q.terms.every((t) => !/["\[\]]/.test(t))
+              ? q.terms.map((t) => '"' + t + '"[mh:noexp]').join(" AND ") +
+                ' AND ("1800"[dp] : "' +
+                cutoff +
+                '"[dp]) AND hasabstract[filter]'
+              : pubmedQuery(q, cutoff);
           const ids = await esearch(request, limit);
           return { request, papers: (await efetch(ids)).filter((p) => ids.includes(p.pmid)) };
         },
