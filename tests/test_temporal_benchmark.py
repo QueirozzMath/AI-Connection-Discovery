@@ -68,3 +68,14 @@ class TemporalBenchmarkTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class BridgeAuditTest(unittest.TestCase):
+    def test_filter_and_ties(self):
+        from bridge_audit import compare
+        y = np.arange(101) % 2 == 0
+        result = compare(y, np.arange(101), np.r_[np.ones(100), 0])
+        self.assertEqual(result["eligible"], 100)
+        self.assertEqual(result["specific"]["p50"], .5)
+        self.assertEqual(result["ra"]["p100"], .5)
+        with self.assertRaises(ValueError):
+            compare(y, np.arange(101), y.astype(float))

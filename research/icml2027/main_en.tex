@@ -15,7 +15,7 @@
 \printAffiliationsAndNotice{}
 \hypersetup{pdfsubject={Methodological preprint draft. Not submitted or accepted}}
 \begin{abstract}
-Scientific discovery depends not only on evaluating ideas, but on deciding which combinations of knowledge deserve consideration. Language-model agents can articulate mechanisms and design tests, yet their search requires an explicit policy for traversing familiar and unfamiliar scientific territory. We propose AI Connection Discovery, a framework in which a temporal knowledge network serves as a shared search space and evidence interface for a multi-agent research system. The method generalizes A--B--C literature-based discovery to bounded paths, intermediate targets, and candidate subgraphs that combine documented support with a limited number of explicitly hypothetical links. Motivated by research on conventionality and atypical recombination, we separate evidential grounding, structural atypicality, predicted link formation, and portfolio diversity rather than treating them as interchangeable measures of novelty. An experimental five-role interface develops competing mechanisms and discriminating tests over a shared dossier, while the deployed web flow uses a single structured generation call. We release the search prototype and a reproducible evaluation of forecast ranking, bridge selection and calibration. In four fixed-horizon tests of 80,000 previously unlinked pairs each, suppressing common bridges reduced average precision for future co-indexing. The trade-off motivates a separate evaluation of expert-rated hypotheses.
+Scientific discovery depends not only on evaluating ideas, but on deciding which combinations of knowledge deserve consideration. Language-model agents can articulate mechanisms and design tests, yet their search requires an explicit policy for traversing familiar and unfamiliar scientific territory. We propose AI Connection Discovery, a framework in which a temporal knowledge network serves as a shared search space and evidence interface for a multi-agent research system. The method generalizes A--B--C literature-based discovery to bounded paths, intermediate targets, and candidate subgraphs that combine documented support with a limited number of explicitly hypothetical links. Motivated by research on conventionality and atypical recombination, we separate evidential grounding, structural atypicality, predicted link formation, and portfolio diversity rather than treating them as interchangeable measures of novelty. An experimental five-role interface develops competing mechanisms and discriminating tests over a shared dossier, while the deployed web flow uses a single structured generation call. We release the search prototype and a reproducible evaluation of forecast ranking, bridge selection and calibration. In four fixed-horizon tests of 80,000 previously unlinked pairs each, suppressing common bridges reduced average precision for future co-indexing. Even among pairs with a specific bridge, scoring all shared neighbors improved average precision in all 12 cutoff and sampling-seed combinations. Precision at 100 tied on average. Scientific utility still requires expert evaluation.
 \end{abstract}
 
 \section{Introduction}
@@ -185,6 +185,21 @@ The paired vertex-bootstrap interval for GBM minus RA AP includes zero at all fo
 
 The computational experiment supports a narrower conclusion than the system's long-term scientific objective. Hubs retain useful information about later indexing, and removing them changes which questions become available. Blinded expert assessment must determine whether that change improves novelty, coherence or research value. The generalized search module's degree-preserving atypicality score is a separate proposed selector and was not evaluated by this RA ablation.
 
+\subsection{Separating eligibility from ranking}
+Does restricting the score also hurt when both rankings must supply a specific bridge? In an exploratory analysis we kept only pairs with positive specific-bridge scores. We ranked these identical pools by either full Resource Allocation (RA) or its specific-bridge variant. We repeated the original sampling with seeds 17, 31 and 53 and assigned fractional credit for ties at the review budget.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Cutoff & Full RA AP & Specific AP\\
+\midrule
+2006 & .0787 & .0648\\
+2010 & .0623 & .0461\\
+2014 & .0654 & .0546\\
+2018 & .0435 & .0360\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row averages three draws. Full RA achieved higher AP in every draw, yet both methods averaged 8.17 hits per 100 at the top of the ranking. This equality of means does not establish equivalence. Draws share articles and nodes. They measure sampling sensitivity and cannot serve as independent replications. The result suggests retaining a specific path for inspection while allowing other paths to contribute to the forecast. It leaves open whether showing that path improves a scientist's judgment.
 \section{Discussion and Future Research}
 The framework uses a knowledge network to represent accumulated evidence, meetings between literatures and locations requiring an explicit assumption. Its potential lies in making scientific exploration controllable and discussable. Human researchers can inspect why a candidate was selected, which links support it, and what observation would reject it. Agents can turn these structural possibilities into competing, testable accounts.
 

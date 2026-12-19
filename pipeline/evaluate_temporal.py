@@ -128,7 +128,7 @@ class Snapshot:
     meta: dict
 
 
-def snapshot(data, cutoff, sample, seed):
+def snapshot(data, cutoff, sample, seed, *, structural_only=False):
     years, incidence, allowed, _ = data
     past = incidence[years <= cutoff]
     pubs_all = np.asarray(past.sum(axis=0)).ravel()
@@ -185,6 +185,8 @@ def snapshot(data, cutoff, sample, seed):
     labels = observed((post.T @ post).tocsr(), *pairs.T) > 0
     if not 0 < np.count_nonzero(labels) < len(labels):
         raise ValueError("Both outcome classes required for each fold")
+    if structural_only:
+        return pairs, labels, np.concatenate(xs)[:, 2], np.concatenate(rare)
     emb = node2vec(adj, seed + cutoff)
     n2v = np.einsum("ij,ij->i", emb[pairs[:,0]], emb[pairs[:,1]])
     translation = transe(adj,pairs,seed+cutoff)

@@ -13,7 +13,7 @@ import {
   matchesTerm,
 } from "../src/lib/investigation/core.ts";
 import { frozenRetriever, runCases, blinded } from "../research/investigation/benchmark.mjs";
-import { scoreRuns } from "../research/investigation/score.mjs";
+import { scoreRuns, caseEstimate } from "../research/investigation/score.mjs";
 
 const term = (id, label) => ({ id, label, aliases: [] });
 const A = term("A", "Alpha"),
@@ -360,4 +360,13 @@ test("benchmark creates four blinded conditions, scores paired human utility", a
   const altered = structuredClone(runs);
   altered[0].result.trace[0].model = "different";
   assert.equal(scoreRuns(altered, key, ratings).completePairedUnits, 0);
+});
+
+test("resampling treats repeated seeds as one question", () => {
+  const cells = ["a", "a", "b"].map((id, seed) => ({ unit: JSON.stringify([id, seed]) }));
+  assert.deepEqual(caseEstimate(cells, [0, 0, 1]), {
+    cases: 2, estimate: 0.5, percentile95: [0, 1],
+  });
+  assert.equal(caseEstimate(cells.slice(0, 2), [1, 0]).percentile95, null);
+  assert.throws(() => scoreRuns([], [{code:"x"}, {code:"x"}], []), /Ambiguous/);
 });
