@@ -167,7 +167,8 @@ export function ScienceMap3D({
           : selected == null
             ? "rgba(140,190,235,0.13)"
             : "rgba(140,190,235,0.03)";
-      ctx.lineWidth = 0.5;
+      ctx.lineWidth = graph.meta?.source === "PubMed" ? 1 : 0.5;
+      if (graph.meta?.source === "PubMed") ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.35)" : "rgba(140,190,235,0.32)";
       ctx.beginPath();
       for (let e = 0; e < limit; e++) {
         const [a, b] = visibleEdges[e]!;
@@ -181,7 +182,8 @@ export function ScienceMap3D({
 
     if (selected != null && (!matches || matches.has(selected))) {
       ctx.lineWidth = 1.4;
-      for (const [a, b] of focusEdges) {
+      for (const [a, b, weight] of focusEdges) {
+        if (graph.meta?.source === "PubMed") ctx.lineWidth = 0.8 + Math.log10(1 + weight);
         if (P[a * 3 + 2]! <= 1 || P[b * 3 + 2]! <= 1) continue;
         const neighbor = a === selected ? b : a;
         ctx.strokeStyle = catColor(graph.nodes[neighbor]!.cat);

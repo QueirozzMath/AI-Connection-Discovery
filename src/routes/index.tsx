@@ -1,3 +1,4 @@
+import {PubmedMap} from "@/components/PubmedMap";
 import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { ResizeHandle } from "@/components/ResizeHandle";
@@ -71,7 +72,7 @@ export const Route = createFileRoute("/")({
   ) => ({
     from: Number.isInteger(Number(search.from)) ? Number(search.from) : undefined,
     to: Number.isInteger(Number(search.to)) ? Number(search.to) : undefined,
-    dataset: search.dataset === "snapshot" ? ("snapshot" as const) : search.dataset === "archive" ? ("archive" as const) : ("annual" as const),
+    dataset: search.dataset === "pubmed" ? ("pubmed" as const) : search.dataset === "snapshot" ? ("snapshot" as const) : search.dataset === "archive" ? ("archive" as const) : ("annual" as const),
     op: search.op === "and" ? ("and" as const) : ("or" as const),
     view:
       search.view === "articles"
@@ -124,7 +125,12 @@ export const Route = createFileRoute("/")({
   ),
 });
 
-function MapPage() {
+function MapPage(){
+ const search=Route.useSearch();
+ return search.dataset==="pubmed"?<PubmedMap/>:<HistoricalMap/>;
+}
+
+function HistoricalMap() {
   const _uiLanguage = useLanguage().language;
 
   const { data: idx } = useSuspenseQuery(indexQuery);
@@ -526,6 +532,7 @@ function MapForCutoff({
           <p className="hidden text-[10px] text-muted-foreground lg:block">
             <Localized value={" Arraste as divisórias para ajustar os painéis. "} />
           </p>
+          <a href="/?dataset=pubmed" className="block rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground">{_uiLanguage==="en"?"Full PubMed map ↗":"Mapa do PubMed completo ↗"}</a>
           <button className="text-left text-[11px] text-primary underline" onClick={resetPanels}>
             <Localized value={" Restaurar tamanho dos painéis "} />
           </button>
@@ -535,9 +542,10 @@ function MapForCutoff({
             <select id="map-corpus-source" className="w-full rounded border border-border bg-background p-2 text-sm"
               value={archive ? "archive" : temporal ? "annual" : "snapshot"}
               onChange={(event) => {
-                const dataset = event.currentTarget.value as "archive" | "annual" | "snapshot";
+                const dataset = event.currentTarget.value as "archive" | "annual" | "snapshot" | "pubmed";
                 void navigate({ search: previous => ({ ...previous, dataset, from: undefined, to: undefined, year: undefined, q: "", cats: "" }), replace: true });
               }}>
+              <option value="pubmed">PubMed · NCBI</option>
               <option value="archive">{_uiLanguage === "en" ? "Historical corpus · 5.01M" : "Corpus histórico · 5,01 milhões"}</option>
               <option value="snapshot">{_uiLanguage === "en" ? "Recent sample · validated cutoffs" : "Amostra recente · recortes validados"}</option>
               {liveAvailable && <option value="annual">{_uiLanguage === "en" ? "Connected engine · dynamic" : "Motor conectado · dinâmico"}</option>}

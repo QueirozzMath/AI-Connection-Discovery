@@ -11,7 +11,7 @@ import { meshVocabulary } from "../lib/bundled-articles";
 import { analyzeLiveGraph } from "../lib/live-graph.functions";
 import coverage from "../lib/pubmed-coverage.json";
 
-export function LiveGraph() {
+export function LiveGraph({initial}:{initial:{a:string;c:string;cutoff:number}}) {
   const { language } = useLanguage(),
     en = language === "en";
   const tr = (pt: string, eng: string) => (en ? eng : pt);
@@ -27,8 +27,8 @@ export function LiveGraph() {
     queryFn: meshVocabulary,
     staleTime: Infinity,
   });
-  const [fields, setFields] = useState(["Diabetes Mellitus, Type 2", "Obesity", "Hypertension"]);
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [fields, setFields] = useState(initial.a&&initial.c?[initial.a,"",initial.c]:["Diabetes Mellitus, Type 2", "Obesity", "Hypertension"]);
+  const [year, setYear] = useState(initial.cutoff>=1800&&initial.cutoff<=new Date().getFullYear()?initial.cutoff:new Date().getFullYear());
   const [selected, setSelected] = useState(0);
   const search = useMutation({ mutationFn: analyzeLiveGraph, retry: false });
   const r = search.data,
