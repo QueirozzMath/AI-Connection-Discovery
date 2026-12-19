@@ -11,18 +11,19 @@ import {
 } from "../../src/lib/investigation/core.ts";
 import { localModel, blinded } from "./benchmark.mjs";
 
-const [source, output, model] = process.argv.slice(2);
+const [source, output, model, seedRaw = "2027"] = process.argv.slice(2);
 if (!source || !output || !model)
   throw new Error(
-    "Usage: node engine-benchmark.mjs frozen-discovery.json output.json --retrieval-only|ollama-model",
+    "Usage: node engine-benchmark.mjs frozen-discovery.json output.json --retrieval-only|ollama-model [seed]",
   );
 const base = new URL(process.env.MAP_API_URL ?? "http://127.0.0.1:8090");
 if (base.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(base.hostname))
   throw new Error("This benchmark requires a local knowledge engine");
 const raw = readFileSync(source, "utf8"),
   dataset = JSON.parse(raw);
-const seed = 2027,
+const seed = Number(seedRaw),
   stub = model === "--retrieval-only";
+if (!Number.isSafeInteger(seed)) throw new Error("Provide an integer seed");
 const adapter = async (path, data) => {
   const res = await fetch(new URL(path, base), {
     method: "POST",

@@ -19,6 +19,7 @@ O seletor de pontes exige suporte em ambos os braços e descarta intermediários
 **Artigos → PubMed completo** consulta o índice remoto do NCBI por termo e período. Os visitantes podem pesquisar fora da amostra de 105.051 artigos usada no mapa. O espelho Parquet opcional armazena os metadados de cada lote com ZSTD. As consultas ao índice remoto funcionam independentemente desse espelho.
 
 ### Pesquisa e resultados
+[Análise para o ICML 2027, comparação com trabalhos anteriores e nova ablação de pontes](research/ICML_DECISION.md)
 
 O teste retrospectivo avaliou 80 mil pares em cada um dos cortes 2006, 2010, 2014 e 2018, com quatro anos de acompanhamento. Restringir as pontes reteve aproximadamente 6% dos candidatos e 42–49% das futuras coocorrências. Essa restrição reduziu a precisão média frente a Resource Allocation nos quatro cortes. O estudo mede a formação de ligações bibliográficas. A avaliação cega dos pareceres por pesquisadores segue em aberto.
 
