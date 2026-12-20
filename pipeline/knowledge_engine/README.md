@@ -407,3 +407,25 @@ python -m pipeline.knowledge_engine.mesh_overview \
 Publish the compressed overview under `public/data/archive` and keep its audit with the versioned build metadata.
 The web map uses the existing vocabulary for human-readable labels, aliases,
 and category layout. The graph data adds no article text.
+
+### Exact decade neighborhoods
+
+The decade exporter validates the same deduplicated baseline and partitions a
+scratch projection by publication decade. It counts all pairs of current
+MeSH descriptors per dated article. Each render summary contains all observed
+descriptors, their exact degree, and up to three strongest cosine links per
+descriptor. Lossless row shards preserve every positive pair count. The agent
+selects bridges from the intersection of two complete neighborhoods.
+
+```sh
+c++ -O3 -std=c++17 -shared -fPIC pipeline/knowledge_engine/decade_pairs.cpp \
+  pipeline/knowledge_engine/mesh_neighborhoods.cpp -lz -o ../decade-pairs.so
+python -m pipeline.knowledge_engine.decade_atlas \
+  ../atlas-2026 research/knowledge-engine/atlas-2026-100-percent.json \
+  ../atlas-export/archive/manifest.json public/data/mesh-vocabulary.json.gz \
+  ../decade-pairs.so ../decade-incidence ../decade-release
+```
+
+Use a fresh scratch directory (`../decade-incidence`) for each baseline. The
+index stores aggregate counts and descriptor ranks. It contains neither PMIDs
+nor article text. The data branch is pinned by commit in the site's manifest.
