@@ -386,3 +386,24 @@ manifest tied to the annual atlas revision. The client downloads the existing
 vocabulary on entry and fetches just one shard when a descriptor is selected.
 The neighborhood audit records shard checksums and the comparisons with the
 overview and with independent PMID-level queries.
+
+### Annual overview with the full MeSH vocabulary
+
+The annual 2D and 3D overview includes every current descriptor. It reuses
+the original annual atlas edges and adds one connection per descriptor from
+the audited neighborhood files, using cosine-normalized shared PMID counts
+to reduce preference for very frequent terms. Each displayed edge retains its
+exact co-occurrence count. Descriptors without dated evidence remain in the
+graph with zero weight and no edges. Decade maps retain their existing scope.
+
+```sh
+python -m pipeline.knowledge_engine.mesh_overview \
+  --atlas ../atlas-export/archive \
+  --neighborhoods ../mesh-export/mesh-neighborhoods \
+  --vocabulary public/data/mesh-vocabulary.json.gz \
+  --output ../overview-export/mesh-overview.json.gz
+```
+
+Publish the compressed overview under `public/data/archive` and keep its audit with the versioned build metadata.
+The web map uses the existing vocabulary for human-readable labels, aliases,
+and category layout. The graph data adds no article text.
