@@ -1,10 +1,15 @@
 import type { HypothesisResult, VerificationResult } from "./hypothesis.functions";
+import { evidenceSourceLabel, type EvidenceSource } from "./pmc-evidence.ts";
 export type PdfBlock = { title?: string; text: string; url?: string };
 export function reportPdfBlocks(result: HypothesisResult, check?: VerificationResult): PdfBlock[] {
   const en = result.language === "en",
     blocks: PdfBlock[] = [];
   const add = (title: string, text: string | undefined) => {
     if (text?.trim()) blocks.push({ title, text });
+  };
+  const sourceSuffix = (pmid: string, sources?: EvidenceSource[]) => {
+    const source = sources?.find((entry) => entry.pmid === pmid);
+    return source ? "\n" + evidenceSourceLabel(source, en) : "";
   };
   add(en ? "Scientific hypothesis" : "Hipótese científica", result.title);
   blocks.push({
@@ -62,7 +67,8 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
         a.title +
         ("publication_types" in a && Array.isArray(a.publication_types)
           ? "\n" + a.publication_types.join(" · ")
-          : ""),
+          : "") +
+        sourceSuffix(a.pmid, result.evidence_sources),
       url: `https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`,
     });
   if (check) {
@@ -79,7 +85,8 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
           a.title +
           ("publication_types" in a && Array.isArray(a.publication_types)
             ? "\n" + a.publication_types.join(" · ")
-            : ""),
+            : "") +
+          sourceSuffix(a.pmid, check.evidence_sources),
         url: `https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`,
       });
   }

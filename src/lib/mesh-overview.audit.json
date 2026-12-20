@@ -8,5 +8,8 @@
   "bytes": 368341,
   "sha256": "08af1e49d1c24bcaa5596c142098d9ab2686ae0d48a2045835d3f6b546724cee",
   "edgePolicy": "Annual atlas edges plus one cosine-normalized link per descriptor from its up to 24 most frequent neighbors",
-  "vocabularySha256": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e"
+  "vocabularySha256": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e",
+  "layoutBytes": 126785,
+  "layout": "Deterministic SFDP using measured co-occurrences and 42,519 MeSH hierarchy pairs for positioning. Hierarchy pairs are not evidence edges. The 3D view adds category planes.",
+  "layoutSha256": "c4f0fa1cd2751042832e02b1902449c8af5c44032f54ce33fb23d83d5bfbb05c"
 }

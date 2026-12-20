@@ -120,6 +120,7 @@ export const runInvestigation = createServerFn({ method: "POST" })
           throw new Error("Build an index for the selected cutoff before investigation");
       }
     }
+    const { createPmcReader } = await import("../pmc-evidence.server");
     let integrityError = false;
     const result = await investigate(
       {
@@ -131,6 +132,7 @@ export const runInvestigation = createServerFn({ method: "POST" })
         language: data.language,
       },
       {
+        enrich: createPmcReader(),
         retrieve: async (q, cutoff, limit) => {
           if (useEngine) {
             const result = await queryMapService<{

@@ -17,7 +17,9 @@ type Entry = (typeof seed.entries)[number];
 type Scope = { field: "mesh" | "text"; from: number | null; to: number | null };
 const initial: Scope = { field: "mesh", from: null, to: null };
 const url = (r: Entry) => "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(r.term);
-export function PubmedMap() {
+export function PubmedMap({ from, to, mesh }: {
+  from?: number | undefined; to?: number | undefined; mesh?: string | undefined;
+} = {}) {
   const en = useLanguage().language === "en",
     t = (a: string, b: string) => (en ? b : a);
   const fmt = (n: number) => n.toLocaleString(en ? "en-US" : "pt-BR");
@@ -27,12 +29,14 @@ export function PubmedMap() {
     queryFn: meshVocabulary,
     staleTime: Infinity,
   });
-  const [terms, setTerms] = useState(seed.terms);
-  const [rows, setRows] = useState<Entry[]>(seed.entries);
-  const [scope, setScope] = useState(initial);
-  const [draft, setDraft] = useState(initial);
+  const periodPreset = from !== undefined || to !== undefined;
+  const openingScope = periodPreset ? { ...initial, from: from ?? null, to: to ?? null } : initial;
+  const [terms, setTerms] = useState<string[]>(periodPreset ? [] : seed.terms);
+  const [rows, setRows] = useState<Entry[]>(periodPreset ? [] : seed.entries);
+  const [scope, setScope] = useState(openingScope);
+  const [draft, setDraft] = useState(openingScope);
   const [selected, select] = useState(0);
-  const [typed, type] = useState("");
+  const [typed, type] = useState(mesh ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [related, setRelated] = useState<{ received: number; labels: string[] } | null>(null);
@@ -186,6 +190,12 @@ export function PubmedMap() {
             <a className="underline" href="/?dataset=mesh">{t("Vizinhanças MeSH", "MeSH neighborhoods")}</a>
           </nav>
         </header>
+        {periodPreset && (
+          <p className="text-sm text-muted-foreground">
+            {t("Período pré-selecionado. As contagens consultam o índice atual do PubMed. Escolha os descritores para montar a rede.",
+              "Dates are preselected. Counts query the current PubMed index. Choose descriptors to build the graph.")}
+          </p>
+        )}
         <div className="grid gap-3 xl:grid-cols-[280px_minmax(0,1fr)_305px]">
           <section className={card}>
             <h2 className="font-semibold">{t("Explorar conceitos", "Explore concepts")}</h2>
@@ -402,7 +412,7 @@ export function PubmedMap() {
             </p>
           </section>
           <section className={card}>
-            <h2 className="font-semibold break-words">{target}</h2>
+            <h2 className="font-semibold break-words">{target ?? t("Selecione um conceito", "Choose a concept")}</h2>
             {single(selected) && (
               <a
                 className="block text-sm text-primary underline"
@@ -416,7 +426,7 @@ export function PubmedMap() {
             )}
             <Button
               size="sm"
-              disabled={busy || terms.length >= 12 || scope.field !== "mesh"}
+              disabled={busy || !target || terms.length >= 12 || scope.field !== "mesh"}
               onClick={() => void discover()}
             >
               {t("Sugerir vizinhos MeSH", "Suggest MeSH neighbors")}

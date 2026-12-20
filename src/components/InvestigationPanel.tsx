@@ -1,3 +1,4 @@
+import { EvidenceSourceNote } from "./EvidenceSourceNote";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "./ui/button";
@@ -201,6 +202,7 @@ export function InvestigationPanel(p: Props) {
               </div>
             ))}
           </div>
+          <EvidenceSourceNote sources={result.evidenceSources} />
           {result.candidates.map((c) => {
             const review = result.reviews.find((r) => r.candidate === c.id);
             return (

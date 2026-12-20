@@ -70,9 +70,10 @@ const output = {
   falsification: "Control",
   evidence_limitations: "Limited",
 };
-function load(status = "ready", response = output, verificationArticles = []) {
+function load(status = "ready", response = output, verificationArticles = [], pmc = new Map()) {
   let calls = 0;
   let lastSystem = "";
+  let lastPrompt = "";
   const module = { exports: {} };
   const context = {
     exports: module.exports,
@@ -98,6 +99,8 @@ function load(status = "ready", response = output, verificationArticles = []) {
             return builder;
           },
         };
+      if (id === "./pmc-evidence") return require("../src/lib/pmc-evidence.ts");
+      if (id === "./pmc-evidence.server") return { createPmcReader: () => async () => pmc };
       if (id === "./hypothesis-schema") return require("../src/lib/hypothesis-schema.ts");
       if (id === "./research-intent.ts") return require("../src/lib/research-intent.ts");
       if (id === "./ai-settings") return require("../src/lib/ai-settings.ts");
@@ -108,6 +111,7 @@ function load(status = "ready", response = output, verificationArticles = []) {
           askAiJson: async (system, prompt) => {
             calls++;
             lastSystem = system;
+            lastPrompt = prompt;
             if (!system.includes("avaliador científico")) assert.match(system, /INTERNAL/);
             assert.match(prompt, /123456/);
             return {
@@ -135,6 +139,7 @@ function load(status = "ready", response = output, verificationArticles = []) {
     fn: module.exports.generateHypothesis,
     calls: () => calls,
     system: () => lastSystem,
+    prompt: () => lastPrompt,
   };
 }
 test("generation rechecks the evidence gate on the server before calling the LLM", async () => {
@@ -277,4 +282,21 @@ test("later verification excludes unavailable abstracts, future-ineligible dates
   assert.equal(r.verdict, "sem_evidencia");
   assert.equal(app.calls(), 0);
   assert.match(r.rationale, /limitada/);
+});
+
+test("PMC excerpts are sent and validated while full-text passages stay off the saved report", async () => {
+  const excerpt = "Participants reported increased walking tolerance after follow-up";
+  const passages = "Results. " + excerpt + ". Additional private-to-this-request passage.";
+  const result = { ...output, readings: [{ ...output.readings[0], excerpt }, output.readings[1]] };
+  const pmc = new Map([
+    ["123456", { source: { pmid: "123456", source: "pmc", pmcid: "PMC111" }, passages }],
+    ["123457", { source: { pmid: "123457", source: "abstract", reason: "unavailable" }, passages: "" }],
+  ]);
+  const harness = load("ready", result, [], pmc);
+  const report = await harness.fn(input);
+  assert.ok(harness.prompt().includes(passages));
+  assert.match(harness.prompt(), /Abstract-only evidence/);
+  assert.equal(report.readings[0].excerpt, excerpt);
+  assert.equal(report.evidence_sources[0].pmcid, "PMC111");
+  assert.ok(!JSON.stringify(report).includes("Additional private-to-this-request passage"));
 });

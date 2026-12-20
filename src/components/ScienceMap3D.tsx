@@ -125,7 +125,7 @@ export function ScienceMap3D({
       return [x1 * k + w / 2 + camRef.current.tx, y1 * k + h / 2 + camRef.current.ty, z2];
     };
     // A bounded number of semantic planes, independent of the number of articles.
-    for (const layer of dense ? [] : layers) {
+    for (const layer of layers) {
       if (!layerVisibility.has(layer.id)) continue;
       const corners = [
         [-1, -1],
@@ -137,10 +137,10 @@ export function ScienceMap3D({
       ctx.beginPath();
       corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
-      ctx.globalAlpha = 0.045;
+      ctx.globalAlpha = dense ? 0.022 : 0.045;
       ctx.fillStyle = catColor(layer.id);
       ctx.fill();
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = dense ? 0.28 : 0.22;
       ctx.strokeStyle = catColor(layer.id);
       ctx.lineWidth = 0.7;
       ctx.stroke();
@@ -169,7 +169,8 @@ export function ScienceMap3D({
             ? "rgba(140,190,235,0.13)"
             : "rgba(140,190,235,0.03)";
       ctx.lineWidth = dense ? 0.38 : graph.meta?.source === "PubMed" ? 1 : 0.5;
-      if (graph.meta?.source === "PubMed") ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.35)" : "rgba(140,190,235,0.32)";
+      if (dense) ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.07)" : "rgba(140,190,235,0.055)";
+      else if (graph.meta?.source === "PubMed") ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.35)" : "rgba(140,190,235,0.32)";
       ctx.beginPath();
       for (let e = 0; e < limit; e++) {
         const [a, b] = visibleEdges[e]!;

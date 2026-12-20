@@ -8,7 +8,7 @@ import {
 
 let lastRequest = 0;
 let requestQueue = Promise.resolve();
-async function ncbiFetch(url: string) {
+async function ncbiFetch(url: string, signal?: AbortSignal) {
   let release!: () => void;
   const previous = requestQueue;
   requestQueue = new Promise<void>((resolve) => {
@@ -18,13 +18,18 @@ async function ncbiFetch(url: string) {
   try {
     const delay = Math.max(0, 350 - (Date.now() - lastRequest));
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    const requestSignal = () => signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
+      : AbortSignal.timeout(8000);
+    signal?.throwIfAborted();
     lastRequest = Date.now();
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const response = await fetch(url, { signal: requestSignal() });
     if (response.status === 429 || response.status >= 500) {
       await response.body?.cancel();
       await new Promise((resolve) => setTimeout(resolve, 1100));
+      signal?.throwIfAborted();
       lastRequest = Date.now();
-      return fetch(url, { signal: AbortSignal.timeout(8000) });
+      return fetch(url, { signal: requestSignal() });
     }
     return response;
   } finally {
@@ -48,6 +53,35 @@ function withKey(params: Record<string, string>) {
   if (process.env["NCBI_EMAIL"]) p.set("email", process.env["NCBI_EMAIL"]!);
   if (key) p.set("api_key", key);
   return p.toString();
+}
+
+/** PMC XML is retrieved in the same rate-limited queue as PubMed evidence. */
+export async function fetchPmcArticles(ids: string[], signal: AbortSignal): Promise<string> {
+  if (ids.length === 0 || ids.length > 2 || ids.some((id) => !/^PMC[1-9]\d{0,11}$/.test(id))) {
+    throw new Error("Invalid PMC identifiers");
+  }
+  const response = await ncbiFetch(`${EUTILS}/efetch.fcgi?${withKey({
+    db: "pmc", id: ids.map((id) => id.slice(3)).join(","), retmode: "xml",
+  })}`, signal);
+  if (!response.ok || !response.body) throw new Error(`PMC efetch failed (${response.status})`);
+  const reader = response.body.getReader();
+  const limit = 3 * 1024 * 1024;
+  const decoder = new TextDecoder();
+  let xml = "";
+  let bytes = 0;
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > limit) throw new Error("PMC XML exceeds response budget");
+      xml += decoder.decode(chunk.value, { stream: true });
+    }
+    return xml + decoder.decode();
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
 export async function esearch(term: string, retmax = 20): Promise<string[]> {

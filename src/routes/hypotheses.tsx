@@ -531,8 +531,8 @@ function HypothesesPage() {
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           {_uiLanguage === "en"
-            ? "Agents retrieve titles and abstracts for selected PMIDs from PubMed. The graph guides the literature search. Full text is outside this retrieval workflow."
-            : "Os agentes consultam o PubMed para recuperar títulos e resumos dos PMIDs selecionados. O grafo orienta a busca bibliográfica. O texto integral fica fora dessa consulta padrão."}
+            ? "Agents retrieve titles and abstracts from PubMed and consult selected full-text passages from PubMed Central when available. The report records when only abstracts were used."
+            : "Os agentes recuperam títulos e resumos no PubMed e consultam trechos do texto integral no PubMed Central quando disponíveis. O relatório sinaliza as fontes avaliadas apenas pelo resumo."}
         </p>
         <Select
           value={String(cutoff)}

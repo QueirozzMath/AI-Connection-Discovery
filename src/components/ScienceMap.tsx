@@ -162,7 +162,7 @@ export function ScienceMap({
       const cy = py(i);
       if (cx < -20 || cy < -20 || cx > w + 20 || cy > h + 20) continue;
       const r = dense
-        ? Math.max(0.55, Math.min(3, 0.6 + Math.log1p(n.pubs) * Math.min(1.5, v.scale) * 0.12))
+        ? Math.min(2.2, 0.48 + Math.log1p(n.pubs) * Math.min(2.8, v.scale / 3) * 0.08)
         : Math.max(1.1, Math.min(9, 1 + Math.log1p(n.pubs) * 0.65) * 0.7 * Math.min(2.4, v.scale / 3));
 
       let alpha = 0.85;
@@ -259,6 +259,7 @@ export function ScienceMap({
     ctx.fillStyle = theme === "light" ? "rgba(23,43,66,0.86)" : "rgba(226,236,250,0.72)";
     let drawn = 0;
     for (let i = 0; i < graph.nodes.length && drawn < labelCount; i++) {
+      if (dense && !matches && selected == null && !graph.nodes[i]!.pubs) continue;
       const cx = px(i);
       const cy = py(i);
       if (cx < 0 || cy < 0 || cx > w || cy > h) continue;

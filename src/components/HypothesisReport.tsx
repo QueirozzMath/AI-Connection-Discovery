@@ -1,3 +1,4 @@
+import { EvidenceSourceNote } from "./EvidenceSourceNote";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { VerificationResult } from "@/lib/hypothesis.functions";
@@ -140,6 +141,7 @@ export function HypothesisReport({
         <Localized value={field("Evidências documentadas", result.documented_evidence)} />
         <Localized value={field("Construção da conexão científica", result.bridge_reasoning)} />
         <Localized value={field("Extrapolações e pressupostos", result.extrapolations)} />
+        <EvidenceSourceNote sources={result.evidence_sources} />
         {result.readings?.map((r, i) => (
           <section className="mt-4 rounded-md border p-4 text-sm" key={i}>
             <h4 className="font-semibold">
@@ -232,6 +234,7 @@ export function HypothesisReport({
         <Localized value={field("Previsões testáveis", result.testable_prediction)} />
         <Localized value={field("Experimento proposto", result.experiment)} />
         <Localized value={field("Critérios de refutação", result.falsification)} />
+        <EvidenceSourceNote sources={check?.evidence_sources} />
       </ReportSection>
       <ReportSection title={t("Impacto e perspectivas")} icon={Globe2}>
         <Localized value={field("Aplicações potenciais", result.potential_applications)} />

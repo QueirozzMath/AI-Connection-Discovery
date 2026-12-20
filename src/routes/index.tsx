@@ -142,7 +142,9 @@ function MapPage(){
     return <MeshNeighborhoodMap id={search.mesh}
       onSelect={(id) => void navigate({ search: (previous) => ({ ...previous, mesh: id }) })} />;
   }
-  return search.dataset === "pubmed" ? <PubmedMap /> : <HistoricalMap />;
+  return search.dataset === "pubmed"
+    ? <PubmedMap key={`${search.from}:${search.to}:${search.mesh}`} from={search.from} to={search.to} mesh={search.mesh} />
+    : <HistoricalMap />;
 }
 
 function HistoricalMap() {
@@ -608,6 +610,16 @@ function MapForCutoff({
                   ? "This overview shows all MeSH 2026 descriptors and a selection of measured co-occurrences. Open a descriptor’s neighborhood for more links."
                   : "A visão geral mostra todos os descritores MeSH 2026 e uma seleção de coocorrências medidas. Abra a vizinhança de um descritor para ver mais conexões."}
               </p>}
+              {graph.meta.expandedOverview && <p className="text-xs text-muted-foreground">
+                {_uiLanguage === "en"
+                  ? "V contains publication types such as Case Reports. They appear without edges because the atlas counts co-occurrences between subject headings."
+                  : "V agrupa tipos de publicação, como relatos de caso. Eles aparecem sem arestas porque o atlas conta coocorrências entre descritores de assunto."}
+              </p>}
+              {!graph.meta.expandedOverview && <Link to="/" search={(previous) => ({
+                ...previous, dataset: "pubmed", from: start, to: end, mesh: node?.id,
+              })} className="block text-sm text-primary underline underline-offset-4">
+                {_uiLanguage === "en" ? "Search all MeSH descriptors in this period" : "Consultar todo o MeSH neste período"}
+              </Link>}
               {graph.nodes.length === 0 && <p role="status" className="text-sm text-muted-foreground">
                 {_uiLanguage === "en" ? "The baseline records in this interval have no MeSH descriptors." : "Os registros desta edição nesse intervalo não têm descritores MeSH."}
               </p>}
