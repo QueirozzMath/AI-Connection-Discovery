@@ -5,6 +5,7 @@ import { Button } from "./ui/button";
 import { runInvestigation } from "../lib/investigation/investigation.functions";
 import { MODES, type Mode, type Plan, type Result } from "../lib/investigation/core";
 import type { EnginePlanRef } from "../lib/investigation/engine-types";
+import type { DecadePathRef } from "../lib/investigation/decade-discovery.server";
 import type { AiSettings } from "../lib/ai-settings";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
   ready: boolean;
   live?: boolean;
   enginePlan?: EnginePlanRef | undefined;
+  decadePlan?: DecadePathRef | undefined;
 };
 const storageKey = "acd-experimental-investigation-v1";
 function readResult(key: string): Result | null {
@@ -42,6 +44,7 @@ export function InvestigationPanel(p: Props) {
     p.language,
     ...(p.live ? ["ncbi", p.plans] : []),
     ...(p.enginePlan ? [p.enginePlan] : []),
+    ...(p.decadePlan ? [p.decadePlan] : []),
   ]);
   const [result, setResult] = useState<Result | null>(() => readResult(key));
   const [mode, setMode] = useState<Mode>(
@@ -62,6 +65,7 @@ export function InvestigationPanel(p: Props) {
           ...(p.live ? { live: true } : {}),
           plans: p.enginePlan ? [] : p.plans,
           ...(p.enginePlan ? { enginePlan: p.enginePlan } : {}),
+          ...(p.decadePlan ? { decadePlan: p.decadePlan } : {}),
           language: p.language,
           mode,
           ai: p.ai,
@@ -118,10 +122,13 @@ export function InvestigationPanel(p: Props) {
       </h3>
       <p className="text-sm text-muted-foreground">
         {tr(
-          "Compara explicações concorrentes com evidências anteriores ao corte. Até 6 consultas de literatura e 5 etapas de IA por execução (tentativas do provedor podem variar). Não valida causalidade ou eficácia clínica.",
-          "Compares competing explanations with pre-cutoff evidence. Up to 6 literature queries and 5 AI stages per run (provider attempts may vary). Does not validate causality or clinical efficacy.",
+          "Compara explicações concorrentes com as evidências do recorte. Até 6 consultas de literatura e 5 etapas de IA por execução (tentativas do provedor podem variar).",
+          "Compares competing explanations using evidence from the selected period. Up to 6 literature queries and 5 AI stages per run (provider attempts may vary).",
         )}
       </p>
+      {p.decadePlan && <p className="text-xs text-muted-foreground">
+        {tr("Evidências da década", "Evidence from the decade")} · {p.decadePlan.start}–{p.cutoff}
+      </p>}
       {p.enginePlan && (
         <p className="text-xs text-muted-foreground">
           {tr("Corpus conectado · revisão", "Connected corpus · revision")}{" "}
@@ -150,7 +157,7 @@ export function InvestigationPanel(p: Props) {
         <Button
           onClick={() => void start()}
           disabled={
-            busy || !p.ready || !p.a || !p.c || (mode.startsWith("graph") && !p.plans.length)
+            busy || !p.ready || !p.a || !p.c || (mode.startsWith("graph") && !p.plans.length && !p.decadePlan)
           }
         >
           {busy
@@ -163,7 +170,7 @@ export function InvestigationPanel(p: Props) {
           </Button>
         )}
       </div>
-      {mode.startsWith("graph") && !p.plans.length && (
+      {mode.startsWith("graph") && !p.plans.length && !p.decadePlan && (
         <p className="text-sm text-muted-foreground">
           {tr(
             "Não há caminho local elegível. Escolha a condição textual ou outro par.",

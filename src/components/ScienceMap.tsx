@@ -63,6 +63,7 @@ export function ScienceMap({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<View>({ scale: 3, tx: 0, ty: 0 });
+  const fittedScale = useRef(3);
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
 
   const lastHover = useRef<number | null>(null);
@@ -182,7 +183,7 @@ export function ScienceMap({
       if (colorMode === "growth" && (n.growthAvailable === false || !Number.isFinite(n.growth)))
         color = "#9aa4b8";
       ctx.fillStyle = dense && !n.pubs ? "#8a95a6" : color;
-      if (dense && r < 2 && i !== selected && !seeds?.has(i)) {
+      if (dense && r < 0.8 && i !== selected && !seeds?.has(i)) {
         ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
         continue;
       }
@@ -253,7 +254,8 @@ export function ScienceMap({
       }
     }
 
-    const labelCount = v.scale > 6 ? 65 : 20;
+    const labelCount = dense && !matches && selected == null && v.scale < fittedScale.current * 1.6
+      ? 0 : v.scale > 6 ? 65 : 20;
     const occupied = new Set<string>();
     ctx.font = "500 11px 'IBM Plex Sans', sans-serif";
     ctx.fillStyle = theme === "light" ? "rgba(23,43,66,0.86)" : "rgba(226,236,250,0.72)";
@@ -330,6 +332,7 @@ export function ScienceMap({
           ),
         ),
       );
+      fittedScale.current = scale;
       viewRef.current = {
         scale,
         tx: (-(minX + maxX) / 2) * scale,
@@ -338,7 +341,7 @@ export function ScienceMap({
       setHover(null);
       drawRef.current();
     },
-    [graph, matches, X, Y],
+    [graph.nodes, matches, X, Y],
   );
   useEffect(() => {
     fitView();

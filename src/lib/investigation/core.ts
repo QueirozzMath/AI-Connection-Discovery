@@ -114,6 +114,14 @@ export const BUDGET = {
   abstractChars: 2400,
 } as const;
 export type Result = {
+  archivePeriod?: {
+    start: number;
+    end: number;
+    revision: string;
+    path: string[];
+    directCooccurrence: number;
+    supports: number[];
+  };
   version: 1;
   discovery?: {
     revision: string;

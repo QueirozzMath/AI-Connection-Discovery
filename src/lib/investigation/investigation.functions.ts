@@ -33,6 +33,12 @@ const EnginePlan = z.object({
   retrieval: z.enum(["lexical", "hybrid", "scan"]),
   scope: z.enum(["text", "mesh"]),
 });
+const Descriptor = z.string().regex(/^D\d{6,9}$/);
+const DecadePlan = z.object({
+  start: z.number().int().min(1800).max(2100),
+  revision: z.string().regex(/^[a-f0-9]{64}$/),
+  path: z.tuple([Descriptor, Descriptor, Descriptor]).refine((path) => new Set(path).size === 3),
+});
 const Input = z
   .object({
     a: z.string().trim().min(1).max(200),
@@ -41,6 +47,7 @@ const Input = z
     plans: z.array(Plan).max(3),
     live: z.boolean().optional(),
     enginePlan: EnginePlan.optional(),
+    decadePlan: DecadePlan.optional(),
     language: z.enum(["pt", "en"]),
     mode: z.enum(MODES),
     ai: AiSettingsSchema.optional(),
@@ -48,9 +55,9 @@ const Input = z
   })
   .refine(
     (x) =>
-      !(x.live && x.enginePlan) &&
+      [x.live, x.enginePlan, x.decadePlan].filter(Boolean).length <= 1 &&
       x.a !== x.c &&
-      (x.enginePlan ||
+      (x.enginePlan || x.decadePlan ||
         !x.mode.startsWith("graph") ||
         (x.plans.length > 0 &&
           x.plans.every((p) => p.nodes[0]?.label === x.a && p.nodes.at(-1)?.label === x.c))),
@@ -61,7 +68,7 @@ const safe = (s: string) =>
     .replace(/[^\p{L}\p{N}\s.-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-export function pubmedQuery(q: Query, cutoff: number): string {
+export function pubmedQuery(q: Query, cutoff: number, start = 1800): string {
   const terms = q.terms.map(safe).filter(Boolean);
   if (!terms.length) throw new Error("Empty search");
   const fields = terms.map((t) =>
@@ -72,7 +79,7 @@ export function pubmedQuery(q: Query, cutoff: number): string {
     q.kind === "counter"
       ? ' AND ("no effect"[Title/Abstract] OR contradictory[Title/Abstract] OR "not associated"[Title/Abstract] OR inhibition[Title/Abstract] OR limitation[Title/Abstract])'
       : "";
-  return `(${base})${counter} AND ("1800"[dp] : "${cutoff}"[dp])`;
+  return `(${base})${counter} AND ("${start}"[dp] : "${cutoff}"[dp])`;
 }
 
 export const runInvestigation = createServerFn({ method: "POST" })
@@ -80,9 +87,14 @@ export const runInvestigation = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const { askAiJson } = await import("../ai.server");
     const { esearch, efetch } = await import("../pubmed.server");
+    const decade = data.decadePlan
+      ? await (await import("./decade-discovery.server.ts")).validateDecadePath(data.decadePlan)
+      : undefined;
+    if (decade && (decade.end !== data.cutoff || decade.from.label !== data.a || decade.to.label !== data.c))
+      throw new Error("Period or discovery endpoints changed");
     const useEngine =
       Boolean(data.enginePlan) ||
-      (!data.live && process.env["INVESTIGATION_CORPUS"] === "knowledge-engine");
+      (!data.live && !decade && process.env["INVESTIGATION_CORPUS"] === "knowledge-engine");
     const { queryMapService } = await import("../map-api.server");
     // Never silently switch literature sources between stages of one experiment.
     let revision: string | undefined = data.enginePlan?.revision;
@@ -127,7 +139,8 @@ export const runInvestigation = createServerFn({ method: "POST" })
         a: data.a,
         c: data.c,
         cutoff: data.cutoff,
-        plans: validated ? (data.mode.startsWith("graph") ? [validated.plan] : []) : data.plans,
+        plans: decade ? (data.mode.startsWith("graph") ? [decade.plan] : [])
+          : validated ? (data.mode.startsWith("graph") ? [validated.plan] : []) : data.plans,
         mode: data.mode,
         language: data.language,
       },
@@ -161,15 +174,16 @@ export const runInvestigation = createServerFn({ method: "POST" })
               request: result.request,
             };
           }
-          const request =
-            data.live && q.kind === "pair" && q.arm && q.terms.every((t) => !/["\[\]]/.test(t))
-              ? q.terms.map((t) => '"' + t + '"[mh:noexp]').join(" AND ") +
-                ' AND ("1800"[dp] : "' +
-                cutoff +
-                '"[dp]) AND hasabstract[filter]'
-              : pubmedQuery(q, cutoff);
+          const start = decade?.start ?? 1800;
+          const exact = (data.live || decade) && q.kind === "pair" && q.arm &&
+            q.terms.every((t) => !/["\[\]]/.test(t));
+          const request = exact
+            ? q.terms.map((t) => '"' + t + '"[mh:noexp]').join(" AND ") +
+              ` AND ("${start}"[dp] : "${cutoff}"[dp]) AND hasabstract[filter]`
+            : pubmedQuery(q, cutoff, start);
           const ids = await esearch(request, limit);
-          return { request, papers: (await efetch(ids)).filter((p) => ids.includes(p.pmid)) };
+          return { request, papers: (await efetch(ids)).filter((p) => ids.includes(p.pmid) &&
+            (!decade || (p.year != null && p.year >= start && p.year <= cutoff))) };
         },
         model: async (_stage, system, prompt) => {
           const completion = await askAiJson(
@@ -190,6 +204,10 @@ export const runInvestigation = createServerFn({ method: "POST" })
     );
     if (integrityError)
       throw new Error("Corpus or retrieval profile changed; investigation discarded");
+    if (decade) result.archivePeriod = {
+      start: decade.start, end: decade.end, revision: decade.revision,
+      path: decade.path, directCooccurrence: decade.directCooccurrence, supports: decade.supports,
+    };
     if (validated && data.enginePlan)
       result.discovery = {
         revision: validated.revision,

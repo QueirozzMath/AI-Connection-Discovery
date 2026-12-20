@@ -12,6 +12,9 @@ import { BookOpen, Boxes, Network, Search, Sparkles, Target, Zap } from "lucide-
 import { ScienceMap, type MapHighlight } from "@/components/ScienceMap";
 import { useMapLayout } from "@/hooks/use-map-layout";
 import { loadMeshOverview } from "@/lib/mesh-overview";
+import { decadeByStart, loadDecadeGraph, sortedDescriptors } from "@/lib/decade-atlas";
+import { queryDecadeNeighborhood } from "@/lib/investigation/decade-discovery.functions";
+import { DecadeConnections } from "@/components/DecadeConnections";
 import { meshVocabulary } from "@/lib/bundled-articles";
 import { searchMesh } from "@/lib/mesh-search";
 import {
@@ -181,13 +184,16 @@ function HistoricalMap() {
   const actualStart = archive ? archivePeriod.start : start;
   const actualEnd = archive ? archivePeriod.end : end;
   const completeOverview = archive && archivePeriod === archivePeriods[0] && archiveCatalog.baselineComplete;
+  const decade = archive && !completeOverview ? decadeByStart(actualStart) : undefined;
   const periodQuery = useQuery({
     queryKey: ["map-period", completeOverview ? "mesh-overview" : archive ? "archive" : "live", catalog?.revision, actualStart, actualEnd],
     queryFn: ({ signal }) => completeOverview ? loadMeshOverview(archivePeriod, archiveCatalog, signal)
-      : archive ? loadArchiveGraph(archivePeriod) : mapPeriodGraph({ data: { start: actualStart, end: actualEnd } }),
+      : decade ? loadDecadeGraph(decade, signal)
+        : archive ? loadArchiveGraph(archivePeriod) : mapPeriodGraph({ data: { start: actualStart, end: actualEnd } }),
     enabled: annual && !waitingForEngine,
     staleTime: Infinity,
     retry: 1,
+    gcTime: 120_000,
   });
   const cutoff =
     search.year != null && idx.cutoffs.includes(search.year) ? search.year : idx.default_cutoff;
@@ -378,7 +384,7 @@ function MapForCutoff({
   const onAction = (action: MapAction) => {
     setCommand((previous) => ({ action, sequence: previous.sequence + 1 }));
   };
-  const [showEdges, setShowEdges] = useState(true);
+  const [showEdges, setShowEdges] = useState(!graph.meta.expandedOverview);
   const [autoRotate, setAutoRotate] = useState(!graph.meta.expandedOverview);
   useEffect(() => {
     try {
@@ -396,7 +402,10 @@ function MapForCutoff({
   const setColorMode = (color: "category" | "degree" | "growth") => {
     void navigate({ search: (previous) => ({ ...previous, color }), replace: true });
   };
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => {
+    const index = graph.nodes.findIndex((node) => node.id === search.mesh);
+    return index < 0 ? null : index;
+  });
   const [highlight, setHighlight] = useState<MapHighlight | null>(null);
   const [mode, setMode] = useState<"global" | "seeded">("global");
   const [randomSeed, setRandomSeed] = useState(42);
@@ -518,6 +527,35 @@ function MapForCutoff({
 
   const focused = selected ?? hovered;
   const node = focused == null ? null : graph.nodes[focused];
+  const decade = graph.meta.exactPeriodEdges === undefined ? undefined : decadeByStart(start);
+  const selectedNode = selected == null ? undefined : graph.nodes[selected];
+  const exactNeighbors = useQuery({
+    queryKey: ["decade-neighbors", start, end, selectedNode?.id],
+    enabled: !!decade && !!selectedNode,
+    staleTime: Infinity,
+    gcTime: 120_000,
+    queryFn: async () => {
+      if (!decade || !selectedNode) throw new Error("Select a MeSH descriptor");
+      const [rows, vocab] = await Promise.all([
+        queryDecadeNeighborhood({ data: { start, id: selectedNode.id } }), meshVocabulary(),
+      ]);
+      const descriptors = sortedDescriptors(vocab.descriptors);
+      return rows.map(([rank, count]) => {
+        const [id, label] = descriptors[rank]!;
+        return { id, label, count };
+      }).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+    },
+  });
+  const nodeById = useMemo(() => new Map(graph.nodes.map(({ id }, index) => [id, index])), [graph]);
+  const renderGraph = useMemo(() => {
+    if (selected == null || !exactNeighbors.data) return displayGraph;
+    const edges = displayGraph.edges.filter(([a, b]) => a !== selected && b !== selected);
+    for (const row of exactNeighbors.data.slice(0, 160)) {
+      const other = nodeById.get(row.id);
+      if (other !== undefined) edges.push([selected, other, row.count]);
+    }
+    return { ...displayGraph, edges };
+  }, [displayGraph, selected, exactNeighbors.data, nodeById]);
   const articleMeshIds = useMemo(
     () =>
       selected != null
@@ -549,7 +587,7 @@ function MapForCutoff({
             <p className="mt-1 text-xs text-muted-foreground">
               <Localized value={num(graph.meta.n_nodes)} />
               <Localized value={" conceitos · "} />
-              <Localized value={num(graph.meta.n_edges)} />
+              <Localized value={num(graph.meta.exactPeriodEdges ?? graph.meta.n_edges)} />
               <Localized value={" co-ocorrências ·"} />
               <Localized value={" "} />
               <Localized value={num(graph.meta.n_articles)} />
@@ -605,16 +643,20 @@ function MapForCutoff({
                 </option>)}
               </select>
               <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "The atlas aggregates MeSH co-occurrences across the selected baseline period." : "O atlas agrega coocorrências MeSH no período selecionado da edição anual."}</p>
-              {graph.meta.expandedOverview && <p className="text-xs text-muted-foreground">
+              {graph.meta.expandedOverview && !decade && <p className="text-xs text-muted-foreground">
                 {_uiLanguage === "en"
                   ? "This overview shows all MeSH 2026 descriptors and a selection of measured co-occurrences. Open a descriptor’s neighborhood for more links."
                   : "A visão geral mostra todos os descritores MeSH 2026 e uma seleção de coocorrências medidas. Abra a vizinhança de um descritor para ver mais conexões."}
               </p>}
-              {graph.meta.expandedOverview && <p className="text-xs text-muted-foreground">
+              {graph.meta.expandedOverview && !decade && <p className="text-xs text-muted-foreground">
                 {_uiLanguage === "en"
                   ? "V contains publication types such as Case Reports. They appear without edges because the atlas counts co-occurrences between subject headings."
                   : "V agrupa tipos de publicação, como relatos de caso. Eles aparecem sem arestas porque o atlas conta coocorrências entre descritores de assunto."}
               </p>}
+              {decade && <Link to="/hypotheses" search={{ source: "decade", from: start, cutoff: end }}
+                className="block text-sm text-primary underline underline-offset-4">
+                {_uiLanguage === "en" ? "Discover connections in this decade" : "Descobrir conexões nesta década"}
+              </Link>}
               {!graph.meta.expandedOverview && <Link to="/" search={(previous) => ({
                 ...previous, dataset: "pubmed", from: start, to: end, mesh: node?.id,
               })} className="block text-sm text-primary underline underline-offset-4">
@@ -1235,7 +1277,7 @@ function MapForCutoff({
                 <ScienceMap3D
                   theme={theme}
                   accent={accent}
-                  graph={displayGraph}
+                  graph={renderGraph}
                   highlight={highlight}
                   matches={matches}
                   showUnselected={showUnselected}
@@ -1254,7 +1296,7 @@ function MapForCutoff({
                 <ScienceMap
                   theme={theme}
                   accent={accent}
-                  graph={displayGraph}
+                  graph={renderGraph}
                   layout={view}
                   highlight={highlight}
                   matches={matches}
@@ -1412,6 +1454,16 @@ function MapForCutoff({
           className="h-full w-full space-y-3 overflow-y-auto border-l border-border bg-sidebar p-3"
           aria-label={t("Resumo contextual")}
         >
+          {decade && selectedNode && <DecadeConnections key={selectedNode.id}
+            id={selectedNode.id} start={start} end={end} rows={exactNeighbors.data}
+            loading={exactNeighbors.isPending} error={exactNeighbors.isError}
+            retry={() => void exactNeighbors.refetch()}
+            focus={(id) => {
+              const index = nodeById.get(id);
+              if (index === undefined) return;
+              if (matches && !matches.has(index)) clearFilters();
+              setSelected(index);
+            }} />}
           <Localized
             value={
               node ? (
@@ -1629,7 +1681,7 @@ function MapForCutoff({
           />
           <Localized
             value={
-              temporal && (
+              temporal && !graph.meta.expandedOverview && (
                 <p className="text-[11px] text-muted-foreground">
                   <Localized value={" Mapa limitado aos "} />
                   <Localized value={num(temporal.meta.node_limit)} />

@@ -5,6 +5,7 @@ import { CheckCircle2, Database, HardDrive, Network, Search, Clock, AlertCircle,
 import status from "@/lib/research-progress.json";
 import { archiveAudit, archiveCatalog } from "@/lib/archive-atlas";
 import overviewAudit from "@/lib/mesh-overview.audit.json";
+import { decadeManifest } from "@/lib/decade-atlas";
 import { neighborhoodManifest } from "@/lib/mesh-neighborhood";
 
 export const Route = createFileRoute("/progress")({
@@ -43,7 +44,7 @@ function ProgressPage() {
     { label: tr("PMIDs que passaram pela triagem de resumo", "PMIDs that passed abstract screening"), value: fmt(archiveCatalog.evidenceArticles ?? 0), Icon: Search },
     { label: tr("Vínculos artigo–MeSH", "Article–MeSH links"), value: fmt(archiveAudit.meshAssociations), Icon: Network },
     { label: tr("Projeção local compacta", "Compact local projection"), value: gib(archiveAudit.projectionBytes), Icon: HardDrive },
-    { label: tr("Dados do atlas e vizinhanças", "Atlas and neighborhood data"), value: fmt((archiveAudit.publishedBytes + overviewAudit.bytes + overviewAudit.layoutBytes + neighborhoodManifest.shardBytes) / 1024 ** 2, 2) + " MiB", Icon: Database },
+    { label: tr("Dados publicados no site", "Data packaged with the site"), value: fmt((archiveAudit.publishedBytes + overviewAudit.bytes + overviewAudit.layoutBytes + neighborhoodManifest.shardBytes + decadeManifest.periods.reduce((total, period) => total + period.bytes, 0)) / 1024 ** 2, 2) + " MiB", Icon: Database },
   ] : [
     { label: tr("Registros únicos", "Unique records"), value: fmt(status.records), Icon: Database },
     { label: tr("Resumos indexados", "Indexed abstracts"), value: fmt(status.eligible), Icon: Search },
@@ -88,6 +89,10 @@ function ProgressPage() {
             "Durante a ingestão, cada PMID com ano válido, resumo normalizado de pelo menos 80 caracteres e sem sinal de retratação recebeu uma marca de elegibilidade. A projeção compacta conserva essa marca. Os agentes consultam títulos e resumos sob demanda e buscam trechos do texto integral no PubMed Central.",
             "During ingestion, each PMID with a valid year, a normalized abstract of at least 80 characters, and no detected retraction flag was marked eligible. The compact projection retains that flag. Agents retrieve titles and abstracts on demand and seek full-text passages from PubMed Central."
           )}
+        </p>}
+        {archiveAudit && <p className="mt-2 text-sm text-muted-foreground">
+          {tr("Índice externo de coocorrências exatas por década · ", "External index of exact decade co-occurrences · ")}
+          {fmt(decadeManifest.periods.reduce((total, period) => total + period.rowBytes, 0) / 1024 ** 2, 1)} MiB
         </p>}
       </section>
       <section className="rounded-xl border border-border bg-card p-5">

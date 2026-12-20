@@ -14,6 +14,7 @@ import { useAgentSession } from "@/components/AgentSessionProvider";
 import { HypothesisReport } from "@/components/HypothesisReport";
 import { InvestigationPanel } from "@/components/InvestigationPanel";
 import { EngineDiscoveryPanel } from "@/components/EngineDiscoveryPanel";
+import { DecadeDiscoveryPanel } from "@/components/DecadeDiscoveryPanel";
 import { CitationText } from "@/components/CitationText";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
@@ -53,8 +54,9 @@ const searchSchema = z.object({
   a: fallback(z.string(), "").default(""),
   c: fallback(z.string(), "").default(""),
   cutoff: fallback(z.number(), 0).default(0),
+  from: fallback(z.number(), 0).default(0),
   b: fallback(z.string(), "").default(""),
-  source: fallback(z.enum(["legacy", "engine", "pubmed"]), "legacy").default("legacy"),
+  source: fallback(z.enum(["legacy", "engine", "pubmed", "decade"]).optional(), undefined),
 });
 
 export const Route = createFileRoute("/hypotheses")({
@@ -100,6 +102,7 @@ const VERDICTS: Record<string, { label: string; className: string }> = {
 
 function HypothesesEntry() {
   const search = Route.useSearch();
+  const source = search.source ?? (search.a || search.c || search.cutoff ? "legacy" : "decade");
   const navigate = Route.useNavigate();
   const en = useLanguage().language === "en";
   return (
@@ -109,32 +112,41 @@ function HypothesesEntry() {
         role="group"
         aria-label={en ? "Discovery source" : "Fonte da descoberta"}
       >
+        <Button size="sm" variant={source === "decade" ? "default" : "outline"}
+          onClick={() => void navigate({ search: (prev) => ({
+            ...prev, source: "decade", a: /^D\d{6,9}$/.test(prev.a) ? prev.a : "",
+            c: /^D\d{6,9}$/.test(prev.c) ? prev.c : "",
+          }) })}>
+          {en ? "PubMed atlas · decades" : "Atlas PubMed · décadas"}
+        </Button>
         <Button
           size="sm"
-          variant={search.source === "legacy" ? "default" : "outline"}
+          variant={source === "legacy" ? "default" : "outline"}
           onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "legacy" }) })}
         >
           {en ? "Legacy snapshots" : "Recortes legados"}
         </Button>
         <Button
           size="sm"
-          variant={search.source === "engine" ? "default" : "outline"}
+          variant={source === "engine" ? "default" : "outline"}
           onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "engine" }) })}
         >
           {en ? "Connected corpus" : "Corpus conectado"}
         </Button>
         <Button
           size="sm"
-          variant={search.source === "pubmed" ? "default" : "outline"}
+          variant={source === "pubmed" ? "default" : "outline"}
           onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "pubmed" }) })}
         >
           PubMed · NCBI
         </Button>
       </div>
       <div className="min-h-0 flex-1">
-        {search.source === "pubmed" ? (
+        {source === "decade" ? (
+          <DecadeDiscoveryPanel key={JSON.stringify(search)} initial={search} />
+        ) : source === "pubmed" ? (
           <LiveGraph key={JSON.stringify(search)} initial={search} />
-        ) : search.source === "engine" ? (
+        ) : source === "engine" ? (
           <EngineDiscoveryPanel />
         ) : (
           <HypothesesPage />

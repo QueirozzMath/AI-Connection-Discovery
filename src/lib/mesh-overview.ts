@@ -12,16 +12,27 @@ type OverviewData = {
 
 type OverviewLayout = { revision: string; coordinates: number[] };
 
-export async function loadMeshOverview(period: ArchivePeriod, catalog: MapCatalog, signal?: AbortSignal): Promise<TemporalGraph> {
-  const [data, vocabulary, layout] = await Promise.all([
-    compressedJson<OverviewData>(`/data/archive/mesh-overview.json.gz?revision=${encodeURIComponent(catalog.revision)}`, signal),
-    meshVocabulary(),
-    compressedJson<OverviewLayout>(`/data/archive/mesh-layout.json.gz?revision=${encodeURIComponent(catalog.revision)}`, signal),
+export async function loadAtlasPositions(revision: string, signal?: AbortSignal) {
+  const query = `?revision=${encodeURIComponent(revision)}&layout=drl`;
+  const [data, layout] = await Promise.all([
+    compressedJson<OverviewData>(`/data/archive/mesh-overview.json.gz${query}`, signal),
+    compressedJson<OverviewLayout>(`/data/archive/mesh-layout.json.gz${query}`, signal),
   ]);
+  if (data.revision !== revision || layout.revision !== revision ||
+      layout.coordinates.length !== data.nodes.length * 2 ||
+      layout.coordinates.some((value) => !Number.isFinite(value))) throw new Error("Atlas layout mismatch");
+  const categories = [...data.categories.filter((item) => item.id !== "V"), { id: "V", label: "Tipos de publicação" }];
+  return { ...layout, data, categories };
+}
+
+export async function loadMeshOverview(period: ArchivePeriod, catalog: MapCatalog, signal?: AbortSignal): Promise<TemporalGraph> {
+  const [layout, vocabulary] = await Promise.all([
+    loadAtlasPositions(catalog.revision, signal),
+    meshVocabulary(),
+  ]);
+  const data = layout.data;
   if (data.revision !== catalog.revision || data.records !== period.records ||
-      vocabulary.version !== catalog.edition || data.nodes.length !== vocabulary.descriptor_count ||
-      layout.revision !== data.revision || layout.coordinates.length !== data.nodes.length * 2 ||
-      layout.coordinates.some((value) => !Number.isFinite(value))) {
+      vocabulary.version !== catalog.edition || data.nodes.length !== vocabulary.descriptor_count) {
     throw new Error("MeSH overview revision or scope mismatch");
   }
   const descriptors = new Map(vocabulary.descriptors.map((item) => [Number(item[0].slice(1)), item]));
@@ -30,8 +41,7 @@ export async function loadMeshOverview(period: ArchivePeriod, catalog: MapCatalo
     degrees[a]!++;
     degrees[b]!++;
   }
-  const categories = new Map(data.categories.map((item) => [item.id, item]));
-  categories.set("V", { id: "V", label: "Tipos de publicação" });
+  const categories = new Map(layout.categories.map((item) => [item.id, item]));
   const nodes = data.nodes.map(([mid, pubs], index) => {
     const descriptor = descriptors.get(mid);
     if (!descriptor) throw new Error("Unknown MeSH descriptor in overview");
