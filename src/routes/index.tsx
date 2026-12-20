@@ -6,7 +6,7 @@ import { KeywordPicker } from "@/components/KeywordPicker";
 import { usePanelSizes } from "@/hooks/use-panel-sizes";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useMemo, useState, lazy, type CSSProperties } from "react";
 import { BookOpen, Boxes, Network, Search, Sparkles, Target, Zap } from "lucide-react";
 
 import { ScienceMap, type MapHighlight } from "@/components/ScienceMap";
@@ -55,6 +55,9 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const MeshNeighborhoodMap = lazy(() => import("@/components/MeshNeighborhoodMap")
+  .then((module) => ({ default: module.MeshNeighborhoodMap })));
+
 export const Route = createFileRoute("/")({
   validateSearch: (
     search: SearchSchemaInput & {
@@ -68,11 +71,13 @@ export const Route = createFileRoute("/")({
       from?: unknown;
       to?: unknown;
       dataset?: unknown;
+      mesh?: unknown;
     },
   ) => ({
     from: Number.isInteger(Number(search.from)) ? Number(search.from) : undefined,
     to: Number.isInteger(Number(search.to)) ? Number(search.to) : undefined,
-    dataset: search.dataset === "pubmed" ? ("pubmed" as const) : search.dataset === "snapshot" ? ("snapshot" as const) : search.dataset === "archive" ? ("archive" as const) : ("annual" as const),
+    mesh: typeof search.mesh === "string" && /^D\d{6,9}$/i.test(search.mesh) ? search.mesh.toUpperCase() : undefined,
+    dataset: search.dataset === "mesh" ? ("mesh" as const) : search.dataset === "pubmed" ? ("pubmed" as const) : search.dataset === "snapshot" ? ("snapshot" as const) : search.dataset === "archive" ? ("archive" as const) : ("annual" as const),
     op: search.op === "and" ? ("and" as const) : ("or" as const),
     view:
       search.view === "articles"
@@ -126,8 +131,13 @@ export const Route = createFileRoute("/")({
 });
 
 function MapPage(){
- const search=Route.useSearch();
- return search.dataset==="pubmed"?<PubmedMap/>:<HistoricalMap/>;
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  if (search.dataset === "mesh") {
+    return <MeshNeighborhoodMap id={search.mesh}
+      onSelect={(id) => void navigate({ search: (previous) => ({ ...previous, mesh: id }) })} />;
+  }
+  return search.dataset === "pubmed" ? <PubmedMap /> : <HistoricalMap />;
 }
 
 function HistoricalMap() {
@@ -532,6 +542,10 @@ function MapForCutoff({
           <p className="hidden text-[10px] text-muted-foreground lg:block">
             <Localized value={" Arraste as divisórias para ajustar os painéis. "} />
           </p>
+          <Link to="/" search={(previous) => ({ ...previous, dataset: "mesh", mesh: node?.id })}
+            className="block rounded-lg border border-primary px-3 py-2 text-center text-sm font-medium text-primary">
+            {_uiLanguage === "en" ? "Search all 31,110 MeSH descriptors" : "Buscar os 31.110 descritores MeSH"}
+          </Link>
           <a href="/?dataset=pubmed" className="block rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground">{_uiLanguage==="en"?"Full PubMed map ↗":"Mapa do PubMed completo ↗"}</a>
           <button className="text-left text-[11px] text-primary underline" onClick={resetPanels}>
             <Localized value={" Restaurar tamanho dos painéis "} />
@@ -542,10 +556,11 @@ function MapForCutoff({
             <select id="map-corpus-source" className="w-full rounded border border-border bg-background p-2 text-sm"
               value={archive ? "archive" : temporal ? "annual" : "snapshot"}
               onChange={(event) => {
-                const dataset = event.currentTarget.value as "archive" | "annual" | "snapshot" | "pubmed";
+                const dataset = event.currentTarget.value as "archive" | "annual" | "snapshot" | "pubmed" | "mesh";
                 void navigate({ search: previous => ({ ...previous, dataset, from: undefined, to: undefined, year: undefined, q: "", cats: "" }), replace: true });
               }}>
               <option value="pubmed">PubMed · NCBI</option>
+              <option value="mesh">{_uiLanguage === "en" ? "MeSH neighborhoods" : "Vizinhanças MeSH"}</option>
               <option value="archive">
                 {archiveCatalog.baselineComplete
                   ? (_uiLanguage === "en" ? "Full annual PubMed atlas" : "Atlas anual completo do PubMed")

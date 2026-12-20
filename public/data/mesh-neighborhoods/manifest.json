@@ -1,0 +1,14 @@
+{
+  "edition": 2026,
+  "revision": "8e417b1a6c4d9250e38edc0fb487cbcca2edde5137aec43ba960b8e36c50a267",
+  "descriptorCount": 31110,
+  "vocabularySha256": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e",
+  "limit": 24,
+  "bucketSize": 256,
+  "datedRecords": 39994076,
+  "descriptorsWithRecords": 30768,
+  "nonzeroPairs": 51128229,
+  "exportedDirectedEdges": 737032,
+  "shards": 388,
+  "shardBytes": 3340341
+}

@@ -6,6 +6,7 @@ import { ScienceMap } from "./ScienceMap";
 import { ScienceMap3D } from "./ScienceMap3D";
 import type { ScienceGraph } from "../lib/science-data";
 import type { MapCommand } from "../lib/map-navigation";
+import { searchMesh } from "../lib/mesh-search";
 import { meshVocabulary } from "../lib/bundled-articles";
 import { measureMap, suggestMap } from "../lib/pubmed-map.functions";
 import seed from "../lib/pubmed-map.json";
@@ -22,7 +23,7 @@ export function PubmedMap() {
   const fmt = (n: number) => n.toLocaleString(en ? "en-US" : "pt-BR");
   const { theme, accent } = useTheme();
   const { data: vocab, isError } = useQuery({
-    queryKey: ["live-vocabulary"],
+    queryKey: ["mesh-vocabulary"],
     queryFn: meshVocabulary,
     staleTime: Infinity,
   });
@@ -45,24 +46,15 @@ export function PubmedMap() {
     [],
   );
   const dict = useMemo(() => new Map(vocab?.descriptors.map((d) => [d[1], d])), [vocab]);
-  const match = typed.trim().toLowerCase();
-  const suggestions = useMemo(
-    () =>
-      match
-        ? vocab?.descriptors
-            .filter(
-              ([id, label]) => label.toLowerCase().includes(match) || id.toLowerCase() === match,
-            )
-            .slice(0, 18)
-        : [],
-    [match, vocab],
+  const hits = useMemo(
+    () => draft.field === "mesh" && vocab ? searchMesh(vocab.descriptors, typed) : [],
+    [typed, vocab, draft.field],
   );
-  const label =
-    draft.field === "text"
-      ? typed.trim()
-      : vocab?.descriptors.find(
-          ([id, l]) => id.toLowerCase() === match || l.toLowerCase() === match,
-        )?.[1];
+  const suggestions = hits.slice(0, 18);
+  const exact = hits.filter((item) => item.score <= 1);
+  const label = draft.field === "text" ? typed.trim()
+    : exact.find((item) => item.score === 0 && item.descriptor[1] === typed.trim())?.descriptor[1]
+      ?? (exact.length === 1 ? exact[0]!.descriptor[1] : undefined);
   const changed = JSON.stringify(scope) !== JSON.stringify(draft);
   const invalid =
     [draft.from, draft.to].some(
@@ -189,9 +181,10 @@ export function PubmedMap() {
               {coverage.all.at.slice(0, 10)} · {t("subgrafo sob demanda", "on-demand subgraph")}
             </p>
           </div>
-          <a className="text-sm text-primary underline" href="/?dataset=archive">
-            {t("Mapas históricos", "Historical maps")}
-          </a>
+          <nav className="flex gap-4 text-sm text-primary">
+            <a className="underline" href="/?dataset=archive">{t("Mapas históricos", "Historical maps")}</a>
+            <a className="underline" href="/?dataset=mesh">{t("Vizinhanças MeSH", "MeSH neighborhoods")}</a>
+          </nav>
         </header>
         <div className="grid gap-3 xl:grid-cols-[280px_minmax(0,1fr)_305px]">
           <section className={card}>
@@ -240,7 +233,7 @@ export function PubmedMap() {
                 className={control + " w-full"}
                 placeholder={
                   draft.field === "mesh"
-                    ? t("Nome MeSH ou ID", "MeSH name or ID")
+                    ? t("Nome MeSH, sinônimo ou ID", "MeSH name, synonym, or ID")
                     : t("Palavra ou expressão", "Word or phrase")
                 }
                 maxLength={200}
@@ -249,10 +242,8 @@ export function PubmedMap() {
                 list="map-descriptors"
               />
               <datalist id="map-descriptors">
-                {suggestions?.map(([id, l]) => (
-                  <option key={id} value={l}>
-                    {id}
-                  </option>
+                {suggestions.map(({ descriptor: [id, label], matchedTerm }) => (
+                  <option key={id} value={label}>{matchedTerm ?? id}</option>
                 ))}
               </datalist>
               {isError && (

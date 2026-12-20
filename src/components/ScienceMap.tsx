@@ -24,6 +24,7 @@ interface Props {
   command?: MapCommand;
   tool?: MapTool;
   onHover?: (node: number | null) => void;
+  nodeCountLabel?: (node: number) => string;
   graph: ScienceGraph;
   layout: "force" | "hierarchy";
   highlight?: MapHighlight | null;
@@ -43,6 +44,7 @@ export function ScienceMap({
   command,
   tool = "navigate",
   onHover,
+  nodeCountLabel,
   graph,
   layout,
   highlight,
@@ -543,7 +545,9 @@ export function ScienceMap({
                 <Localized value={graph.nodes[hover.i]!.deg} />
                 <Localized value={" conexões · "} />
                 <Localized value={graph.nodes[hover.i]!.pubs} />
-                <Localized value={" artigos · ramo"} />
+                {nodeCountLabel
+                  ? <>{" "}{nodeCountLabel(hover.i)}{" · "}<Localized value={"ramo"} /></>
+                  : <Localized value={" artigos · ramo"} />}
                 <Localized value={" "} />
                 <Localized value={graph.nodes[hover.i]!.cat} />
                 <Localized

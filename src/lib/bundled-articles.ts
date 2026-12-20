@@ -27,8 +27,8 @@ export type MeshVocabulary = {
 let pending: Promise<BundledCorpus> | undefined;
 let vocabularyPending: Promise<MeshVocabulary> | undefined;
 
-async function compressedJson<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+export async function compressedJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(path, signal ? { signal } : undefined);
   if (!response.ok || !response.body) throw new Error(`Não foi possível carregar ${path}.`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const decoded =
