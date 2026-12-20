@@ -30,6 +30,7 @@ export interface ScienceGraph {
   meta: {
     source: string;
     demo?: boolean;
+    expandedOverview?: boolean;
     cutoff_year: number;
     corpus_max_year: number;
     n_nodes: number;

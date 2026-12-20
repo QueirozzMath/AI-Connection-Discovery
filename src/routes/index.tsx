@@ -11,6 +11,9 @@ import { BookOpen, Boxes, Network, Search, Sparkles, Target, Zap } from "lucide-
 
 import { ScienceMap, type MapHighlight } from "@/components/ScienceMap";
 import { useMapLayout } from "@/hooks/use-map-layout";
+import { loadMeshOverview } from "@/lib/mesh-overview";
+import { meshVocabulary } from "@/lib/bundled-articles";
+import { searchMesh } from "@/lib/mesh-search";
 import {
   categoryCoverage,
   mapSearchIndex,
@@ -77,7 +80,9 @@ export const Route = createFileRoute("/")({
     from: Number.isInteger(Number(search.from)) ? Number(search.from) : undefined,
     to: Number.isInteger(Number(search.to)) ? Number(search.to) : undefined,
     mesh: typeof search.mesh === "string" && /^D\d{6,9}$/i.test(search.mesh) ? search.mesh.toUpperCase() : undefined,
-    dataset: search.dataset === "mesh" ? ("mesh" as const) : search.dataset === "pubmed" ? ("pubmed" as const) : search.dataset === "snapshot" ? ("snapshot" as const) : search.dataset === "archive" ? ("archive" as const) : ("annual" as const),
+    dataset: search.dataset === "mesh" || search.dataset === "pubmed" ||
+      search.dataset === "snapshot" || search.dataset === "annual"
+      ? search.dataset : ("archive" as const),
     op: search.op === "and" ? ("and" as const) : ("or" as const),
     view:
       search.view === "articles"
@@ -170,12 +175,15 @@ function HistoricalMap() {
     ),
   );
   const annual = !!catalog && search.dataset !== "snapshot";
+  const waitingForEngine = search.dataset === "annual" && catalogQuery.isPending;
   const actualStart = archive ? archivePeriod.start : start;
   const actualEnd = archive ? archivePeriod.end : end;
+  const completeOverview = archive && archivePeriod === archivePeriods[0] && archiveCatalog.baselineComplete;
   const periodQuery = useQuery({
-    queryKey: ["map-period", archive ? "archive" : "live", catalog?.revision, actualStart, actualEnd],
-    queryFn: () => archive ? loadArchiveGraph(archivePeriod) : mapPeriodGraph({ data: { start: actualStart, end: actualEnd } }),
-    enabled: annual,
+    queryKey: ["map-period", completeOverview ? "mesh-overview" : archive ? "archive" : "live", catalog?.revision, actualStart, actualEnd],
+    queryFn: ({ signal }) => completeOverview ? loadMeshOverview(archivePeriod, archiveCatalog, signal)
+      : archive ? loadArchiveGraph(archivePeriod) : mapPeriodGraph({ data: { start: actualStart, end: actualEnd } }),
+    enabled: annual && !waitingForEngine,
     staleTime: Infinity,
     retry: 1,
   });
@@ -184,7 +192,7 @@ function HistoricalMap() {
   const setCutoff = (year: number) => {
     void navigate({ search: (previous) => ({ ...previous, year }), replace: true });
   };
-  if (catalogQuery.isPending || (annual && periodQuery.isPending))
+  if (waitingForEngine || (annual && periodQuery.isPending))
     return (
       <div role="status" className="p-8 text-muted-foreground">
         <Localized value={" Consultando o período e seus agregados… "} />
@@ -369,12 +377,13 @@ function MapForCutoff({
     setCommand((previous) => ({ action, sequence: previous.sequence + 1 }));
   };
   const [showEdges, setShowEdges] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(!graph.meta.expandedOverview);
   useEffect(() => {
     try {
-      setAutoRotate(localStorage.getItem("discovery-3d-rotation-v1") !== "off");
+      const saved = localStorage.getItem("discovery-3d-rotation-v1");
+      setAutoRotate(saved ? saved === "on" : !graph.meta.expandedOverview);
     } catch {}
-  }, []);
+  }, [graph.meta.expandedOverview]);
   const chooseAutoRotate = (enabled: boolean) => {
     setAutoRotate(enabled);
     try {
@@ -399,12 +408,25 @@ function MapForCutoff({
   );
 
   const searchIndex = useMemo(() => mapSearchIndex(graph), [graph]);
-  const coverage = useMemo(() => categoryCoverage(graph), [graph]);
-  const baseMatches = useMemo(
-    () =>
-      selectMapNodes(graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage),
-    [graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage],
-  );
+  const needsCoverage = search.op === "and" && selectedCategories.length > 0;
+  const coverage = useMemo(() => needsCoverage ? categoryCoverage(graph) : undefined, [graph, needsCoverage]);
+  const vocabulary = useQuery({
+    queryKey: ["mesh-vocabulary"],
+    queryFn: meshVocabulary,
+    enabled: Boolean(graph.meta.expandedOverview && deferredQuery.trim()),
+    staleTime: Infinity,
+  });
+  const baseMatches = useMemo(() => {
+    const direct = selectMapNodes(graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage);
+    if (!graph.meta.expandedOverview || !vocabulary.data || !deferredQuery.trim()) return direct;
+    const ids = new Set(searchMesh(vocabulary.data.descriptors, deferredQuery).map(({ descriptor }) => descriptor[0]));
+    const allowed = selectMapNodes(graph, searchIndex, "", selectedCategories, search.op, coverage);
+    const merged = new Set(direct ?? []);
+    graph.nodes.forEach(({ id }, index) => {
+      if (ids.has(id) && (!allowed || allowed.has(index))) merged.add(index);
+    });
+    return merged;
+  }, [graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage, vocabulary.data]);
   const keywordMatches = useMemo(
     () => selectMapNodes(graph, searchIndex, "", selectedCategories, search.op, coverage),
     [graph, searchIndex, selectedCategories, search.op, coverage],
@@ -419,14 +441,15 @@ function MapForCutoff({
     }
     return new Set([...neighbourhood].filter((i) => !baseMatches || baseMatches.has(i)));
   }, [mode, seeds, baseMatches, graph]);
+  const needsAdjacency = !temporal || selected !== null;
   const adj = useMemo(
     () =>
-      buildAdjacency(
+      !needsAdjacency ? null : buildAdjacency(
         matches
           ? { ...graph, edges: graph.edges.filter(([a, b]) => matches.has(a) && matches.has(b)) }
           : graph,
       ),
-    [graph, matches],
+    [graph, matches, needsAdjacency],
   );
   const activeSeeds = useMemo(
     () => seeds.filter((i) => !matches || matches.has(i)),
@@ -471,7 +494,7 @@ function MapForCutoff({
   );
 
   const runDiscovery = () => {
-    if (temporal) return;
+    if (!adj) return;
     setBusy(true);
     setTimeout(() => {
       const res = discover(graph, adj, {
@@ -535,7 +558,7 @@ function MapForCutoff({
                 <Localized value={catalog.source} />
                 {" · "}
                 <Localized value={catalog.evidenceArticles ?? 0} />
-                <Localized value={" resumos elegíveis no corpus completo desta importação"} />
+                {_uiLanguage === "en" ? " PMIDs met the abstract screening criteria at ingestion" : " PMIDs passaram pela triagem de resumo na ingestão"}
               </p>
             )}
           </div>
@@ -574,9 +597,17 @@ function MapForCutoff({
               <label className="block text-sm" htmlFor="historical-period">{_uiLanguage === "en" ? "Audited period" : "Período auditado"}</label>
               <select id="historical-period" className="w-full rounded border border-border bg-background p-2 text-sm" value={start + ":" + end}
                 onChange={(event) => { const [from,to] = event.currentTarget.value.split(":").map(Number); void navigate({ search: prev => ({...prev, from, to}), replace: true }); }}>
-                {archivePeriods.map(p => <option key={p.file} value={p.start+":"+p.end}>{p.start}–{p.end} · {num(p.records)}</option>)}
+                {archivePeriods.map((p, i) => <option key={p.file} value={p.start+":"+p.end}>
+                  {i === 0 ? (_uiLanguage === "en" ? "Full overview" : "Visão geral completa") + " · " : ""}
+                  {p.start}–{p.end} · {num(p.records)}
+                </option>)}
               </select>
               <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "The atlas aggregates MeSH co-occurrences across the selected baseline period." : "O atlas agrega coocorrências MeSH no período selecionado da edição anual."}</p>
+              {graph.meta.expandedOverview && <p className="text-xs text-muted-foreground">
+                {_uiLanguage === "en"
+                  ? "This overview shows all MeSH 2026 descriptors and a selection of measured co-occurrences. Open a descriptor’s neighborhood for more links."
+                  : "A visão geral mostra todos os descritores MeSH 2026 e uma seleção de coocorrências medidas. Abra a vizinhança de um descritor para ver mais conexões."}
+              </p>}
               {graph.nodes.length === 0 && <p role="status" className="text-sm text-muted-foreground">
                 {_uiLanguage === "en" ? "The baseline records in this interval have no MeSH descriptors." : "Os registros desta edição nesse intervalo não têm descritores MeSH."}
               </p>}
@@ -1457,12 +1488,12 @@ function MapForCutoff({
                                 <details className="mt-3 text-xs" open>
                                   <summary className="cursor-pointer font-medium">
                                     <Localized value={" Conceitos conectados ("} />
-                                    <Localized value={adj.map[selected]?.size ?? 0} />
+                                    <Localized value={adj?.map[selected]?.size ?? 0} />
                                     <Localized value={") "} />
                                   </summary>
                                   <ul className="mt-2 max-h-48 space-y-1 overflow-auto">
                                     <Localized
-                                      value={[...(adj.map[selected] ?? new Map<number, number>())]
+                                      value={[...(adj?.map[selected] ?? new Map<number, number>())]
                                         .sort((a, b) => b[1] - a[1])
                                         .map(([i, weight]) => (
                                           <li key={graph.nodes[i]!.id}>

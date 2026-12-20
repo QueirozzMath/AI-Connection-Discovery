@@ -1,0 +1,12 @@
+{
+  "revision": "8e417b1a6c4d9250e38edc0fb487cbcca2edde5137aec43ba960b8e36c50a267",
+  "records": 39994076,
+  "nodes": 31110,
+  "edges": 37325,
+  "linkedDescriptors": 30768,
+  "descriptorsWithRecords": 30768,
+  "bytes": 368341,
+  "sha256": "08af1e49d1c24bcaa5596c142098d9ab2686ae0d48a2045835d3f6b546724cee",
+  "edgePolicy": "Annual atlas edges plus one cosine-normalized link per descriptor from its up to 24 most frequent neighbors",
+  "vocabularySha256": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e"
+}

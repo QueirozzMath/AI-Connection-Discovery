@@ -4,6 +4,8 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { CheckCircle2, Database, HardDrive, Network, Search, Clock, AlertCircle, ExternalLink } from "lucide-react";
 import status from "@/lib/research-progress.json";
 import { archiveAudit, archiveCatalog } from "@/lib/archive-atlas";
+import overviewAudit from "@/lib/mesh-overview.audit.json";
+import { neighborhoodManifest } from "@/lib/mesh-neighborhood";
 
 export const Route = createFileRoute("/progress")({
   head: () => ({ meta: [{ title: "Progresso da pesquisa | AI Connection Discovery" }] }),
@@ -38,10 +40,10 @@ function ProgressPage() {
   const baselineComplete = archiveAudit ? archiveCatalog.baselineComplete === true : status.baselineComplete;
   const revision = archiveAudit ? archiveCatalog.revision : status.revision;
   const metrics = archiveAudit ? [
-    { label: tr("PMIDs elegíveis pelo resumo", "Abstract-eligible PMIDs"), value: fmt(archiveCatalog.evidenceArticles ?? 0), Icon: Search },
+    { label: tr("PMIDs que passaram pela triagem de resumo", "PMIDs that passed abstract screening"), value: fmt(archiveCatalog.evidenceArticles ?? 0), Icon: Search },
     { label: tr("Vínculos artigo–MeSH", "Article–MeSH links"), value: fmt(archiveAudit.meshAssociations), Icon: Network },
     { label: tr("Projeção local compacta", "Compact local projection"), value: gib(archiveAudit.projectionBytes), Icon: HardDrive },
-    { label: tr("Atlas publicado", "Published atlas"), value: fmt(archiveAudit.publishedBytes / 1024 ** 2, 2) + " MiB", Icon: Database },
+    { label: tr("Dados do atlas e vizinhanças", "Atlas and neighborhood data"), value: fmt((archiveAudit.publishedBytes + overviewAudit.bytes + neighborhoodManifest.shardBytes) / 1024 ** 2, 2) + " MiB", Icon: Database },
   ] : [
     { label: tr("Registros únicos", "Unique records"), value: fmt(status.records), Icon: Database },
     { label: tr("Resumos indexados", "Indexed abstracts"), value: fmt(status.eligible), Icon: Search },
@@ -81,6 +83,12 @@ function ProgressPage() {
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map(({label,value,Icon}) => <div key={label} className="min-w-0 rounded-lg border border-border bg-background/30 p-3 sm:p-4"><Icon className="mb-3 size-5 text-muted-foreground" /><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 break-words text-lg sm:text-2xl font-semibold tabular-nums">{value}</p></div>)}
         </div>
+        {archiveAudit && <p className="mt-4 text-sm text-muted-foreground">
+          {tr(
+            "Durante a ingestão, cada PMID com ano válido, resumo normalizado de pelo menos 80 caracteres e sem sinal de retratação recebeu uma marca de elegibilidade. A projeção compacta conserva essa marca. Os agentes recuperam títulos e resumos sob demanda no PubMed ou no motor de busca conectado.",
+            "During ingestion, each PMID with a valid year, a normalized abstract of at least 80 characters, and no detected retraction flag was marked eligible. The compact projection retains that flag. Agents fetch titles and abstracts on demand from PubMed or the connected search engine."
+          )}
+        </p>}
       </section>
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-lg font-semibold flex items-center gap-2"><AlertCircle className="size-5 text-muted-foreground" />{tr("Corpus do site versus corpus de pesquisa", "Site corpus vs. research corpus")}</h2>
@@ -103,7 +111,7 @@ function ProgressPage() {
           <h2 className="text-lg font-semibold">{tr("Desempenho operacional", "Operational performance")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{tr("Corpus auditado de 5,01 milhões · executor Linux", "Audited 5.01-million corpus · Linux executor")}</p>
           <dl className="mt-4 divide-y divide-border text-sm">
-            {[["BM25", status.queries.lexical.medianSeconds],["LSA",status.queries.semantic.medianSeconds],[tr("Híbrida","Hybrid"),status.queries.hybrid.medianSeconds],[tr("Atlas (1.200 nós)", "Atlas (1,200 nodes)"),status.graph.seconds]].map(([label,s]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-mono tabular-nums">{fmt(Number(s),2)} s</dd></div>)}
+            {[["BM25", status.queries.lexical.medianSeconds],["LSA",status.queries.semantic.medianSeconds],[tr("Híbrida","Hybrid"),status.queries.hybrid.medianSeconds],[tr("Grafo do teste (1.200 nós)", "Benchmark graph (1,200 nodes)"),status.graph.seconds]].map(([label,s]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-mono tabular-nums">{fmt(Number(s),2)} s</dd></div>)}
             <div className="flex justify-between gap-3 py-3"><dt>{tr("Pico de RAM do indexador", "Indexer peak RAM")}</dt><dd className="font-mono">{fmt(status.indexPeakRssMiB/1024,2)} GiB</dd></div>
           </dl>
           <p className="mt-2 text-sm text-muted-foreground">{tr("Medições de infraestrutura, não evidência de novidade científica. Não foram medidas no MacBook.", "Infrastructure measurements, not evidence of scientific novelty. Not measured on the MacBook.")}</p>

@@ -529,6 +529,11 @@ function HypothesesPage() {
             value={": cada agente vê apenas artigos reais do PubMed publicados até esse ano. "}
           />
         </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {_uiLanguage === "en"
+            ? "Agents retrieve titles and abstracts for selected PMIDs from PubMed. The graph guides the literature search. Full text is outside this retrieval workflow."
+            : "Os agentes consultam o PubMed para recuperar títulos e resumos dos PMIDs selecionados. O grafo orienta a busca bibliográfica. O texto integral fica fora dessa consulta padrão."}
+        </p>
         <Select
           value={String(cutoff)}
           onValueChange={(value) =>

@@ -111,12 +111,13 @@ export function ScienceMap({
     ctx.clearRect(0, 0, w, h);
 
     const v = viewRef.current;
+    const dense = graph.meta.expandedOverview === true;
     const px = (i: number) => X(i) * v.scale + v.tx + w / 2;
     const py = (i: number) => Y(i) * v.scale + v.ty + h / 2;
 
     if (showEdges) {
-      const limit = Math.min(visibleEdges.length, v.scale > 12 ? 25000 : 15000);
-      ctx.lineWidth = graph.meta?.source === "PubMed" ? 1 : 0.5;
+      const limit = dense ? visibleEdges.length : Math.min(visibleEdges.length, v.scale > 12 ? 25000 : 15000);
+      ctx.lineWidth = dense ? 0.38 : graph.meta?.source === "PubMed" ? 1 : 0.5;
       ctx.strokeStyle =
         theme === "light"
           ? selected == null
@@ -130,8 +131,11 @@ export function ScienceMap({
       for (let e = 0; e < limit; e++) {
         const [a, b] = visibleEdges[e]!;
         if (matches && (!matches.has(a) || !matches.has(b))) continue;
-        ctx.moveTo(px(a), py(a));
-        ctx.lineTo(px(b), py(b));
+        const ax = px(a), ay = py(a), bx = px(b), by = py(b);
+        if ((ax < 0 && bx < 0) || (ax > w && bx > w) ||
+            (ay < 0 && by < 0) || (ay > h && by > h)) continue;
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
       }
       ctx.stroke();
     }
@@ -157,10 +161,9 @@ export function ScienceMap({
       const cx = px(i);
       const cy = py(i);
       if (cx < -20 || cy < -20 || cx > w + 20 || cy > h + 20) continue;
-      const r = Math.max(
-        1.1,
-        Math.min(9, 1 + Math.log1p(n.pubs) * 0.65) * 0.7 * Math.min(2.4, v.scale / 3),
-      );
+      const r = dense
+        ? Math.max(0.55, Math.min(3, 0.6 + Math.log1p(n.pubs) * Math.min(1.5, v.scale) * 0.12))
+        : Math.max(1.1, Math.min(9, 1 + Math.log1p(n.pubs) * 0.65) * 0.7 * Math.min(2.4, v.scale / 3));
 
       let alpha = 0.85;
       let color = catColor(n.cat);
@@ -178,7 +181,11 @@ export function ScienceMap({
       ctx.globalAlpha = alpha;
       if (colorMode === "growth" && (n.growthAvailable === false || !Number.isFinite(n.growth)))
         color = "#9aa4b8";
-      ctx.fillStyle = color;
+      ctx.fillStyle = dense && !n.pubs ? "#8a95a6" : color;
+      if (dense && r < 2 && i !== selected && !seeds?.has(i)) {
+        ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+        continue;
+      }
       ctx.beginPath();
       ctx.arc(cx, cy, seeds?.has(i) ? r + 2.5 : r, 0, Math.PI * 2);
       ctx.fill();
@@ -497,7 +504,8 @@ export function ScienceMap({
         publishHover(null);
       }}
     >
-      <canvas ref={canvasRef} className="h-full w-full" />
+      <canvas ref={canvasRef} className="h-full w-full"
+        aria-label={_uiLanguage === "en" ? `2D map · ${graph.nodes.length} descriptors` : `Mapa 2D · ${graph.nodes.length} descritores`} />
       <Localized
         value={
           region && (
