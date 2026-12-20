@@ -1,0 +1,261 @@
+{
+  "revision": "8e417b1a6c4d9250e38edc0fb487cbcca2edde5137aec43ba960b8e36c50a267",
+  "edition": 2026,
+  "bucketSize": 128,
+  "descriptorCount": 31110,
+  "periods": [
+    {
+      "start": 1800,
+      "end": 1809,
+      "records": 3064,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "04c372fea46799d9318ace252606a4972de35c5345cfde2c8dce94cf0b5988d7",
+      "rowBytes": 0
+    },
+    {
+      "start": 1810,
+      "end": 1819,
+      "records": 2731,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "0ca01cfd249318d4c2c7ab257528a0aa268562c4dc14ff63d68395c299bc8e86",
+      "rowBytes": 0
+    },
+    {
+      "start": 1820,
+      "end": 1829,
+      "records": 3376,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "b9fa79a8d2f8da8518f98393028318800d432562994497d1cf56e50e2ee4d00e",
+      "rowBytes": 0
+    },
+    {
+      "start": 1830,
+      "end": 1839,
+      "records": 4084,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "d7266c23cfb324ebc1b097c240d3dc9ebc0213625426a5cd1a19eb3a25f5cb63",
+      "rowBytes": 0
+    },
+    {
+      "start": 1840,
+      "end": 1849,
+      "records": 13213,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "f3e671dcc62efd64aba84c7267720d02a07dac9c0bd4270ce8fb1807412d467b",
+      "rowBytes": 0
+    },
+    {
+      "start": 1850,
+      "end": 1859,
+      "records": 15704,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "cc61de92136a2a11a1193a390a8a354905fbb628620152f0d1a96f2c8be18fcd",
+      "rowBytes": 0
+    },
+    {
+      "start": 1860,
+      "end": 1869,
+      "records": 15627,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "db253ae3fd05cdc6142c507a75249389131f17ca64654495aa3e57f152693343",
+      "rowBytes": 0
+    },
+    {
+      "start": 1870,
+      "end": 1879,
+      "records": 24431,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "48cf50fc3878cfe376242005001060dd647f3515c31f9c4bc0a6df52ae5a9e61",
+      "rowBytes": 0
+    },
+    {
+      "start": 1880,
+      "end": 1889,
+      "records": 36435,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 146,
+      "sha256": "c3fa7f86d7516871239230003bd074ef92fef01da3eb639de8074f392a03a880",
+      "rowBytes": 0
+    },
+    {
+      "start": 1890,
+      "end": 1899,
+      "records": 45199,
+      "nodes": 0,
+      "edges": 0,
+      "previewEdges": 0,
+      "bytes": 145,
+      "sha256": "0bf7cfee85badbb4f6849506948bfc565a0de49646151f3073cde1cda8336eda",
+      "rowBytes": 0
+    },
+    {
+      "start": 1900,
+      "end": 1909,
+      "records": 43383,
+      "nodes": 30,
+      "edges": 253,
+      "previewEdges": 64,
+      "bytes": 546,
+      "sha256": "99e6690c87e1341320e131419eefb3abba230ea693ffc9b94fb62fa2fbcfb2f5",
+      "rowBytes": 3356
+    },
+    {
+      "start": 1910,
+      "end": 1919,
+      "records": 49855,
+      "nodes": 32,
+      "edges": 274,
+      "previewEdges": 70,
+      "bytes": 562,
+      "sha256": "8506e116e4525c9e95b95ac108938c2fd1213ac7c1b32ff70f47104b485a2d3b",
+      "rowBytes": 3852
+    },
+    {
+      "start": 1920,
+      "end": 1929,
+      "records": 50952,
+      "nodes": 80,
+      "edges": 712,
+      "previewEdges": 190,
+      "bytes": 1220,
+      "sha256": "2c6eefb26d4b88759314b873e32c8e074bd39625628702b1eaf55cf7123c6039",
+      "rowBytes": 8121
+    },
+    {
+      "start": 1930,
+      "end": 1939,
+      "records": 55846,
+      "nodes": 146,
+      "edges": 1874,
+      "previewEdges": 316,
+      "bytes": 2088,
+      "sha256": "52919c9f75efc9a942909e80d55515676bfb49b6a94d28e3a926c3df76efebab",
+      "rowBytes": 14853
+    },
+    {
+      "start": 1940,
+      "end": 1949,
+      "records": 296855,
+      "nodes": 12848,
+      "edges": 436999,
+      "previewEdges": 26943,
+      "bytes": 187524,
+      "sha256": "5403aaa2cdb0ba5ffb9afd590be8160fe39450fd3948ca5277480e4fe45b55cb",
+      "rowBytes": 1407613
+    },
+    {
+      "start": 1950,
+      "end": 1959,
+      "records": 1059203,
+      "nodes": 16781,
+      "edges": 1563665,
+      "previewEdges": 37068,
+      "bytes": 269226,
+      "sha256": "52c56a33681502b39abd7ab8309dcb7e31d4de76a9f7b373e9823e544310403d",
+      "rowBytes": 4455564
+    },
+    {
+      "start": 1960,
+      "end": 1969,
+      "records": 1634225,
+      "nodes": 18435,
+      "edges": 4840787,
+      "previewEdges": 41203,
+      "bytes": 310890,
+      "sha256": "8477ce5817e60d80b290f95ac972665794363cb6ba72869f55d479828a6d8b4a",
+      "rowBytes": 12246734
+    },
+    {
+      "start": 1970,
+      "end": 1979,
+      "records": 2458596,
+      "nodes": 16330,
+      "edges": 8353925,
+      "previewEdges": 36155,
+      "bytes": 291414,
+      "sha256": "7a1e06bcf91da83c8530aafd0dcaaef278fdf520b07522e3303a12107774a894",
+      "rowBytes": 20056553
+    },
+    {
+      "start": 1980,
+      "end": 1989,
+      "records": 3331309,
+      "nodes": 19095,
+      "edges": 9784833,
+      "previewEdges": 42347,
+      "bytes": 346187,
+      "sha256": "7c5758aa9a7bc8882ef17afbf104869facdb9ca8aeaee788d4a3326d9b461d87",
+      "rowBytes": 23679521
+    },
+    {
+      "start": 1990,
+      "end": 1999,
+      "records": 4440369,
+      "nodes": 23556,
+      "edges": 16311147,
+      "previewEdges": 53170,
+      "bytes": 439082,
+      "sha256": "9b42c1e993bab1b7aac26bb9bb77702cf56acfe491fc3ece6cd9cb208d54d761",
+      "rowBytes": 39043755
+    },
+    {
+      "start": 2000,
+      "end": 2009,
+      "records": 6428357,
+      "nodes": 27338,
+      "edges": 24262573,
+      "previewEdges": 62189,
+      "bytes": 520881,
+      "sha256": "ec84dfc42caa4f61c1252cb18eeff3aaa848a1f5ba638f30a44b3cd6fbc7bdba",
+      "rowBytes": 57644943
+    },
+    {
+      "start": 2010,
+      "end": 2019,
+      "records": 10415603,
+      "nodes": 29644,
+      "edges": 29064448,
+      "previewEdges": 67738,
+      "bytes": 573478,
+      "sha256": "e4d6d9c8d426d86698f2b6af110fdcc9a6b4fdf38ddb914eb3470c98261a4e52",
+      "rowBytes": 69181773
+    },
+    {
+      "start": 2020,
+      "end": 2027,
+      "records": 9565659,
+      "nodes": 30076,
+      "edges": 16395491,
+      "previewEdges": 67375,
+      "bytes": 553805,
+      "sha256": "1351cd27f3dc9671b828ffc6c7f52b6e16c8d4daa02b3a4615fbf191824bb837",
+      "rowBytes": 41017405
+    }
+  ]
+}
