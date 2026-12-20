@@ -9,6 +9,7 @@ export interface MapCatalog {
   records?: number;
   evidenceArticles?: number;
   baselineComplete?: boolean;
+  edition?: number;
   baselineBatches?: number;
   expectedBaselineBatches?: number | null;
   temporalBasis?: string;

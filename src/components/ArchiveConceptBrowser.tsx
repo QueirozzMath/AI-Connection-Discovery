@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useQuery } from "@tanstack/react-query";
-import { getArchivePeriod, loadArchiveExamples } from "@/lib/archive-atlas";
+import { archiveCatalog, getArchivePeriod, loadArchiveExamples } from "@/lib/archive-atlas";
 import type { ScienceGraph } from "@/lib/science-data";
 
 export function ArchiveConceptBrowser({graph, matches, onSelect}: {graph: ScienceGraph; matches: Set<number> | null; onSelect: (id: string) => void}) {
@@ -27,7 +27,7 @@ export function ArchiveArticleNotice({graph, selectedIds,start,end}: {graph:Scie
  const en=useLanguage().language==="en";
  const node=selectedIds.length===1 ? graph.nodes.find(n=>n.id===selectedIds[0]) : undefined;
  const period = getArchivePeriod(start,end);
- const examples = useQuery({queryKey:["archive-examples",period.file], queryFn:()=>loadArchiveExamples(period),enabled:!!node,staleTime:Infinity});
+ const examples = useQuery({queryKey:["archive-examples",archiveCatalog.revision,period.file], queryFn:()=>loadArchiveExamples(period),enabled:!!node,staleTime:Infinity});
  const exampleIds = node ? examples.data?.byConcept[node.id] ?? [] : [];
  const query=node? `"${node.label}"[MeSH Terms] AND (${start}:${end}[dp])` : "";
  return <div className="space-y-2 rounded-lg border border-border p-3 text-sm">

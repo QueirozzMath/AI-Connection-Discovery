@@ -546,7 +546,12 @@ function MapForCutoff({
                 void navigate({ search: previous => ({ ...previous, dataset, from: undefined, to: undefined, year: undefined, q: "", cats: "" }), replace: true });
               }}>
               <option value="pubmed">PubMed · NCBI</option>
-              <option value="archive">{_uiLanguage === "en" ? "Historical corpus" : "Corpus histórico"} · {num(archiveCatalog.records ?? archiveCatalog.articles)}</option>
+              <option value="archive">
+                {archiveCatalog.baselineComplete
+                  ? (_uiLanguage === "en" ? "Full annual PubMed atlas" : "Atlas anual completo do PubMed")
+                  : (_uiLanguage === "en" ? "Historical corpus" : "Corpus histórico")}
+                {" · "}{num(archiveCatalog.records ?? archiveCatalog.articles)}
+              </option>
               <option value="snapshot">{_uiLanguage === "en" ? "Recent sample · validated cutoffs" : "Amostra recente · recortes validados"}</option>
               {liveAvailable && <option value="annual">{_uiLanguage === "en" ? "Connected engine · dynamic" : "Motor conectado · dinâmico"}</option>}
             </select>

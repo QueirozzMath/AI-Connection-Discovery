@@ -10,7 +10,8 @@ export function getArchivePeriod(start?: number, end?: number): ArchivePeriod {
   return archivePeriods.find(p => p.start === start && p.end === end) ?? archivePeriods[0]!;
 }
 async function readArchive(file: string): Promise<unknown> {
-  const response = await fetch("/data/archive/" + file);
+  const revision = encodeURIComponent(archiveCatalog.revision);
+  const response = await fetch(`/data/archive/${file}?revision=${revision}`);
   if (!response.ok) throw Error("Archive graph unavailable");
   const bytes = new Uint8Array(await response.arrayBuffer());
   // Some hosts transparently decompress assets. Otherwise decompress locally.

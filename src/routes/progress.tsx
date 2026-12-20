@@ -35,6 +35,7 @@ function ProgressPage() {
   const batches = archiveAudit ? archiveCatalog.baselineBatches ?? 0 : status.baselineBatches;
   const expected = archiveAudit ? archiveCatalog.expectedBaselineBatches ?? status.baselineExpected : status.baselineExpected;
   const pct = 100 * batches / expected;
+  const baselineComplete = archiveAudit ? archiveCatalog.baselineComplete === true : status.baselineComplete;
   const revision = archiveAudit ? archiveCatalog.revision : status.revision;
   const metrics = archiveAudit ? [
     { label: tr("PMIDs elegíveis pelo resumo", "Abstract-eligible PMIDs"), value: fmt(archiveCatalog.evidenceArticles ?? 0), Icon: Search },
@@ -54,7 +55,8 @@ function ProgressPage() {
     [tr("5 milhões de registros · auditoria", "5 million records · audit"), true],
     [tr("Mapa agregado do corpus histórico", "Aggregated historical corpus map"), true],
     [tr("50% dos lotes oficiais no atlas", "50% of official batches in the atlas"), pct >= 50],
-    [tr("Baseline integral e atualizações oficiais", "Full baseline and official updates"), false],
+    [tr("Edição anual completa no atlas", "Complete annual baseline in the atlas"), baselineComplete],
+    [tr("Atualizações diárias oficiais", "Official daily updates"), false],
     [tr("Avaliação científica controlada e revisão humana", "Controlled scientific evaluation and human review"), false],
     [tr("Backend ampliado acessível publicamente", "Publicly accessible expanded backend"), false],
   ] as const;
@@ -70,7 +72,7 @@ function ProgressPage() {
       </header>
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap gap-4 justify-between items-start">
-          <div><p className="text-sm text-muted-foreground">{archiveAudit ? tr("Atlas MeSH · Baseline PubMed", "MeSH atlas · PubMed baseline") : tr("Corpus de pesquisa · executor Linux", "Research corpus · Linux executor")}</p><h2 className="mt-1 font-display text-4xl font-semibold tabular-nums">{fmt(records)}</h2><p className="mt-1 text-sm">{tr("PMIDs únicos", "Unique PMIDs")} · {firstYear}–{lastYear}</p></div>
+          <div><p className="text-sm text-muted-foreground">{archiveAudit ? tr("Atlas MeSH · Edição anual PubMed", "MeSH atlas · PubMed annual edition") + (archiveCatalog.edition ? ` ${archiveCatalog.edition}` : "") : tr("Corpus de pesquisa · executor Linux", "Research corpus · Linux executor")}</p><h2 className="mt-1 font-display text-4xl font-semibold tabular-nums">{fmt(records)}</h2><p className="mt-1 text-sm">{tr("PMIDs únicos", "Unique PMIDs")} · {firstYear}–{lastYear}</p></div>
           <span className="flex items-center gap-2 rounded-full border border-emerald-600/40 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4" />{tr("Auditoria aprovada", "Audit passed")}</span>
         </div>
         <div className="mt-5 flex justify-between gap-3 text-sm"><span>{tr("Lotes oficiais ingeridos", "Official batches ingested")}</span><strong className="tabular-nums">{fmt(batches)} / {fmt(expected)} · {fmt(pct, 1)}%</strong></div>
@@ -108,8 +110,11 @@ function ProgressPage() {
         </section>
         <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-lg font-semibold">{tr("Cobertura da edição anual", "Annual baseline coverage")}</h2>
+          {baselineComplete && <p className="mt-2 text-sm text-emerald-600 dark:text-emerald-400">
+            {tr("Todos os lotes da edição anual foram verificados.", "All annual baseline batches have been verified.")}
+          </p>}
           <dl className="mt-4 divide-y divide-border text-sm">
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Próximo lote", "Next batch")}</dt><dd className="font-mono">{batches < expected ? fmt(batches + 1) : "—"}</dd></div>
+            {!baselineComplete && <div className="flex justify-between gap-3 py-3"><dt>{tr("Próximo lote", "Next batch")}</dt><dd className="font-mono">{fmt(batches + 1)}</dd></div>}
             <div className="flex justify-between gap-3 py-3"><dt>{tr("Lotes restantes", "Remaining batches")}</dt><dd className="font-mono">{fmt(expected - batches)}</dd></div>
           </dl>
           {archiveAudit && <a className="text-sm text-primary underline underline-offset-4" href="/?dataset=archive">{tr("Explorar o atlas", "Explore the atlas")}</a>}
@@ -124,7 +129,9 @@ function ProgressPage() {
       <footer className="space-y-3 pb-5 text-sm text-muted-foreground">
         <p>{tr("Revisão auditada", "Audited revision")}: <code className="break-all">{revision}</code></p>
         <div className="flex flex-wrap gap-4">
-          {[[tr("Relatório de auditoria","Audit report"),"knowledge-engine/five-million-validation-notes.md"],[tr("Auditoria do atlas","Atlas audit"), archiveAudit ? "knowledge-engine/atlas-2026-50-percent.json" : "knowledge-engine/ten-million-capacity-2026-12-18.json"],[tr("Plano de pesquisa","Research roadmap"),"ROADMAP.md"]].map(([label,path]) => <a key={path} className="inline-flex items-center gap-1 text-primary underline underline-offset-4" href={repo+path} target="_blank" rel="noreferrer">{label}<ExternalLink className="size-3.5" /></a>)}
+          {[[tr("Relatório de auditoria","Audit report"),"knowledge-engine/five-million-validation-notes.md"],[tr("Auditoria do atlas","Atlas audit"), archiveAudit
+            ? (baselineComplete ? "knowledge-engine/atlas-2026-100-percent.json" : "knowledge-engine/atlas-2026-50-percent.json")
+            : "knowledge-engine/ten-million-capacity-2026-12-18.json"],[tr("Plano de pesquisa","Research roadmap"),"ROADMAP.md"]].map(([label,path]) => <a key={path} className="inline-flex items-center gap-1 text-primary underline underline-offset-4" href={repo+path} target="_blank" rel="noreferrer">{label}<ExternalLink className="size-3.5" /></a>)}
         </div>
       </footer>
     </main>
