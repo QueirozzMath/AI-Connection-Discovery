@@ -7,241 +7,33 @@
 \renewcommand{\tablename}{Tabela}
 \renewcommand{\refname}{Referências}
 \fi
-\definecolor{sea}{HTML}{00695F}
-\definecolor{ink}{HTML}{284963}
-\definecolor{rust}{HTML}{A04412}
-\icmltitlerunning{AI Connection Discovery}
+\definecolor{sea}{HTML}{00776C}
+\definecolor{ink}{HTML}{203C59}
+\definecolor{rust}{HTML}{B24B1A}
+\icmltitlerunning{\Lx{Como avaliar a busca de conexões na literatura}{Evaluating Knowledge Graphs for Literature Discovery}}
 \begin{document}
 \twocolumn[
-\icmltitle{\Lx{O que os grafos oferecem aos agentes científicos?\\Busca e verificação de conexões na literatura biomédica}{What Do Graphs Offer Scientific Agents?\\Finding and Checking Connections in Biomedical Literature}}
+\icmltitle{\Lx{Grafos de conhecimento encontram conexões específicas\texorpdfstring{\\}{ }ou apenas temas populares?}{Do Knowledge Graphs Find Specific Connections\texorpdfstring{\\}{ }or Just Popular Topics?}}
 \begin{icmlauthorlist}
-\icmlauthor{Anonymous Authors}{anon}
+\icmlauthor{Matheus Ramos de Oliveira Queiroz}{usp}
+\icmlauthor{Renato Vicente}{usp}
+\icmlauthor{Davi Bastos Costa}{uchicago}
 \end{icmlauthorlist}
-\icmlaffiliation{anon}{Anonymous Institution}
-\icmlcorrespondingauthor{Anonymous Author}{anonymous@example.org}
-\icmlkeywords{literature-based discovery, retrieval, scientific agents}
+\icmlaffiliation{usp}{University of São Paulo, São Paulo, Brazil}
+\icmlaffiliation{uchicago}{University of Chicago, Chicago, IL, USA}
+\icmlcorrespondingauthor{Matheus Ramos de Oliveira Queiroz}{mathqueiroz@usp.br}
+\icmlkeywords{literature-based discovery, link prediction, scientific agents, retrieval}
 \vskip 0.3in
 ]
 \printAffiliationsAndNotice{}
-\begin{abstract}
-\Lx{Uma conexão bibliográfica pode ser fácil de encontrar e difícil de interpretar. Estudamos como a estrutura do conhecimento afeta a exploração de literatura e a identificação de premissas por agentes de IA. Em 105.051 registros do PubMed, comparamos nomes, taxonomia e coindexação de descritores MeSH. Um escore que combina previsão, distância semântica, incerteza e suporte alcançou precisão média de 0,04555, contra 0,03773 para alocação de recursos em 12 amostras temporais sobrepostas. Uma regressão simples obteve mais acertos nas listas curtas. Em 48 tarefas pareadas com seis títulos, SmolLM2 e Qwen2.5 sempre escolheram a primeira alternativa, mesmo com ligações explícitas. Um controle semântico acertou 37 tarefas e uma regra de contagem resolveu todas. Os resultados favorecem separar a recuperação de caminhos da verificação das premissas antes de gerar hipóteses.}
-{A bibliographic connection can be easy to find and hard to interpret. We study how knowledge structure affects literature exploration and premise identification by AI agents. Using 105,051 PubMed records, we compare MeSH descriptor names, taxonomy and co-indexing. A score combining forecasts, semantic distance, uncertainty and support reached mean average precision of 0.04555 versus 0.03773 for resource allocation across 12 overlapping temporal samples. Simple regression recovered more shortlist hits. On 48 paired six-title tasks, SmolLM2 and Qwen2.5 always chose the first option even with explicit links. A semantic control solved 37 tasks and a counting rule solved all of them. These results favor separating path retrieval from premise verification before generating hypotheses.}
-\end{abstract}
-
-\section{\Lx{Introdução}{Introduction}}
-\Lx{Dois artigos sobre doenças distintas podem compartilhar um descritor como \emph{Humanos}. Um sistema que apresenta essa coincidência como explicação entrega ao pesquisador uma conexão verdadeira e pouco informativa. Eliminar todos os descritores frequentes também tem um custo. Eles podem ajudar a prever quais conceitos aparecerão juntos. Esse conflito motiva nossa pergunta sobre a contribuição da estrutura do conhecimento para agentes científicos.}
-{Two papers on different diseases may share a descriptor such as \emph{Humans}. A system presenting that coincidence as an explanation gives the researcher a true but uninformative connection. Removing all frequent descriptors also has a cost. They may help predict which concepts will appear together. This tension motivates our question about the contribution of knowledge structure to scientific agents.}
-
-\Lx{Distinguimos três usos do grafo. Na exploração, ele altera a lista de pares examinados. No raciocínio, um caminho explicita a premissa que conecta duas literaturas. Na validação, seus artigos permitem verificar a premissa e procurar explicações alternativas. Medimos diretamente a exploração e a recuperação das premissas. Testamos ainda se dois modelos locais reconhecem a premissa correta e propomos uma avaliação independente da utilidade das hipóteses.}
-{We distinguish three uses of a graph. During exploration it changes the shortlist of pairs. During reasoning a path makes the premise connecting two literatures explicit. During validation its papers allow a reader to check that premise and seek alternative explanations. We directly measure exploration and premise retrieval. We also test whether two local models recognize the correct premise and propose independent evaluation of hypothesis utility.}
-
-\begin{figure*}[t]
-\centering
-\begin{tikzpicture}[font=\small\sffamily,box/.style={draw=#1,rounded corners=3pt,fill=#1!5,align=center,minimum height=9mm,text width=61mm},arr/.style={-{Stealth},thick,ink}]
-\node[box=ink] (p) at (0,0) {\Lx{Literatura até o corte}{Literature through cutoff} $\cdot$ PubMed};
-\node[box=ink] (t) at (-3.6,-1.45) {\textbf{\Lx{Busca textual}{Text retrieval}}\\\Lx{Similaridade entre títulos}{Title similarity}};
-\node[box=sea] (g) at (3.6,-1.45) {\textbf{\Lx{Busca por grafo}{Graph retrieval}}\\MeSH $\quad A\!-\!B\!-\!C$};
-\node[box=sea] (d) at (0,-2.95) {\Lx{Seis artigos por tarefa e política}{Six papers per task and policy}};
-\node[box=rust,dashed,text width=94mm] (a) at (0,-4.45) {\Lx{Agentes: formulação, crítica e planejamento}{Agents: formulation, critique and planning}};
-\node[box=rust,dashed,text width=120mm] (r) at (0,-5.8) {\Lx{Avaliação cega de novidade, fundamentação e testabilidade}{Blinded review of novelty, grounding and testability}};
-\foreach \i in {t,g}{\draw[arr] (p) -- (\i);\draw[arr] (\i) -- (d);}
-\draw[arr,dashed] (d)--(a);\draw[arr,dashed] (a)--(r);
-\end{tikzpicture}
-\caption{\Lx{Onde o grafo pode mudar uma decisão. Linhas contínuas indicam experimentos executados. Linhas tracejadas indicam a geração de hipóteses e a avaliação humana propostas. O teste de leitura de ligações usa os seis artigos. Cada política produz seu próprio conjunto de artigos.}{Where a graph can change a decision. Solid lines indicate completed experiments. Dashed lines mark proposed hypothesis generation and expert review. The link-reading experiment uses the six papers. Each policy produces its own set of papers.}}
-\end{figure*}
-
-\section{\Lx{Trabalhos relacionados}{Related work}}
-\Lx{O modelo de literatura desconexa de \citet{swanson1986} sugere procurar um termo intermediário entre dois assuntos. \citet{kastrin2016} estudaram a previsão de ligações em redes MeSH. A combinação de conhecimentos convencionais e atípicos também aparece em estudos sobre impacto científico \citep{uzzi2013}. Uma combinação rara pode refletir apenas cobertura insuficiente. Por isso, tratamos a ausência de uma aresta como uma propriedade da amostra.}
-{The disconnected literature model of \citet{swanson1986} suggests looking for a term between two topics. \citet{kastrin2016} studied link prediction in MeSH networks. Combinations of conventional and atypical knowledge also appear in studies of scientific impact \citep{uzzi2013}. A rare combination may simply reflect sparse coverage. We therefore treat a missing edge as a property of the sample.}
-
-\Lx{SciAgents combina grafos e colaboração entre agentes \citep{sciagents2025}. Co-Scientist desenvolve hipóteses por geração e crítica \citep{coscientist2025}. BioDisco incorpora avaliação temporal e THGAgents investiga rastreabilidade \citep{biodisco2026,thgagents2026}. Nossa comparação isola uma decisão anterior à geração. Dados os mesmos extremos, quais artigos chegam ao agente e qual caminho pode ser reconstruído com eles?}
-{SciAgents combines graphs with agent collaboration \citep{sciagents2025}. Co-Scientist develops hypotheses through generation and critique \citep{coscientist2025}. BioDisco incorporates temporal evaluation and THGAgents studies traceability \citep{biodisco2026,thgagents2026}. Our comparison isolates a decision before generation. Given identical endpoints, which papers reach the agent and what path can it reconstruct from them?}
-
-\section{\Lx{Desenho experimental}{Experimental design}}
-\subsection{\Lx{Uma coleção, duas decisões}{One collection, two decisions}}
-\Lx{Usamos uma amostra de 105.051 registros do PubMed estratificada por ano e ramo MeSH, de 1985 a 2025. Cada registro contém identificador PMID, título, ano e descritores. Para cada corte $t$ em 2006, 2010, 2014 e 2018, mantemos os registros até $t$. Os quatro conjuntos históricos têm 56.334, 66.334, 76.334 e 86.551 artigos. A versão de 2026 do vocabulário introduz informação retrospectiva. Os anos indicam publicação, sem reconstrução da data original de indexação.}
-{We use 105,051 PubMed records stratified by year and MeSH branch from 1985 to 2025. Each record contains a PMID, title, year and descriptors. For each cutoff $t$ in 2006, 2010, 2014 and 2018 we retain records through $t$. The four histories contain 56,334, 66,334, 76,334 and 86,551 papers. The 2026 vocabulary introduces retrospective information. Years indicate publication without reconstructing original indexing dates.}
-
-\Lx{Seja $X$ a matriz binária de artigos por descritores. Mantemos descritores com pelo menos 12 artigos e calculamos $W=X^\top X$ com diagonal zerada. O grau $d_b$ conta vizinhos distintos. Um par $(a,c)$ é elegível quando $W_{ac}=0$ e existe $b$ tal que $\min(W_{ab},W_{bc})\geq2$. Como os extremos nunca ocorrem juntos, os dois braços usam artigos distintos. Eles podem compartilhar autores, amostras ou resultados.}
-{Let $X$ be the binary paper by descriptor matrix. We retain descriptors with at least 12 papers and form $W=X^\top X$ with zero diagonal. Degree $d_b$ counts distinct neighbors. A pair $(a,c)$ qualifies when $W_{ac}=0$ and some $b$ satisfies $\min(W_{ab},W_{bc})\geq2$. Since the endpoints never co-occur, the two arms use distinct papers. They can share authors, samples or findings.}
-
-\Lx{Sorteamos 80.000 pares não ordenados por corte sem reposição, filtrando uma permutação uniforme com semente $17+t$. As duas políticas recebem o mesmo universo definido pelo grafo. Assim, comparamos a ordenação condicional à elegibilidade. O desenho deixa de fora conexões que uma busca textual aberta poderia encontrar sem intermediário indexado.}
-{We draw 80,000 unordered pairs per cutoff without replacement by filtering a uniform permutation with seed $17+t$. Both policies receive the same graph-defined universe. We thus compare ranking conditional on eligibility. The design excludes connections that open text search might find without an indexed intermediary.}
-
-\subsection{\Lx{Exploração e previsão}{Exploration and forecasting}}
-\Lx{A política lexical ajusta TF--IDF aos títulos históricos com o vocabulário de palavras vazias em inglês do scikit-learn. Somamos os vetores normalizados dos títulos associados a cada extremo e calculamos o cosseno entre as somas. A alocação de recursos (RA) soma contribuições de todos os vizinhos comuns, inclusive ligações com um único artigo.}
-{The lexical policy fits TF--IDF on historical titles with the scikit-learn English stop list. We sum normalized title vectors associated with each endpoint and compute the cosine between sums. Resource allocation (RA) adds contributions from every shared neighbor, including single-paper links.}
-\[
-s_{\rm RA}(a,c)=\sum_{b:W_{ab}W_{bc}>0}1/d_b .
-\]
-\Lx{Consideramos positiva a primeira coindexação observada entre $t+1$ e $t+4$. A precisão média (AP) soma a precisão em cada limiar ponderada pelo aumento da revocação \citep{saito2015}. Também contamos acertos nas primeiras cem posições, com desempate pela ordem sorteada. Isso representa o orçamento de uma equipe que examina uma lista curta.}
-{The first observed co-indexing between $t+1$ and $t+4$ defines a positive. Average precision (AP) sums precision at each threshold weighted by the increase in recall \citep{saito2015}. We also count hits in the first hundred slots, breaking ties by sample order. This represents the budget of a team reviewing a shortlist.}
-
-\subsection{\Lx{Recuperação de premissas}{Premise retrieval}}
-\Lx{Usamos os primeiros 250 pares sorteados de cada corte antes da ordenação. Cada política seleciona seis artigos distintos, alternando os lados a partir de $a$. A cada passo, escolhe o artigo de maior escore ainda disponível no lado ativo. A ordem do arquivo resolve empates. As políticas têm acesso ao índice histórico completo. O orçamento iguala o número de artigos entregues, sem igualar o custo de indexação.}
-{We use the first 250 sampled pairs per cutoff before ranking. Each policy selects six distinct papers, alternating sides starting at $a$. Each step takes the highest scoring unused paper on the active side. File order resolves ties. Policies can access the full historical index. The budget matches papers delivered while indexing costs can differ.}
-
-\Lx{A política textual estática (TS) compara o título com o perfil do extremo oposto por cosseno. A política estrutural estática (GS) atribui um ponto se o artigo contém algum intermediário com dois artigos por braço no histórico. Essa regra permite escolher artigos sobre intermediários diferentes.}
-{Static text (TS) uses cosine similarity between a title and the opposite endpoint profile. Static graph (GS) gives one point if the paper contains any intermediary supported by two papers per arm in the history. This rule can select papers about different intermediaries.}
-
-\Lx{As versões adaptativas acrescentam um ponto quando há sobreposição com algum artigo já escolhido do lado oposto. TA usa palavras do título após pré-processamento e GA usa descritores sem os extremos. Uma variante híbrida (TM) combina a base lexical com o bônus por descritor. A comparação entre TA e TM isola a representação usada no retorno da busca.}
-{Adaptive versions add one point for overlap with any previously selected paper on the opposite side. TA uses processed title words and GA uses descriptors excluding the endpoints. A hybrid (TM) combines the lexical base with descriptor feedback. TA versus TM isolates the feedback representation.}
-
-\subsection{\Lx{Verificação de caminhos}{Checking paths}}
-\Lx{Reconstruímos os descritores de cada artigo a partir do PMID. Há sucesso amplo quando um mesmo descritor aparece em pelo menos dois dos três artigos de cada lado. Contamos também sucessos após remover \emph{Humanos}. No teste estrito exigimos um descritor com pelo menos 12 artigos, grau até o percentil 90 e fora das categorias genéricas definidas no código, incluindo exclusão dos ramos Z, M e V segundo a primeira árvore.}
-{We reconstruct each paper's descriptors from its PMID. Broad success requires one descriptor in at least two of the three papers on each side. We also count successes after removing \emph{Humans}. The strict test requires a descriptor with at least 12 papers, degree at or below the 90th percentile and outside the generic categories defined in code, including exclusion of branches Z, M and V by first tree.}
-
-\Lx{Como controle construtivo, PS fixa o primeiro intermediário estrito viável por identificador e prioriza os artigos que o contêm. Na ausência de um caminho, todos empatam. Se o caminho existe, os dois primeiros artigos de cada braço bastam para recuperá-lo. Se nenhum existe no índice, nenhum subconjunto pode satisfazer o teste. PS mede o teto de viabilidade para a regra escolhida.}
-{As a constructive control, PS fixes the first feasible strict intermediary by identifier and prioritizes papers containing it. If no path exists, all papers tie. If one exists, the first two papers on each arm suffice to recover it. If none exists in the index, no subset can pass the test. PS measures the feasibility ceiling for the chosen rule.}
-
-\section{\Lx{Resultados}{Results}}
-\begin{table}[t]
-\caption{\Lx{Previsão em 80.000 pares por corte. T indica texto e G indica RA. As últimas colunas contam acertos entre os cem primeiros.}{Forecasts on 80,000 pairs per cutoff. T denotes text and G denotes RA. Final columns count hits in the top hundred.}}
-\centering
-\begin{tabular}{rrrrrr}
-\toprule
-\Lx{Ano}{Year}&$N_+$&AP T&AP G&T@100&G@100\\\midrule
-2006&321&.0265&.0541&7&13\\
-2010&240&.0237&.0365&9&5\\
-2014&234&.0216&.0338&2&5\\
-2018&138&.0294&.0393&8&8\\\bottomrule
-\end{tabular}
-\end{table}
-\Lx{RA obteve maior AP nos quatro cortes. Em 2010 o texto recuperou quatro acertos a mais nas primeiras cem posições. As listas compartilharam somente 9, 12, 8 e 5 pares, respectivamente, com um acerto comum por corte. Dos 31 acertos de RA, 27 ficaram fora da lista textual. O texto também recuperou 22 acertos exclusivos. Uma lista combinada teria custo de revisão maior.}
-{RA achieved higher AP at all four cutoffs. In 2010 text recovered four extra hits in the top hundred. The shortlists shared only 9, 12, 8 and 5 pairs respectively, with one common hit per cutoff. Of 31 RA hits, 27 fell outside the text shortlist. Text also recovered 22 exclusive hits. A combined list would incur a larger review cost.}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=.049cm,y=.52cm,font=\footnotesize\sffamily]
-\foreach \x in {0,25,50,75,100}{\draw[black!15] (\x,0)--(\x,6.4);\node[below] at (\x,0) {\x};}
-\foreach \n/\y/\a/\b in {TS/6/67/16.3,TA/5/67.7/16.1,TM/4/92.5/21.5,GS/3/89.9/14.7,GA/2/97/18.3,PS/1/65.6/15.3}{
-\node[left] at (0,\y) {\n};
-\fill[sea!32] (0,\y-.31) rectangle (\a,\y+.31);
-\fill[ink] (\b,\y) circle (2.1pt);
-\node[right] at (\a,\y) {\a};}
-\node at (50,-1.15) {\Lx{Tarefas com ponte recuperada}{Tasks with a recovered bridge} (\%)};
-\end{tikzpicture}
-\caption{\Lx{As barras mostram o critério amplo. Os pontos mostram o resultado após excluir apenas Humanos como ponte. Os artigos permanecem os mesmos.}{Bars show broad success. Dots show success after excluding only Humans as a bridge. Papers stay fixed.}}
-\end{figure}
-
-\Lx{A política GA superou TA em 306 tarefas e perdeu em 13. A diferença foi de 29,3 pontos percentuais, com intervalo descritivo de 95\% de 26,4 a 32,3 pontos. Reamostramos pares de forma pareada dentro de cada corte 5.000 vezes com semente 2027. O intervalo ignora dependências entre pares que compartilham descritores e artigos.}
-{GA beat TA on 306 tasks and lost on 13. The difference was 29.3 percentage points, with a descriptive 95\% interval of 26.4 to 32.3 points. We resampled paired tasks within each cutoff 5,000 times with seed 2027. This interval ignores dependence among pairs sharing descriptors and articles.}
-
-\Lx{Em 880 tarefas, GA recuperou \emph{Humanos} como ponte. Ao excluir esse descritor, a diferença entre GA e TA caiu para 2,2 pontos. TM obteve a maior cobertura restante, 21,5\%. Ao aplicar o teste estrito, TS, TA e TM tiveram um sucesso cada e GS e GA tiveram zero. PS recuperou os 48 caminhos viáveis, distribuídos em 12, 9, 9 e 18 tarefas. A escassez de caminhos impõe um limite mesmo com acesso integral ao grafo.}
-{GA recovered \emph{Humans} as a bridge on 880 tasks. Excluding this descriptor shrank the GA versus TA gap to 2.2 points. TM achieved the highest remaining coverage at 21.5\%. Under the strict test TS, TA and TM had one success each and GS and GA had zero. PS recovered all 48 feasible paths, distributed over 12, 9, 9 and 18 tasks. Path scarcity imposes a limit even with full graph access.}
-
-\subsection{\Lx{O caminho deve determinar a ordem?}{Should the path determine the ranking?}}
-\Lx{Repetimos a amostragem com sementes base 17, 31 e 53. Para cada corte e semente, mantivemos apenas pares com uma ponte estrita. Comparamos RA completa com a soma limitada às pontes estritas. A primeira venceu em AP nas 12 comparações. As médias foram 0,06247 e 0,05039. Nos cem primeiros, ambas atingiram 8,17\% de precisão média com crédito fracionário para empates na fronteira. A igualdade agregada não estabelece equivalência. Essa análise exploratória usa amostras sobrepostas.}
-{We repeated sampling with base seeds 17, 31 and 53. For each cutoff and seed we retained only pairs with a strict bridge. We compared full RA against the sum restricted to strict bridges. Full RA won on AP in all 12 comparisons. Means were 0.06247 and 0.05039. In the top hundred both averaged 8.17\% precision with fractional credit for boundary ties. Aggregate equality does not establish equivalence. This exploratory analysis uses overlapping samples.}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
-\foreach \x/\y/\k in {0/0/A,5/0/C,2.5/1/B,2.5/-1/H}{
-\node[draw=ink,circle,fill=ink!5,minimum size=7mm] (\k) at (\x,\y) {\k};}
-\draw[sea,very thick] (A)-- node[above,sloped]{2 PMID} (B)-- node[above,sloped]{2 PMID} (C);
-\draw[ink,dashed,thick] (A)--(H)--(C);
-\node[below=1mm of H] {\Lx{Descritor genérico}{Generic descriptor}};
-\draw[rust,dotted,very thick] (A)-- node[above]{?} (C);
-\end{tikzpicture}
-\caption{\Lx{Exemplo esquemático. B e H podem contribuir para a previsão. B fornece uma premissa mais específica. A relação pontilhada continua em aberto.}{Schematic example. Both B and H can inform a forecast. B supplies a more specific premise. The dotted relation remains open.}}
-\end{figure}
-
-\input{exploration}
-\input{agents}
-\section{\Lx{Do caminho à hipótese}{From path to hypothesis}}
-\Lx{Na primeira tarefa de 2006, os extremos D003247 e D017280 receberam, em ordem alternada, os PMIDs 3849727, 14608983, 8634952, 11957518, 17181786 e 7654542 pela política GA. O único intermediário com apoio bilateral foi D006801, \emph{Humanos}. Um agente pode registrar a coincidência de indexação. A passagem para um mecanismo comum requer informação adicional sobre população, intervenção e direção do efeito. A explicação alternativa mais simples é a frequência do descritor. Recomendamos abstenção nesse caso.}
-{On the first 2006 task, endpoints D003247 and D017280 received, in alternating order, PMIDs 3849727, 14608983, 8634952, 11957518, 17181786 and 7654542 under GA. The only bilaterally supported intermediary was D006801, \emph{Humans}. An agent can record the indexing coincidence. Moving to a shared mechanism requires further information on population, intervention and effect direction. Descriptor frequency offers a simpler alternative explanation. We recommend abstention here.}
-
-\Lx{Propomos dois contrastes complementares. Para medir exploração, cruzamos busca textual ou estrutural com consultas estáticas ou adaptativas. Cada execução usa seis consultas e cinco etapas de modelo. Para medir raciocínio, fixamos os mesmos artigos e sorteamos a exibição do caminho. Esse segundo contraste controla a qualidade dos documentos. Um controle adicional com agente único iterativo permite separar o efeito da divisão de papéis.}
-{We propose two complementary contrasts. To measure exploration, we cross textual or structural search with static or adaptive queries. Each run uses six queries and five model stages. To measure reasoning, we hold papers fixed and randomize path visibility. This second contrast controls document quality. An additional iterative single-agent control can separate the effect of role assignment.}
-
-\Lx{Para validação, o proponente deve associar cada observação a um trecho de resumo e distinguir extrapolações. O crítico procura incompatibilidades e explicações alternativas. O planejador especifica comparador, medida e resultado que refutaria a proposta. Dois especialistas cegos à condição avaliam novidade, fundamentação, testabilidade e interesse em escala de um a cinco. Uma proposta útil exige média de pelo menos quatro nos três primeiros itens e ausência de duplicata segundo ambos.}
-{For validation, the proposer must link each observation to an abstract passage and distinguish extrapolations. The critic checks incompatibilities and alternative explanations. The planner specifies a comparator, measurement and outcome that would falsify the proposal. Two experts blinded to condition rate novelty, grounding, testability and interest on a one-to-five scale. A useful proposal requires a mean of at least four on each of the first three items and no duplicate flag from either expert.}
-
-\Lx{Se $U$ é o número de propostas úteis por consulta, o contraste de interação é $(U_{GA}-U_{GS})-(U_{TA}-U_{TS})$ nas condições correspondentes de geração. A unidade de análise é a pergunta, com média das sementes antes da reamostragem. O protocolo requer registrar custos, abstenções, falhas, concordância e exposição prévia dos modelos. A geração de justificativas curtas não mede esse desfecho. A avaliação humana permanece em aberto.}
-{For useful proposals per query $U$, the interaction is $(U_{GA}-U_{GS})-(U_{TA}-U_{TS})$ in the corresponding generation conditions. The unit of analysis is the question, averaging seeds before resampling. The protocol requires recording costs, abstentions, failures, agreement and prior model exposure. Short generated explanations do not measure this outcome. Human evaluation remains open.}
-
-\section{\Lx{Limitações e conclusão}{Limitations and conclusion}}
-\Lx{A busca lexical usa títulos curtos e o MiniLM compara nomes ou títulos. Um codificador biomédico de resumos pode alterar os resultados. A seleção inicial exige uma ponte e a métrica de recuperação usa a mesma linguagem de indexação disponível à política estrutural. Isso favorece a correspondência estrutural. A ordem de desempate pode introduzir efeitos cronológicos. O filtro estrito e a análise de Humanos são diagnósticos exploratórios. A ausência de ligação futura também pode refletir amostragem incompleta \citep{moreau2023}.}
-{Lexical retrieval uses short titles and MiniLM compares names or titles. A biomedical abstract encoder could change the results. Initial selection requires a bridge and the recovery metric uses the same indexing language available to the structural policy. This favors structural matching. Tie order can induce chronological effects. The strict filter and Humans analysis are exploratory diagnostics. Missing future links can also reflect incomplete sampling \citep{moreau2023}.}
-
-\Lx{A estrutura do conhecimento mudou quais pares apareceram na lista e quais premissas chegaram ao agente. Um verificador determinístico pode conferir as ligações antes da geração e rejeitar uma premissa sem apoio bilateral. A vantagem observada depende fortemente do que aceitamos como ponte. Para prever coindexação, convém preservar sinais amplos. Para justificar uma conexão, convém escolher explicitamente a premissa e verificar se há artigos que a sustentem. Permanece em aberto se essa separação melhora a utilidade científica das hipóteses.}
-{Knowledge structure changed which pairs reached the shortlist and which premises reached the agent. A deterministic verifier can check links before generation and reject a premise lacking bilateral support. The observed advantage depends heavily on what qualifies as a bridge. Forecasting co-indexing benefits from retaining broad signals. Justifying a connection calls for choosing the premise explicitly and checking whether papers support it. Whether this separation improves the scientific utility of hypotheses remains open.}
-
-\section*{\Lx{Declaração de impacto}{Impact Statement}}
-\Lx{A cobertura desigual do PubMed pode concentrar atenção em temas já populares. As evidências apresentadas documentam indexação bibliográfica. Qualquer aplicação clínica exigiria revisão especializada e validação independente.}
-{Uneven PubMed coverage may direct attention to already popular topics. The evidence here documents bibliographic indexing. Clinical use would require expert review and independent validation.}
-
-\section*{\Lx{Declaração de uso de IA}{AI Disclosure Statement}}
-\Lx{ChatGPT e Codex auxiliaram na revisão da literatura, desenho experimental, programação, execução, análise, figuras, redação e tradução. Os autores são responsáveis por conferir as fontes, os resultados e a versão submetida.}
-{ChatGPT and Codex assisted with literature review, experimental design, programming, execution, analysis, figures, drafting and translation. Authors are responsible for verifying sources, results and the submitted version.}
+\input{opening}
+\input{methods}
+\input{findings}
+\input{discussion}
 \bibliography{references}
 \bibliographystyle{icml2027}
 \clearpage
 \appendix
-\section{\Lx{Reprodução e auditoria}{Reproduction and audit}}
-\Lx{Usamos Python 3.12, NumPy 2.3.5, SciPy 1.17.0 e scikit-learn 1.8.0. Execute na raiz do repositório, na ordem indicada. Cada linha dos recibos contém ano, par de identificadores MeSH e, para cada política, PMIDs alternados e descritores recuperados. A verificação reconstrói os intermediários sem usar os escores de busca.}
-{We used Python 3.12, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. Run from the repository root in the order shown. Each receipt line records year, MeSH pair and, for each policy, alternating PMIDs and recovered descriptors. Verification reconstructs intermediaries without using retrieval scores.}
-\begin{verbatim}
-python pipeline/path_trial.py
-python pipeline/check_paths.py
-python pipeline/bridge_audit.py
-python pipeline/gap_trial.py
-python pipeline/gap_portfolio.py
-python pipeline/bridge_controls.py
-python pipeline/agent_probe.py prepare
-python pipeline/agent_probe.py smol
-python pipeline/agent_probe.py qwen
-python pipeline/check_agents.py
-python pipeline/order_control.py
-\end{verbatim}
-\Lx{Os quatro arquivos de modelo e tokenização são verificados por SHA-256. As instruções e versões estão em \nolinkurl{research/LOCAL_TRIALS.md}. O arquivo \nolinkurl{agent_cases.json} associa cada tarefa a seis PMIDs. O verificador compara os vínculos com os descritores da coleção e recalcula os resultados a partir das respostas salvas.}
-{SHA-256 checks cover the four model and tokenizer files. Instructions and versions are in \nolinkurl{research/LOCAL_TRIALS.md}. The file \nolinkurl{agent_cases.json} maps each task to six PMIDs. The verifier compares links against corpus descriptors and recomputes results from saved responses.}
-\begin{center}
-\begin{tabular}{lrrrrrr}
-\toprule
-&TS&TA&TM&GS&GA&PS\\\midrule
-2006&165&166&234&220&239&151\\
-2010&167&171&230&229&242&170\\
-2014&176&175&232&223&242&157\\
-2018&162&165&229&227&247&178\\\midrule
-$\Sigma$&670&677&925&899&970&656\\
-$-\,\mathrm{D006801}$&163&161&215&147&183&153\\
-\Lx{Estrito}{Strict}&1&1&1&0&0&48\\\bottomrule
-\end{tabular}
-\end{center}
-\Lx{Cada ano contém 250 tarefas. As duas últimas linhas aplicam critérios diferentes aos mesmos 1.000 conjuntos por política. PS usa a ordem do arquivo quando não há caminho estrito. Essa alternativa explica sua cobertura ampla mesmo em tarefas inviáveis.}
-{Each year contains 250 tasks. The last two rows apply different criteria to the same 1,000 sets per policy. PS uses file order when no strict path exists. This fallback explains its broad coverage even on infeasible tasks.}
-\section{\Lx{Comparações estruturais}{Structural comparisons}}
-\Lx{A tabela reúne a AP do experimento temporal anterior nas mesmas amostras com semente base 17. A regressão logística superou RA nos quatro cortes. A comparação entre RA e títulos responde a uma pergunta sobre representações simples. Para aplicações de previsão, a regressão é uma referência adicional importante.}
-{The table reports AP from the earlier temporal experiment on the same samples with base seed 17. Logistic regression exceeded RA at all four cutoffs. The comparison of RA against titles answers a question about simple representations. For forecasting applications regression is an important additional baseline.}
-\begin{center}
-\small
-\begin{tabular}{lrrrr}
-\toprule
-\Lx{Método}{Method}&2006&2010&2014&2018\\\midrule
-Common neighbors & .0464 & .0362 & .0321 & .0371\\
-Adamic--Adar & .0487 & .0370 & .0328 & .0376\\
-RA & .0541 & .0365 & .0338 & .0393\\
-Jaccard & .0221 & .0202 & .0133 & .0132\\
-Degree product & .0227 & .0160 & .0157 & .0196\\
-Weighted cosine & .0148 & .0127 & .0105 & .0101\\
-RA (support) & .0511 & .0365 & .0329 & .0383\\
-RA (degree) & .0385 & .0227 & .0194 & .0284\\
-RA (specific) & .0349 & .0210 & .0188 & .0279\\
-node2vec & .0149 & .0116 & .0101 & .0112\\
-GCN & .0373 & .0271 & .0196 & .0260\\
-TransE & .0158 & .0108 & .0087 & .0045\\
-DRNL GCN & .0130 & .0083 & .0087 & .0049\\
-GBM & .0484 & .0387 & .0342 & .0312\\
-Logistic & .0587 & .0456 & .0341 & .0445\\
-\bottomrule
-\end{tabular}
-\end{center}
-\Lx{Neste apêndice, os modelos supervisionados usam amostras de treino em $t-8$ e calibração em $t-4$, com quatro anos de seguimento. A regressão e o modelo de árvores (GBM) combinam dez atributos de vizinhança, volume de publicações e crescimento. As três variantes de RA restringem progressivamente o suporte por braço, o grau e a categoria do intermediário, mantendo todos os pares no teste. A Seção 4.1 altera também a população avaliada.}
-{In this appendix, supervised models use training samples at $t-8$ and calibration samples at $t-4$ with four years of follow-up. Regression and gradient boosting (GBM) combine ten neighborhood, publication volume and growth features. The three RA variants progressively restrict arm support, degree and intermediary category while retaining all test pairs. Section 4.1 also changes the evaluation population.}
-
-\Lx{As implementações locais incluem caminhadas node2vec, GCN, TransE com uma relação e GCN com rótulos de distância em subgrafos limitados, inspirado em SEAL}{Local implementations include node2vec walks, GCN, single-relation TransE and a SEAL-inspired GCN with distance labels on bounded subgraphs} \citep{node2vec2016,gcn2017,transe2013,seal2018}.
-\input{local_appendix}
+\onecolumn
+\input{supplement}
 \end{document}

@@ -1,0 +1,47 @@
+\section{\Lx{Resultados da busca}{Retrieval results}}
+\begin{figure*}[t]
+\centering
+\ifpt\includegraphics[width=\textwidth]{figures/atlas-pt.pdf}\else\includegraphics[width=\textwidth]{figures/atlas-en.pdf}\fi
+\caption{\Lx{Precisão e variedade no mesmo orçamento. À esquerda, cada ponto representa 10.240 sugestões. À direita, a linha liga a política original (ponto cheio) à versão com até dez usos de cada destino (círculo vazio). A abscissa conta os destinos com pelo menos um acerto, em média por década.}{Precision and breadth at the same budget. At left, each point represents 10,240 suggestions. At right, a line connects the original policy (filled point) to its version allowing at most ten uses per target (open circle). The horizontal axis counts targets with at least one hit, averaged over decades.}}
+\label{fig:trade}
+\end{figure*}
+\begin{table}[t]
+\caption{\Lx{Resultados em porcentagem para 5.120 consultas. P@$k$ é a precisão nas primeiras $k$ posições. A coluna 2+ exige dois PMIDs futuros por par nas dez primeiras posições. Q é a fração de consultas com ao menos um acerto. R indica a ordem aleatória.}{Percentages over 5,120 queries. P@$k$ is precision at rank cutoff $k$. The 2+ column requires two future PMIDs per pair at cutoff ten. Q is the share of queries with any hit. R denotes random order.}}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\Lx{Método}{Policy}&P@1&P@5&P@10&2+&Q\\\midrule
+\csname @@input\endcsname tmain.tex
+\bottomrule
+\end{tabular}
+\label{tab:main}
+\end{table}
+\input{precision}
+\begin{table}[t]
+\caption{\Lx{Trocas viáveis. $S$ indica a porcentagem de vagas com pelo menos uma troca. As duas colunas seguintes são taxas de acerto nas atribuições originais e trocadas, em porcentagem. $\Delta$ é a diferença em pontos percentuais.}{Feasible exchanges. $S$ is the percentage of slots with at least one exchange. The next two columns give original and exchanged hit rates in percent. $\Delta$ is their difference in percentage points.}}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+\Lx{Método}{Policy}&$S$&\Lx{Original}{Original}&\Lx{Troca}{Swapped}&$\Delta$\\\midrule
+\csname @@input\endcsname tswap.tex
+\bottomrule
+\end{tabular}
+\label{tab:swap}
+\end{table}
+\input{specificity}
+\begin{table}[t]
+\caption{\Lx{Limitar repetições muda o conjunto de acertos. Precisão em porcentagem e número médio de destinos distintos com acerto por década, sem limite e com até dez usos.}{Capping repetition changes which hits are found. Precision in percent and mean distinct targets with a hit per decade, uncapped and capped at ten uses.}}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{P@10}&\multicolumn{2}{c}{\Lx{Destinos}{Targets}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\Lx{Método}{Policy}&$\infty$&10&$\infty$&10\\\midrule
+\csname @@input\endcsname tcap.tex
+\bottomrule
+\end{tabular}
+\label{tab:cap}
+\end{table}
+\input{coverage}
+\input{agents_atlas}

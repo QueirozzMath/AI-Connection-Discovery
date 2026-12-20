@@ -5,7 +5,7 @@
 \usepackage{graphicx,booktabs,amsmath,amssymb,amsthm,tabularx,array}
 \usepackage{xurl}
 \usepackage{hyperref}
-\usepackage{icml2027}
+\ifdefined\blindversion\usepackage{icml2027}\else\usepackage[preprint]{icml2027}\fi
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{algorithm,algorithmic}
@@ -14,8 +14,7 @@
 \newcommand{\ind}{\mathbb{1}}
 \newcommand{\method}{AI Connection Discovery}
 \newcommand{\code}[1]{\texttt{\small #1}}
-\renewcommand{\today}{4 December 2026}
-\icmltitlerunning{AI Connection Discovery: Anchored Exploration}
+\renewcommand{\today}{20 December 2026}
 \hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
 \setlength{\emergencystretch}{1em}
 

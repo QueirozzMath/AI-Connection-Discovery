@@ -1,0 +1,57 @@
+\section{\Lx{Resultados por período e reprodução}{Results by period and reproduction}}
+\begin{table}[h]
+\centering
+\caption{\Lx{Pares direcionados elegíveis, positivos e precisão nas dez primeiras posições em porcentagem. Cada linha usa 1.024 consultas. R indica a ordem aleatória. O ano identifica o início da década de origem. A última linha tem seguimento parcial e fica fora das médias principais.}{Eligible directed pairs, positives and top-ten precision in percent. Each row uses 1,024 queries. R denotes random order. Years mark the start of each source decade. The last row has partial follow-up and is excluded from primary averages.}}
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\Lx{Início}{Start}&\Lx{Pares}{Pairs}&\Lx{Positivos}{Positives}&R&TF--IDF&E&F&RA&G&F+E&G+E\\\midrule
+\csname @@input\endcsname tperiod.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{\Lx{Dados.}{Data.}}
+\Lx{O índice armazena 111.016.981 pares não ordenados com coindexação positiva, contando separadamente cada período. Os volumes de arestas de 1960 a 2010 são 4.840.787, 8.353.925, 9.784.833, 16.311.147, 24.262.573 e 29.064.448. O intervalo final da base anual inclui os anos de publicação registrados de 2020 a 2027. As datas futuras em alguns registros não representam cobertura completa desses anos. A base exclui atualizações diárias.}{The index stores 111,016,981 positive unordered pair-periods, counting a pair separately in each period. From the 1960s through the 2010s, edge counts are 4,840,787, 8,353,925, 9,784,833, 16,311,147, 24,262,573 and 29,064,448. The final baseline interval includes recorded publication years 2020 through 2027. Forward-dated entries do not imply full coverage of those years. Daily updates are excluded.}
+
+\paragraph{\Lx{Cálculo.}{Computation.}}
+\Lx{Percorremos os blocos compactados com 128 descritores por bloco. Cada linha contém diferenças de índices e contagens inteiras. A soma dos graus deve ser duas vezes o número de pares do período. Para cada consulta, acumulamos RA e $G$ em uma passagem pelos caminhos de comprimento dois. O custo dessa etapa é proporcional à soma dos graus dos vizinhos da consulta. A lista de arestas desenhadas no navegador e as coordenadas do mapa nunca entram nos escores.}{We read compressed blocks of 128 descriptors. Each row stores neighbor index differences and integer counts. Degrees must sum to twice the number of pairs in that period. For each query we accumulate RA and $G$ in one traversal of two-step walks. This stage costs time proportional to the sum of the degrees of the query's neighbors. Neither browser preview edges nor map coordinates enter any score.}
+
+\Lx{Usamos o gerador PCG64 do NumPy, com sementes $2027+y$ para consultas e $701+y$ para permutações de desempate, onde $y$ é o primeiro ano da década. Ajustamos TF--IDF aos 31.110 nomes com a opção \texttt{char\_wb}. O codificador all-MiniLM-L6-v2 quantizado em ONNX recebe lotes de 64 nomes em ordem numérica MeSH e até 128 tokens. Aplicamos média com máscara e normalização euclidiana em 384 dimensões. Empates seguem a mesma permutação em todos os métodos.}{We use NumPy PCG64 with seeds $2027+y$ for queries and $701+y$ for tie permutations, where $y$ is the first year of a decade. We fit TF--IDF to all 31,110 names with \texttt{char\_wb}. The quantized ONNX all-MiniLM-L6-v2 encoder receives batches of 64 names in numeric MeSH order with up to 128 tokens. We use masked mean pooling and Euclidean normalization in 384 dimensions. Ties follow the same permutation across methods.}
+
+\paragraph{\Lx{Incerteza.}{Uncertainty.}}
+\Lx{Em cada uma das 4.000 replicações, sorteamos com reposição 1.024 consultas por década, mantendo pareados os resultados dos métodos. Os percentis de 2,5 e 97,5 descrevem a sensibilidade à amostra de consultas com listas fixas. O procedimento não refaz a alocação sequencial, nem modela a dependência entre décadas e artigos. As trocas não são ensaios independentes.}{In each of 4,000 replicates we resample 1,024 queries with replacement within each decade and keep method outputs paired. The 2.5th and 97.5th percentiles describe query sampling sensitivity with lists held fixed. This procedure does not rerun the sequential allocation or model dependence across decades and papers. The exchanges are not independent trials.}
+
+\ifdefined\blindversion\else
+\paragraph{\Lx{Recursos para reprodução.}{Reproduction resources.}}
+\href{https://github.com/QueirozzMath/AI-Connection-Discovery/tree/research/pubmed-scale-5m/research/results/atlas}{\Lx{Listas de candidatos, decisões e resultados}{Shortlists, decisions and results}} $\cdot$
+\href{https://github.com/QueirozzMath/AI-Connection-Discovery/blob/research/pubmed-scale-5m/research/icml2027/AUDIT.md}{\Lx{Código e instruções}{Code and instructions}} $\cdot$
+\href{https://github.com/QueirozzMath/AI-Connection-Discovery/tree/17cbcff214f5573add364a525c2f5144264cbfe0}{\Lx{Contagens por década}{Decade counts}}.
+\fi
+
+\section{\Lx{Como interpretar uma troca}{Interpreting one exchange}}
+\Lx{Suponha que $i$ receba $u$ e $j$ receba $v$, ambos na primeira posição. Se as duas sugestões aparecerem com suas consultas na década seguinte e só uma das sugestões trocadas aparecer, $D=(2-1)/2=0{,}5$. A comparação dá mais peso a vagas com muitas trocas admissíveis. Mesmo que cada consulta tenha dez sugestões, a precisão nas vagas ponderadas pode diferir da precisão global.}{Suppose $i$ receives $u$ and $j$ receives $v$, both in first place. If both suggestions appear with their queries in the next decade and only one exchanged suggestion does, $D=(2-1)/2=0.5$. This comparison gives more weight to slots with many feasible swaps. Even with ten suggestions per query, precision over weighted slots can differ from overall precision.}
+
+\Lx{Para $Q$ consultas e $k$ posições, há no máximo $kQ(Q-1)/2$ trocas por método e período. Calculamos as duas matrizes de elegibilidade cruzada e de acertos por posição, com memória adicional de ordem $Q^2$. Se não houver troca, a diferença é indefinida. Esse caso é informativo para uma lista ordenada apenas pela frequência. Quando os dois destinos estão disponíveis para ambas as consultas, uma ordem global estrita impede que cada consulta descarte o destino preferido pela outra. Empates rompidos localmente podem permitir exceções.}{For $Q$ queries and $k$ ranks there are at most $kQ(Q-1)/2$ exchanges per method and period. We compute cross-eligibility and outcome matrices one rank at a time, using order $Q^2$ additional memory. With no feasible exchanges the difference is undefined. This case is informative for frequency ranking. When both targets are available to both queries, a strict global order prevents each query from rejecting the other's preferred target. Locally broken ties can allow exceptions.}
+
+\paragraph{\Lx{Rastreabilidade dos exemplos.}{Tracing the illustrations.}}
+\Lx{Consultamos os registros por PMID para conferir os quatro pares da Figura~\ref{fig:cases}. Os dois registros de D007992 com D012577 têm PMIDs \href{https://pubmed.ncbi.nlm.nih.gov/5496235/}{5496235} e \href{https://pubmed.ncbi.nlm.nih.gov/10237073/}{10237073}. Entre os 24 de D016746 com D065246 estão \href{https://pubmed.ncbi.nlm.nih.gov/23332499/}{23332499} e \href{https://pubmed.ncbi.nlm.nih.gov/23988115/}{23988115}. As alternativas D007997 e D015331 não tiveram coindexação com as respectivas consultas nas janelas avaliadas.}{We checked all four pairs in Figure~\ref{fig:cases} against PMID-level records. The two records for D007992 with D012577 are PMIDs \href{https://pubmed.ncbi.nlm.nih.gov/5496235/}{5496235} and \href{https://pubmed.ncbi.nlm.nih.gov/10237073/}{10237073}. The 24 for D016746 with D065246 include \href{https://pubmed.ncbi.nlm.nih.gov/23332499/}{23332499} and \href{https://pubmed.ncbi.nlm.nih.gov/23988115/}{23988115}. The alternatives D007997 and D015331 had no co-indexing with their respective queries in the evaluation windows.}
+
+\clearpage
+\section{\Lx{Protocolo dos agentes}{Agent protocol}}
+\Lx{Selecionamos as primeiras oito divergências na ordem aleatória de cada década para as quais a recomendação de $G$ tinha uma ponte com dois PMIDs por braço. O critério usa só os dados da origem. As duas alternativas continuam visíveis quando ocultamos os votos das ferramentas. As execuções locais usaram llama-cpp-python 0.3.16 em CPU, pesos GGUF Q4\_K\_M, contexto de 256 tokens, semente 2027 e decisão gulosa restrita às letras A e B. Usamos a mesma instrução em inglês nas duas versões do estudo.}{We take the first eight disagreements in each decade's random query order for which $G$'s recommendation had a bridge with two PMIDs per arm. Selection uses source data alone. Both alternatives remain visible when we mask tool votes. Local runs used llama-cpp-python 0.3.16 on CPU, GGUF Q4\_K\_M weights, a 256-token context, seed 2027 and greedy decoding restricted to letters A and B. Both versions of this study report the same English prompts.}
+
+\begin{quote}\small\ttfamily
+You forecast PubMed indexing.\\
+Which topic is more likely to appear with [query] in the [decade]s?\\
+A: [first name]\\
+B: [second name]\\
+Tool votes (X unavailable). Choose A or B.\\
+Graph: [A/B/X]\\
+Embedding: [A/B/X]\\[3pt]
+\rmfamily\itshape\Lx{Após a primeira escolha, o mesmo modelo recebe}{After the first choice, the same model receives}\\
+\ttfamily\upshape Review that choice. Final A or B?
+\end{quote}
+\Lx{Se $m$ é a diferença de logits entre A e B com o destino do grafo em primeiro lugar e $m'$ a diferença com a ordem inversa, selecionamos o destino do grafo quando $m-m'>0$. Uma preferência aditiva constante por posição desaparece nessa diferença. Interações entre conteúdo e posição permanecem. A consistência mede em quantos casos a escolha bruta recaiu no mesmo destino nas duas ordens.}{If $m$ is the A minus B logit margin with the graph target first and $m'$ the margin with order reversed, we select the graph target when $m-m'>0$. A constant additive position preference cancels in this difference. Interactions between position and content remain. Consistency counts cases in which both raw orders select the same target.}
+\paragraph{\Lx{Análise sem ajuste.}{Unadjusted analysis.}}
+\Lx{Se pontuarmos separadamente as 80 apresentações de cada condição após a revisão, os acertos do SmolLM2 foram 35, 37, 36 e 37, na ordem nomes, $E$, $G$ e ambos. No Qwen foram 26, 38, 22 e 24. Cada consulta aparece duas vezes. As diferenças entre essa contagem e a Tabela~\ref{tab:agents} tornam a regra de decisão parte essencial do protocolo. O tamanho do piloto permite descrever o comportamento dessas configurações, com pouca precisão para avaliar diferenças entre modelos.}{Scoring the 80 presentations separately after review yields 35, 37, 36 and 37 hits for SmolLM2 in the order names, $E$, $G$ and both. Qwen yields 26, 38, 22 and 24. Each query occurs twice. Differences between these counts and Table~\ref{tab:agents} make the decision rule an essential part of the protocol. This pilot describes the behavior of these configurations with limited precision for comparing models.}
+\input{pilot}

@@ -1,0 +1,19 @@
+\section{\Lx{Relação com o estudo piloto}{Relationship to the pilot}}
+\Lx{A versão anterior examinou uma amostra estratificada de 105.051 registros. Em 12 amostras sobrepostas de pares, uma regra que combinava previsão, dispersão entre modelos, distância semântica e suporte obteve precisão média de 0,04555 contra 0,03773 para RA. Esse estudo sorteava pares com ponte, usava quatro anos de seguimento e calculava a precisão média sobre uma lista global. As novas consultas admitem pares sem ponte, têm seu próprio orçamento e usam outro horizonte. Os números dessas duas avaliações não são diretamente comparáveis.}{The earlier pilot used a stratified sample of 105,051 records. Across 12 overlapping pair samples, a rule combining forecasts, between-model dispersion, semantic distance and support achieved mean average precision of 0.04555 versus 0.03773 for RA. That study sampled bridged pairs, used four years of follow-up and computed average precision on a global list. The current queries admit pairs without a bridge, have their own budgets and use a different horizon. The two sets of numbers cannot be compared directly.}
+
+\Lx{Em 48 tarefas de leitura de títulos, ambos os modelos escolheram sempre a primeira alternativa ao identificar o intermediário com pelo menos dois artigos de cada lado. O resultado de 24 acertos com e sem ligações explícitas motivou a inversão sistemática de ordem no presente estudo. O piloto examinava a leitura de premissas. Aqui avaliamos a escolha entre recomendações.}{In 48 title-reading tasks, both models always chose the first alternative when asked to identify an intermediary supported by at least two papers per side. The resulting 24 hits with and without explicit links motivated the systematic order reversal in this study. The pilot evaluated premise reading. Here we evaluate choices between recommendations.}
+
+\section{\Lx{Desempenho por frequência da consulta}{Performance by query frequency}}
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\Lx{PMIDs de origem}{Source PMIDs}&\Lx{Consultas}{Queries}&$G=0$&E&F&RA&G&G+E\\\midrule
+1&240&240&20.0&43.7&26.8&2.2&12.0\\
+2--9&529&26&17.2&40.7&36.1&44.4&35.1\\
+10--99&1183&0&13.9&36.2&47.4&52.7&37.7\\
+100--999&1971&0&16.1&37.2&58.4&60.2&43.0\\
+$\geq 1000$&1197&0&28.1&46.3&66.2&66.7&52.2\\
+\bottomrule
+\end{tabular}
+\end{center}
+\Lx{As duas primeiras colunas numéricas contam consultas e consultas sem destino com ponte elegível. As cinco restantes mostram P@10 em porcentagem. O limiar para ativar a política alternativa é $\max_{c\in C_t(a)} G(a,c)=0$. As listas de dez sugestões são substituídas antes de contar acertos, sem combinar orçamentos.}{The first two numerical columns count queries and queries with no eligible bridged target. The last five report P@10 in percent. The alternate policy is triggered by $\max_{c\in C_t(a)} G(a,c)=0$. Ten-item lists are replaced before counting hits, without combining budgets.}

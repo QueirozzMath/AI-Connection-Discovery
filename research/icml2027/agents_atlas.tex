@@ -1,0 +1,19 @@
+\section{\Lx{Os agentes aproveitam a recomendação?}{Can agents use the recommendation?}}
+\Lx{Escolher um destino entre dois é uma forma mínima de delegar a triagem. Selecionamos 40 consultas em que $G$ e $E$ recomendaram destinos diferentes na primeira posição, oito por década, sem consultar o desfecho. Cada consulta admite quatro condições. O agente recebe apenas os nomes, o voto de $E$, o voto de $G$ ou ambos. O voto identifica a primeira escolha da ferramenta. Os modelos não recebem contagens futuras, explicações, resumos ou o caminho completo.}{Choosing one of two targets is a minimal form of delegated screening. We select 40 queries for which $G$ and $E$ recommended different top targets, eight per decade, without inspecting outcomes. Each query has four conditions. An agent sees names alone, the vote of $E$, the vote of $G$, or both. A vote identifies the tool's first choice. Models receive no future counts, explanations, abstracts or full paths.}
+
+\Lx{Usamos SmolLM2-360M-Instruct e Qwen2.5-0.5B-Instruct}{We use SmolLM2-360M-Instruct and Qwen2.5-0.5B-Instruct} \citep{smollm2,qwen25}.
+\Lx{Cada modelo escolhe A ou B e depois revisa a própria decisão. Executamos as duas ordens de apresentação para cada condição. Para controlar a preferência pela primeira posição, comparamos as margens de logits das duas ordens. Repetimos o procedimento na revisão. A checagem de custo exige o mesmo total de tokens entre condições para cada modelo, consulta e ordem.}{Each model chooses A or B and then reviews its own decision. We run both presentation orders per condition. To distinguish a preference for A from a preference for the first method, we compare the logit margins of the two orders. We repeat the procedure at review. The cost check requires identical token counts across conditions within each model, query and order.}
+
+\begin{table}[t]
+\caption{\Lx{Acertos antes ($I$) e depois ($R$) da revisão entre 40 consultas. $C$ conta escolhas finais consistentes ao inverter a ordem. $+/-$ conta ganhos e perdas frente a nomes apenas, após revisão.}{Hits before ($I$) and after ($R$) review across 40 queries. $C$ counts final choices consistent across raw orders. $+/-$ counts gains and losses against names alone after review.}}
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+\Lx{Modelo}{Model}&\Lx{Voto}{Vote}&$I$&$R$&$C$&$+/-$\\\midrule
+\csname @@input\endcsname tagents.tex
+\bottomrule
+\end{tabular}
+\label{tab:agents}
+\end{table}
+\Lx{Seguir sempre $G$ teria produzido 26 acertos e seguir sempre $E$, 11. Em 19 consultas apenas o destino de $G$ apareceu, em quatro apenas o de $E$, em sete ambos e em dez nenhum. Assim, 23 das 40 consultas distinguem o rendimento das duas escolhas. O teto para qualquer seletor dessas listas é 30 acertos.}{Always following $G$ would have produced 26 hits and always following $E$, 11. Only $G$'s target appeared in 19 queries, only $E$'s in four, both in seven and neither in ten. Hence 23 of 40 queries discriminate between the two choices. Any selector on these lists can achieve at most 30 hits.}
+\input{interpretation}

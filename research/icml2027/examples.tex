@@ -1,0 +1,23 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\small\sffamily,
+ q/.style={fill=ink!6,draw=ink!55,rounded corners=2pt,align=center,text width=4.15cm,minimum height=13mm},
+ s/.style={rounded corners=2pt,align=left,text width=5.25cm,minimum height=7mm},
+ hit/.style={align=left,text width=2.85cm,font=\small\sffamily}]
+\node[font=\bfseries\small\sffamily,ink] at (0,0){\Lx{Consulta e período}{Query and period}};
+\node[font=\bfseries\small\sffamily,ink] at (6.4,0){\Lx{Primeira sugestão de cada método}{Top suggestion from each method}};
+\node[font=\bfseries\small\sffamily,ink] at (12.1,0){\Lx{Década seguinte}{Next decade}};
+\node[q] (a) at (0,-1.22){\textbf{Libraries, Hospital}\\1960--1969};
+\node[q] (b) at (0,-3.37){\textbf{Transcultural Nursing}\\2000--2009};
+\node[s,fill=sea!8] (g1) at (6.4,-.76){\textcolor{sea}{\textbf{G}}\quad Schools, Medical};
+\node[s,fill=rust!7] (e1) at (6.4,-1.68){\textcolor{rust}{\textbf{E}}\quad Library Schools};
+\node[s,fill=sea!8] (g2) at (6.4,-2.91){\textcolor{sea}{\textbf{G}}\quad Cohort Studies};
+\node[s,fill=rust!7] (e2) at (6.4,-3.83){\textcolor{rust}{\textbf{E}}\quad Culturally Competent Care};
+\foreach \source/\target/\col/\count in {a/g1/sea/2,a/e1/rust/0,b/g2/sea/0,b/e2/rust/24}{
+ \draw[-{Stealth},\col,thick] (\source.east)--(\target.west);
+ \draw[-{Stealth},\col] (\target.east)--++(1,0) node[hit,anchor=west,xshift=2mm]{\textbf{\count} PMIDs};
+}
+\end{tikzpicture}
+\caption{\Lx{Duas divergências reais, escolhidas após a avaliação para ilustrar acertos em sentidos opostos. O grafo ($G$) favoreceu as escolas de medicina para bibliotecas hospitalares. O MiniLM ($E$) favoreceu o cuidado culturalmente competente para enfermagem transcultural. Os valores contam registros que receberam os dois descritores na década seguinte.}{Two real disagreements, selected after scoring to illustrate opposite outcomes. The graph ($G$) favored medical schools for hospital libraries. MiniLM ($E$) favored culturally competent care for transcultural nursing. Counts refer to records indexed with both descriptors in the following decade.}}
+\label{fig:cases}
+\end{figure*}

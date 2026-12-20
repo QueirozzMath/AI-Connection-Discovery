@@ -1,0 +1,9 @@
+model,arm,draftRawHits,finalRawHits,reviewWins,reviewLosses
+smol,names,38,35,1,8
+smol,embedding,45,37,0,3
+smol,graph,37,36,1,0
+smol,both,37,37,2,9
+qwen,names,25,26,4,3
+qwen,embedding,31,38,7,0
+qwen,graph,37,22,1,10
+qwen,both,36,24,2,5

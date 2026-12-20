@@ -1,0 +1,21 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily]
+\foreach \x/\title in {0/{\Lx{Lista original}{Original list}},4.05/{\Lx{Depois da troca}{After exchange}}}{
+ \node[font=\bfseries\small\sffamily,ink] at (\x+1.37,1.12) {\title};
+ \node[font=\scriptsize\sffamily,ink] at (\x,.61) {\Lx{Consulta}{Query}};
+ \node[font=\scriptsize\sffamily,ink] at (\x+2.74,.61) {\Lx{Destino}{Target}};
+ \foreach \y/\a/\b in {0/i/u,-1.28/j/v}{
+  \node[draw=ink,circle,fill=ink!6,minimum size=6.8mm] at (\x,\y) {$\a$};
+  \node[draw=sea,fill=sea!8,rounded corners=1.5pt,minimum size=6.8mm] at (\x+2.74,\y) {$\b$};
+ }}
+\foreach \y in {0,-1.28}{
+ \draw[-{Stealth},thick,sea] (.4,\y)--(2.32,\y);
+}
+\draw[-{Stealth},thick,rust,dashed] (4.45,0)--(6.38,-1.28);
+\draw[-{Stealth},thick,rust,dashed] (4.45,-1.28)--(6.38,0);
+\node[align=center,ink,font=\scriptsize\sffamily] at (3.39,-2.02) {\Lx{Mesmas consultas, mesmos destinos, mesma posição.}{Same queries, same targets, same rank.}};
+\end{tikzpicture}
+\caption{\Lx{O teste de troca preserva a popularidade. Cada destino continua aparecendo uma vez na posição $r$. Só trocamos sugestões ausentes da lista receptora e sem coindexação prévia com a nova consulta.}{Testing assignment at fixed popularity. Each target still appears once at rank $r$. We exchange suggestions only if absent from the receiving list and never previously co-indexed with the new query.}}
+\label{fig:exchange}
+\end{figure}

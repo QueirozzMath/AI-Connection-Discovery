@@ -1,0 +1,20 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small\sffamily,
+ stage/.style={draw=ink!40,rounded corners=2pt,align=center,fill=ink!4,text width=7.3cm,minimum height=9mm},
+ tool/.style={draw=#1,fill=#1!6,rounded corners=2pt,text width=3.27cm,minimum height=10mm,align=center},
+ arrow/.style={-{Stealth},draw=ink!85,thick}]
+\node[stage] (a) at (0,0) {\Lx{Mesma consulta e pares sem coindexação prévia}{Same query and previously unseen pairs}};
+\node[tool=sea] (g) at (-1.99,-1.55) {\textcolor{sea}{\textbf{\Lx{Grafo}{Graph}}}\\$a\! -\! b\! -\! c$};
+\node[tool=rust] (e) at (1.99,-1.55) {\textcolor{rust}{\textbf{MiniLM}}\\$\cos(\mathbf{e}_a,\mathbf{e}_c)$};
+\node[stage] (b) at (0,-3.14) {\Lx{Dez sugestões por método. Se as primeiras diferem, o agente escolhe entre elas na amostra de teste.}{Ten suggestions per method. For sampled disagreements, the agent chooses between the two top picks.}};
+\node[stage,fill=white,dashed] (c) at (0,-4.78) {\textbf{\Lx{Avaliação após a escolha}{Scoring after selection}}\\\Lx{Conferir a coindexação na década seguinte}{Check co-indexing in the next decade}};
+\foreach \x in {g,e}{
+ \draw[arrow] (\x.north |- a.south)--(\x.north);
+ \draw[arrow] (\x.south)--(\x.south |- b.north);
+}
+\draw[arrow] (b.south)--(c.north);
+\end{tikzpicture}
+\caption{\Lx{Dois orçamentos. A busca dispõe de dez vagas. Na etapa de decisão, o agente escolhe uma alternativa com os votos das ferramentas visíveis ou ocultos.}{Two budgets. Retrieval gets ten slots. At the decision stage the agent selects one option with tool votes visible or masked.}}
+\label{fig:flow}
+\end{figure}

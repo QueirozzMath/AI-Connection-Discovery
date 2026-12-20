@@ -1,56 +1,48 @@
-# Manuscript audit — 4 December 2026
+# Atlas experiment and manuscript audit
 
-This is an English research draft for author review. It has not been submitted. Its implemented software and retrospective bibliographic experiment are separated from proposed scientific validation. No claim of superior hypothesis quality, biological discovery, or conference acceptance is made.
+The active paper is the bilingual PubMed 2026 study. The historic pilot is discussed separately. Files such as `agents.tex`, `exploration.tex`, `appendix_en.tex`, `results_all.csv` and `make_results.py` belong to the previous pilot and are not part of the new build. All files required by Overleaf are packaged separately. The [ICML 2027 style](https://icml.cc/media/icml-2027/styles/icml2027.zip) is version 2 of December 2, 2026. See the [call](https://icml.cc/Conferences/2027/CallForPapers) and [author AI disclosure rules](https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors).
 
-## Integration files
+## Scope
 
-Replace `research/icml2027/main_en.tex`, `appendix_en.tex`, `references.bib`, `preamble.tex`, and `manuscript.pdf`. Add `figures/bridge_tradeoff.pdf`, its PNG preview, `make_results.py`, `results_all.csv`, and this audit. The unchanged ICML style, bibliography and algorithm files are included in the source archive for a standalone build. Do not integrate temporary logs or review images. The previous Portuguese source is not an updated translation.
+The English and Portuguese preprints carry the authors, affiliations and correspondence supplied by the project owner. The English review PDF hides identifying information using the official style. The source includes author names and must not be sent as anonymous supplementary material. There has been no submission or human scientific review. Do not describe the experimental agents as validating scientific hypotheses. They predict first co-indexing by choosing between two recommendations. They see neither raw evidence nor arbitrary graph paths. The application's production evidence retrieval is a separate workflow.
 
-## Corrections
+## Reproduction
 
-- Replaced the obsolete statement that main and the website were unchanged. Described the browser flow, optional NeuriCo file handoff, direct PDF export, offline ZSTD/Parquet conversion, and pending persistent hosted corpus separately.
-- Preserved the generalized A–B–C formulation, intermediate targets, explicit missing links, degree-preserving null and diverse-portfolio proposal. Their scientific usefulness remains to be evaluated.
-- Distinguished the experimental five-provider-call interface from the web application's one structured generation call. Mock orchestration tests establish software contracts. A successful live free-provider end-to-end run and a scientific quality study have not been established.
-- Added the four-origin fixed-horizon experiment to the main text. Included all 15 methods' AP, AUROC and P@100 in the appendix, GBM calibration and paired uncertainty, selection coverage and archived diagnostics. `results_all.csv` also preserves every method's calibration metrics from the benchmark JSON.
-- Reported the negative trade-off honestly. The specific-bridge filter retains 5.92–6.28% of candidate pairs and 41.74–49.28% of future links, while decreasing full-cohort AP at every origin. Enrichment in the selected set is not a full-cohort ranking gain.
-- Explained that the paired GBM-minus-RA AP intervals include zero, without claiming equivalence. Platt scaling improves GBM Brier score at all origins, while GBM's 2018 equal-frequency calibration error increases slightly.
-- Retained archived variable-horizon results as historical diagnostics. Explained their candidate-population and feature-time differences. Historical MeSH indexing availability and LLM pretraining leakage remain unresolved.
-- Added verified recent primary references. No competitors were rerun and no cross-paper performance ranking is asserted.
-
-## Reproducibility and verification
-
-Inputs are the existing `research/results/temporal.json`, source pipeline, and EVALUATION.md. Benchmark values were not changed or regenerated. The appendix records the corpus and vocabulary SHA-256 values and run libraries. `results_all.csv` is derived directly from JSON.
-
-From `research/icml2027`:
+Start from the research branch root. The [original model instructions](../LOCAL_TRIALS.md) give the exact four download URLs. Use Python 3.12, the versions in [local-requirements.txt](../local-requirements.txt), a C++ compiler with OpenMP, and Matplotlib for the plots. Model weights stay outside Git.
 
 ```sh
-python make_results.py --results ../results/temporal.json
-tectonic main_en.tex --keep-logs --keep-intermediates
-cp main_en.pdf manuscript.pdf
+python -m pip install -r research/local-requirements.txt matplotlib
+sha256sum -c research/local-models.sha256
+git clone --single-branch --branch data/pubmed-2026-cooccurrences https://github.com/QueirozzMath/AI-Connection-Discovery.git ../decade-release
+git -C ../decade-release checkout --detach 17cbcff214f5573add364a525c2f5144264cbfe0
+g++ -O3 -fPIC -shared -fopenmp pipeline/atlas_score.cpp -o ../atlas_score.so
+export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=2
+python pipeline/test_atlas_trial.py
+python pipeline/atlas_trial.py
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python pipeline/atlas_swap.py
+python pipeline/atlas_check.py
+python pipeline/atlas_strata.py
+python pipeline/atlas_agents.py smol
+python pipeline/atlas_agents.py qwen
+python pipeline/atlas_report.py
+python pipeline/atlas_order.py
+python research/icml2027/atlas_figures.py
+python research/icml2027/build_atlas.py
 ```
 
-For a traditional LaTeX setup, run `pdflatex main_en`, `bibtex main_en`, then `pdflatex main_en` twice. Select `main_en.tex` as the Overleaf root.
+The first run writes a 384-dimensional NumPy cache to `../mesh-emb.npy`. Start with an empty cache when changing hardware or encoder. Reference cache SHA-256 is `a2b8da095ed47f21e499e2823f8cd588bf9eb8a60eb3f649f116cd9ea21dccb7`. Hardware can affect nearly tied logits and embeddings. The raw projection is unnecessary for replaying rankings, decisions or aggregate metrics. To reconstruct the two PMID examples independently, use the audited Parquet batches under `../atlas-2026/batches`, install DuckDB 1.4.4 and run `python pipeline/atlas_examples.py`. See [baseline audit](../knowledge-engine/atlas-2026-100-percent.json). The compact public counts contain no abstracts or titles.
 
-The compiled PDF has 11 pages. Main content ends on page 6, references occupy page 7, and the single-column appendix occupies pages 8–11. All pages and the generated figure were rendered and visually inspected. There are no unresolved citations or overfull-box warnings. Harmless underfull-box warnings remain in justified text. The anonymous author block is appropriate for a review draft and must be replaced only according to the eventual submission route.
+To inspect the stored results without recomputing models, use `python pipeline/atlas_report.py`, `python pipeline/atlas_strata.py` and the two figure/build commands. The build requires latexmk, pdfLaTeX and BibTeX. The English, Portuguese and anonymous PDFs are each compiled in a clean staging directory from the same source list used for Overleaf.
 
-## Primary-source verification
+## Interpretation and limitations
 
-| Work or guidance | Verified source | Use |
-| --- | --- | --- |
-| ICML 2027 | https://icml.cc/Conferences/2027/CallForPapers | Eight-page main-text limit, unlimited references/appendix, anonymity and AI disclosure. Final submission package still needs author review. |
-| ConceptDrift | https://pubmed.ncbi.nlm.nih.gov/41148039/ | Temporal, structural and semantic concept evolution. Bioinformatics 41(11), btaf563, 2025. |
-| ENQUIRE | https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1012745 | Network-guided expansion of gene–MeSH co-occurrence literature. PLOS Computational Biology 21(2), 2025. |
-| SciAgents | https://pmc.ncbi.nlm.nih.gov/articles/PMC12138853/ | Graph-conditioned agent hypothesis development. Final issue 2025, first online December 2024. |
-| SciMuse | https://pmc.ncbi.nlm.nih.gov/articles/PMC13778657/ | Final PNAS 2026 study by Xuemei Gu and Mario Krenn. Expert-interest comparison motivates matched baselines. |
-| BioDisco | https://ijcai.org/proceedings/2026/752 | Dual-mode evidence, iterative feedback and temporal evaluation. |
-| THGAgents | https://ijcai.org/proceedings/2026/776 | Dynamic causal reasoning and traceable hypothesis generation. |
-| GCN | https://arxiv.org/abs/1609.02907 | GCN baseline. |
-| node2vec | https://doi.org/10.1145/2939672.2939754 | Second-order random-walk baseline. |
-| SEAL | https://arxiv.org/abs/1802.09691 | Enclosing-subgraph precedent. Bounded adaptation and pooling differences are explicit. |
-| TransE | https://proceedings.neurips.cc/paper_files/paper/2013/hash/1cecc7a77928ca8133fa24680a88d2f9-Abstract.html | Single-relation embedding baseline. |
-| Saito and Rehmsmeier | https://doi.org/10.1371/journal.pone.0118432 | Precision–recall under imbalance. |
-| DeLong et al. | https://pubmed.ncbi.nlm.nih.gov/3203132/ | Paired AUROC covariance comparison, with dependence limitations stated. |
+Each policy gets the same 10 slots for each of 1,024 uniformly sampled queries per origin. All candidates from every active descriptor are considered after the historical non-link filter. The comparison matches the number of reviewed suggestions, not preprocessing cost, training data or FLOPs. The shared absence filter uses historical co-indexing even in the non-graph arms. Label embeddings use an English general-purpose model. This is not a full-text retrieval experiment.
 
-## Remaining scientific work
+The five fully observed transitions begin in the 1960s through the 2000s. In the separate 2010s transition the target is an incomplete baseline interval. Cumulative prior exclusions use all available decades. Co-indexing is evaluated retrospectively with current terminology and publication dates. The current model weights and vocabulary may contain later information. Inference uses no future labels. There was no preregistration. The swap analysis, matched swaps, cap, 1,200-descriptor diagnostic and sparse-query alternatives are exploratory controls. No independent replication or blinded review of scientific usefulness was conducted.
 
-The main research objective needs matched agent/retrieval ablations, a pilot and blinded expert study, preregistered acceptance criteria, null-model convergence and sensitivity analyses, and prospective tasks. Broader datasets and topic/institution robustness tests are also pending. A full PubMed mirror, persistent backend, live five-role provider orchestration and automatic NeuriCo service are not deployed. Cloud hosting was explicitly deferred. The manuscript documents the proposal, the executed benchmark and the scientific work still needed to test the full objective.
+The two models run locally with a fixed order-balanced forced choice. The pilot size of eight disagreements per source decade reflects CPU capacity. The raw first-token margin is stored for the initial decision and same-model review. The latter is not an independent scientific reviewer. The paired bootstrap holds ranked lists fixed. In particular, it does not estimate variability due to changing the order of the sequential exposure cap.
+
+## Sources
+
+The source edition has revision `8e417b1a6c4d9250e38edc0fb487cbcca2edde5137aec43ba960b8e36c50a267`. Aggregate results and decision logs are in [results/atlas](../results/atlas). Data use is subject to the [NLM terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions_pubmed.html). All model outputs in this experiment are restricted to candidate choices. Repeated records, assigned headings and subsequent indexing changes can affect counts. Each distinct PMID is counted once per pair and period.

@@ -1,0 +1,17 @@
+model,stage,arm,hits,graphPicks,chooseA,consistent,wins,losses,p,tokens
+smol,draft,names,17,9,79,1,0,0,1.0,7816
+smol,draft,embedding,26,40,60,18,13,4,0.049041748046875,7816
+smol,draft,graph,11,0,74,6,0,6,0.03125,7816
+smol,draft,both,25,32,80,0,12,4,0.076812744140625,7816
+smol,final,names,10,10,5,3,0,0,1.0,7816
+smol,final,embedding,23,31,1,1,15,2,0.002349853515625,7816
+smol,final,graph,12,2,3,3,3,1,0.625,7816
+smol,final,both,18,19,19,11,10,2,0.03857421875,7816
+qwen,draft,names,13,9,31,23,0,0,1.0,7522
+qwen,draft,embedding,13,6,25,25,1,1,1.0,7522
+qwen,draft,graph,20,28,10,10,8,1,0.0390625,7522
+qwen,draft,both,14,13,6,6,2,1,1.0,7522
+qwen,final,names,14,13,39,19,0,0,1.0,7522
+qwen,final,embedding,20,19,44,20,6,0,0.03125,7522
+qwen,final,graph,11,10,50,30,2,5,0.453125,7522
+qwen,final,both,11,3,43,35,2,5,0.453125,7522
