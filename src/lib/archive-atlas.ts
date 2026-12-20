@@ -2,6 +2,8 @@ import type { MapCatalog, TemporalGraph } from "./map-api-types";
 import rawManifest from "../../public/data/archive/manifest.json";
 
 export type ArchivePeriod = { start: number; end: number; records: number; nodes: number; edges: number; file: string; bytes: number; sha256: string; examplesFile: string; exampleRecords: number };
+export type ArchiveAudit = { asOf: string; meshAssociations: number; projectionBytes: number; publishedBytes: number };
+export const archiveAudit = (rawManifest as typeof rawManifest & { audit?: ArchiveAudit }).audit;
 export const archiveCatalog: MapCatalog = rawManifest.catalog;
 export const archivePeriods: ArchivePeriod[] = rawManifest.periods;
 export function getArchivePeriod(start?: number, end?: number): ArchivePeriod {

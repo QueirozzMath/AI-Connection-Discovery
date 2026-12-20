@@ -546,7 +546,7 @@ function MapForCutoff({
                 void navigate({ search: previous => ({ ...previous, dataset, from: undefined, to: undefined, year: undefined, q: "", cats: "" }), replace: true });
               }}>
               <option value="pubmed">PubMed · NCBI</option>
-              <option value="archive">{_uiLanguage === "en" ? "Historical corpus · 5.01M" : "Corpus histórico · 5,01 milhões"}</option>
+              <option value="archive">{_uiLanguage === "en" ? "Historical corpus" : "Corpus histórico"} · {num(archiveCatalog.records ?? archiveCatalog.articles)}</option>
               <option value="snapshot">{_uiLanguage === "en" ? "Recent sample · validated cutoffs" : "Amostra recente · recortes validados"}</option>
               {liveAvailable && <option value="annual">{_uiLanguage === "en" ? "Connected engine · dynamic" : "Motor conectado · dinâmico"}</option>}
             </select>
@@ -556,7 +556,10 @@ function MapForCutoff({
                 onChange={(event) => { const [from,to] = event.currentTarget.value.split(":").map(Number); void navigate({ search: prev => ({...prev, from, to}), replace: true }); }}>
                 {archivePeriods.map(p => <option key={p.file} value={p.start+":"+p.end}>{p.start}–{p.end} · {num(p.records)}</option>)}
               </select>
-              <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Precomputed aggregates from every record in this period. Not a live database. Recent sample remains separate." : "Agregados pré-calculados de todos os registros do período. Não é uma base ao vivo. A amostra recente permanece separada."}</p>
+              <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "The atlas aggregates MeSH co-occurrences across the selected baseline period." : "O atlas agrega coocorrências MeSH no período selecionado da edição anual."}</p>
+              {graph.nodes.length === 0 && <p role="status" className="text-sm text-muted-foreground">
+                {_uiLanguage === "en" ? "The baseline records in this interval have no MeSH descriptors." : "Os registros desta edição nesse intervalo não têm descritores MeSH."}
+              </p>}
             </>}
           </div>
           <Localized

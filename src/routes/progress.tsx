@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CheckCircle2, Database, HardDrive, Network, Search, Clock, AlertCircle, ExternalLink } from "lucide-react";
 import status from "@/lib/research-progress.json";
+import { archiveAudit, archiveCatalog } from "@/lib/archive-atlas";
 
 export const Route = createFileRoute("/progress")({
   head: () => ({ meta: [{ title: "Progresso da pesquisa | AI Connection Discovery" }] }),
@@ -28,8 +29,19 @@ function ProgressPage() {
       .catch(() => { if (!abort.signal.aborted) setPackageUnavailable(true); });
     return () => abort.abort();
   }, []);
-  const pct = 100 * status.baselineBatches / status.baselineExpected;
-  const metrics = [
+  const records = archiveAudit ? archiveCatalog.records ?? archiveCatalog.articles : status.records;
+  const firstYear = archiveAudit ? archiveCatalog.start : status.firstYear;
+  const lastYear = archiveAudit ? archiveCatalog.end : status.lastYear;
+  const batches = archiveAudit ? archiveCatalog.baselineBatches ?? 0 : status.baselineBatches;
+  const expected = archiveAudit ? archiveCatalog.expectedBaselineBatches ?? status.baselineExpected : status.baselineExpected;
+  const pct = 100 * batches / expected;
+  const revision = archiveAudit ? archiveCatalog.revision : status.revision;
+  const metrics = archiveAudit ? [
+    { label: tr("PMIDs elegíveis pelo resumo", "Abstract-eligible PMIDs"), value: fmt(archiveCatalog.evidenceArticles ?? 0), Icon: Search },
+    { label: tr("Vínculos artigo–MeSH", "Article–MeSH links"), value: fmt(archiveAudit.meshAssociations), Icon: Network },
+    { label: tr("Projeção local compacta", "Compact local projection"), value: gib(archiveAudit.projectionBytes), Icon: HardDrive },
+    { label: tr("Atlas publicado", "Published atlas"), value: fmt(archiveAudit.publishedBytes / 1024 ** 2, 2) + " MiB", Icon: Database },
+  ] : [
     { label: tr("Registros únicos", "Unique records"), value: fmt(status.records), Icon: Database },
     { label: tr("Resumos indexados", "Indexed abstracts"), value: fmt(status.eligible), Icon: Search },
     { label: tr("Vínculos artigo–MeSH", "Article–MeSH links"), value: fmt(status.meshAssociations), Icon: Network },
@@ -41,7 +53,7 @@ function ProgressPage() {
     [tr("1 milhão de registros", "1 million records"), true],
     [tr("5 milhões de registros · auditoria", "5 million records · audit"), true],
     [tr("Mapa agregado do corpus histórico", "Aggregated historical corpus map"), true],
-    [tr("10 milhões de registros", "10 million records"), false],
+    [tr("50% dos lotes oficiais no atlas", "50% of official batches in the atlas"), pct >= 50],
     [tr("Baseline integral e atualizações oficiais", "Full baseline and official updates"), false],
     [tr("Avaliação científica controlada e revisão humana", "Controlled scientific evaluation and human review"), false],
     [tr("Backend ampliado acessível publicamente", "Publicly accessible expanded backend"), false],
@@ -54,16 +66,16 @@ function ProgressPage() {
           <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{tr("Progresso da pesquisa", "Research progress")}</h1>
           <p className="mt-2 max-w-3xl text-muted-foreground">{tr("Acompanhamento da expansão do PubMed, da integridade do motor e das próximas etapas experimentais.", "Tracking PubMed expansion, engine integrity, and the upcoming experimental milestones.")}</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm"><Clock className="size-4" />{tr("Snapshot auditado", "Audited snapshot")} · {status.asOf}</span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm"><Clock className="size-4" />{tr("Snapshot auditado", "Audited snapshot")} · {archiveAudit?.asOf ?? status.asOf}</span>
       </header>
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap gap-4 justify-between items-start">
-          <div><p className="text-sm text-muted-foreground">{tr("Corpus de pesquisa · executor Linux", "Research corpus · Linux executor")}</p><h2 className="mt-1 font-display text-4xl font-semibold tabular-nums">{fmt(status.records)}</h2><p className="mt-1 text-sm">{tr("PMIDs únicos", "Unique PMIDs")} · {status.firstYear}–{status.lastYear}</p></div>
+          <div><p className="text-sm text-muted-foreground">{archiveAudit ? tr("Atlas MeSH · Baseline PubMed", "MeSH atlas · PubMed baseline") : tr("Corpus de pesquisa · executor Linux", "Research corpus · Linux executor")}</p><h2 className="mt-1 font-display text-4xl font-semibold tabular-nums">{fmt(records)}</h2><p className="mt-1 text-sm">{tr("PMIDs únicos", "Unique PMIDs")} · {firstYear}–{lastYear}</p></div>
           <span className="flex items-center gap-2 rounded-full border border-emerald-600/40 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4" />{tr("Auditoria aprovada", "Audit passed")}</span>
         </div>
-        <div className="mt-5 flex justify-between gap-3 text-sm"><span>{tr("Lotes oficiais ingeridos", "Official batches ingested")}</span><strong className="tabular-nums">{fmt(status.baselineBatches)} / {fmt(status.baselineExpected)} · {fmt(pct, 1)}%</strong></div>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={tr("Lotes da baseline", "Baseline batches")} aria-valuemin={0} aria-valuemax={status.baselineExpected} aria-valuenow={status.baselineBatches}><div className="h-full rounded-full bg-primary" style={{width: pct+"%"}} /></div>
-        <p className="mt-3 text-sm text-muted-foreground">{tr("Percentual de lotes, não de artigos. Atualizações diárias ainda não aplicadas.", "Percentage of batches, not articles. Daily updates have not yet been applied.")}</p>
+        <div className="mt-5 flex justify-between gap-3 text-sm"><span>{tr("Lotes oficiais ingeridos", "Official batches ingested")}</span><strong className="tabular-nums">{fmt(batches)} / {fmt(expected)} · {fmt(pct, 1)}%</strong></div>
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={tr("Lotes da baseline", "Baseline batches")} aria-valuemin={0} aria-valuemax={expected} aria-valuenow={batches}><div className="h-full rounded-full bg-primary" style={{width: pct+"%"}} /></div>
+        <p className="mt-3 text-sm text-muted-foreground">{tr("Cobertura medida em lotes da edição anual. Atualizações diárias ficam fora deste recorte.", "Coverage is measured in annual-edition batches. Daily updates are outside this snapshot.")}</p>
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map(({label,value,Icon}) => <div key={label} className="min-w-0 rounded-lg border border-border bg-background/30 p-3 sm:p-4"><Icon className="mb-3 size-5 text-muted-foreground" /><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 break-words text-lg sm:text-2xl font-semibold tabular-nums">{value}</p></div>)}
         </div>
@@ -77,17 +89,17 @@ function ProgressPage() {
             {packaged?.corpus_years && <p className="text-sm text-muted-foreground">{packaged.corpus_years.join("–")}</p>}
           </div>
           <div className="rounded-lg border border-border p-4">
-            <p className="text-sm text-muted-foreground">{tr("Motor externo validado", "Validated external engine")}</p>
+            <p className="text-sm text-muted-foreground">{tr("Motor de busca local auditado", "Audited local search engine")}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{fmt(status.records)}</p>
-            <p className="text-sm text-muted-foreground">{tr("Grafos agregados publicados; índice externo", "Aggregated graphs published; external index")}</p>
+            <p className="text-sm text-muted-foreground">{tr("Índices BM25, LSA e híbrido", "BM25, LSA, and hybrid indices")}</p>
           </div>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tr("O painel mostra resultados versionados, não telemetria ao vivo. Os grafos agregados do corpus ampliado estão disponíveis no Mapa, mas a busca exaustiva de artigos e agentes requer uma API externa conectada. Os números não alteram a base utilizada pelos agentes.", "This panel displays versioned results, not live telemetry. Aggregated graphs of the expanded corpus are available in the Map, while exhaustive article search and agents require a connected external API. These numbers do not change the corpus used by the agents.")}</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tr("O Mapa oferece o atlas agregado e o modo PubMed ao vivo. O atlas usa MeSH e inclui exemplos de PMIDs. A busca textual local tem a cobertura auditada acima. Os agentes também podem consultar o PubMed ao vivo.", "The Map offers the aggregated atlas and live PubMed exploration. The atlas uses MeSH and includes example PMIDs. Local text search has the audited coverage above. Agents can also query live PubMed.")}</p>
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-lg font-semibold">{tr("Desempenho operacional", "Operational performance")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{tr("Executor Linux · sem chamadas ao LLM", "Linux executor · no LLM calls")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{tr("Corpus auditado de 5,01 milhões · executor Linux", "Audited 5.01-million corpus · Linux executor")}</p>
           <dl className="mt-4 divide-y divide-border text-sm">
             {[["BM25", status.queries.lexical.medianSeconds],["LSA",status.queries.semantic.medianSeconds],[tr("Híbrida","Hybrid"),status.queries.hybrid.medianSeconds],[tr("Atlas (1.200 nós)", "Atlas (1,200 nodes)"),status.graph.seconds]].map(([label,s]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-mono tabular-nums">{fmt(Number(s),2)} s</dd></div>)}
             <div className="flex justify-between gap-3 py-3"><dt>{tr("Pico de RAM do indexador", "Indexer peak RAM")}</dt><dd className="font-mono">{fmt(status.indexPeakRssMiB/1024,2)} GiB</dd></div>
@@ -95,14 +107,12 @@ function ProgressPage() {
           <p className="mt-2 text-sm text-muted-foreground">{tr("Medições de infraestrutura, não evidência de novidade científica. Não foram medidas no MacBook.", "Infrastructure measurements, not evidence of scientific novelty. Not measured on the MacBook.")}</p>
         </section>
         <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-semibold">{tr("Próximo marco: 10 milhões", "Next milestone: 10 million")}</h2>
-          <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">{tr("Aguardando volume com capacidade suficiente", "Awaiting adequate storage volume")}</p>
+          <h2 className="text-lg font-semibold">{tr("Cobertura da edição anual", "Annual baseline coverage")}</h2>
           <dl className="mt-4 divide-y divide-border text-sm">
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Próximo lote","Next batch")}</dt><dd className="font-mono">{status.nextBatch}</dd></div>
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Espaço livre medido","Measured free space")}</dt><dd className="font-mono">{gib(status.capacity.observedFreeBytes)}</dd></div>
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Espaço livre estimado necessário","Estimated free space needed")}</dt><dd className="font-mono">{gib(status.capacity.requiredFreeBytes)}</dd></div>
+            <div className="flex justify-between gap-3 py-3"><dt>{tr("Próximo lote", "Next batch")}</dt><dd className="font-mono">{batches < expected ? fmt(batches + 1) : "—"}</dd></div>
+            <div className="flex justify-between gap-3 py-3"><dt>{tr("Lotes restantes", "Remaining batches")}</dt><dd className="font-mono">{fmt(expected - batches)}</dd></div>
           </dl>
-          <p className="mt-2 text-sm text-muted-foreground">{tr("Cenário conservador, incluindo índices antigos, temporários e 15 GiB de reserva; não é uma garantia de espaço máximo.", "Conservative scenario retaining old indices, temporary files, and 15 GiB free reserve; not a guaranteed maximum.")}</p>
+          {archiveAudit && <a className="text-sm text-primary underline underline-offset-4" href="/?dataset=archive">{tr("Explorar o atlas", "Explore the atlas")}</a>}
         </section>
       </div>
       <section className="rounded-xl border border-border bg-card p-5">
@@ -112,9 +122,9 @@ function ProgressPage() {
         </ul>
       </section>
       <footer className="space-y-3 pb-5 text-sm text-muted-foreground">
-        <p>{tr("Revisão auditada", "Audited revision")}: <code className="break-all">{status.revision}</code></p>
+        <p>{tr("Revisão auditada", "Audited revision")}: <code className="break-all">{revision}</code></p>
         <div className="flex flex-wrap gap-4">
-          {[[tr("Relatório de auditoria","Audit report"),"knowledge-engine/five-million-validation-notes.md"],[tr("Diagnóstico de capacidade","Capacity report"),"knowledge-engine/ten-million-capacity-2026-12-18.json"],[tr("Plano de pesquisa","Research roadmap"),"ROADMAP.md"]].map(([label,path]) => <a key={path} className="inline-flex items-center gap-1 text-primary underline underline-offset-4" href={repo+path} target="_blank" rel="noreferrer">{label}<ExternalLink className="size-3.5" /></a>)}
+          {[[tr("Relatório de auditoria","Audit report"),"knowledge-engine/five-million-validation-notes.md"],[tr("Auditoria do atlas","Atlas audit"), archiveAudit ? "knowledge-engine/atlas-2026-50-percent.json" : "knowledge-engine/ten-million-capacity-2026-12-18.json"],[tr("Plano de pesquisa","Research roadmap"),"ROADMAP.md"]].map(([label,path]) => <a key={path} className="inline-flex items-center gap-1 text-primary underline underline-offset-4" href={repo+path} target="_blank" rel="noreferrer">{label}<ExternalLink className="size-3.5" /></a>)}
         </div>
       </footer>
     </main>
