@@ -358,3 +358,31 @@ Publish the archive files and their manifest together. The compact atlas retains
 no titles or abstracts. Follow its example PMID links to read source records,
 or use the separate live PubMed mode. The compact projection does not rebuild
 the existing BM25, LSA, or hybrid indices.
+
+### MeSH neighborhoods
+
+The neighborhood explorer uses the 2026 vocabulary already packaged with the
+map. From the verified annual Parquet projection, it counts dated PMIDs shared
+by each pair of current descriptors. Each descriptor exports its PMID count,
+total degree, and up to 24 neighbors sorted by co-occurrence count. Descriptors
+with no dated PMIDs have a zero row. These counts use the full annual period.
+The exported payload contains neither abstracts nor per-article postings.
+
+From the repository root:
+
+```sh
+c++ -O3 -std=c++17 -shared -fPIC pipeline/knowledge_engine/mesh_neighborhoods.cpp -o ../mesh-neighborhoods.so
+python -m pipeline.knowledge_engine.mesh_neighborhoods \
+  --root ../atlas-2026 \
+  --audit research/knowledge-engine/atlas-2026-100-percent.json \
+  --vocabulary public/data/mesh-vocabulary.json.gz \
+  --library ../mesh-neighborhoods.so \
+  --output ../mesh-export/mesh-neighborhoods
+```
+
+The temporary upper-triangular count array uses about 1.8 GiB of RAM. Publish
+the compressed shards under `public/data/mesh-neighborhoods` and keep their
+manifest tied to the annual atlas revision. The client downloads the existing
+vocabulary on entry and fetches just one shard when a descriptor is selected.
+The neighborhood audit records shard checksums and the comparisons with the
+overview and with independent PMID-level queries.
