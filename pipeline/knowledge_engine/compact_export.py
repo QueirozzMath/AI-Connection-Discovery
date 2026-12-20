@@ -235,8 +235,12 @@ def export(root, out, target, old_reference, pair_library=None):
             capacity = (db.execute("SELECT max(list_max(mesh)) FROM articles").fetchone()[0] or 0) + 1
             periods = []
             shared = None
-            if pair_library and hasattr(pair_library, "atlas_scan") and stats == (n, n, 0) and n == dated:
+            if pair_library and hasattr(pair_library, "atlas_scan") and stats == (n, n, 0):
+                # The native scan excludes undated PMIDs from period graphs.
+                # The catalog still reports the full deduplicated population.
                 shared = summarize_partitions(paths, first, last, capacity, pair_library)
+                if shared[0][2] != dated:
+                    raise ValueError("Native scan did not reconcile with the dated population")
             for index, (a,b) in enumerate(periods_for(first,last)):
                 t = time.monotonic()
                 precomputed = shared[index] if shared else None

@@ -329,9 +329,9 @@ From the repository root, with the knowledge-engine Python dependencies and
 
 ```sh
 python -m pipeline.knowledge_engine.compact_atlas \
-  --root ../atlas-2026 --edition 2026 --target-batches 667
+  --root ../atlas-2026 --edition 2026 --target-batches 1334
 python -m pipeline.knowledge_engine.compact_export \
-  --root ../atlas-2026 --target-batches 667 --out ../atlas-export/archive
+  --root ../atlas-2026 --target-batches 1334 --out ../atlas-export/archive
 ```
 
 An interrupted ingest can use the same command to resume from the existing
