@@ -16,6 +16,7 @@ import numpy as np
 import pyarrow.parquet as pq
 
 from .compact_atlas import output_path, valid_batch
+from .compact_parallel import summarize_partitions
 from .queries import concept, template, vocabulary
 from .scale import atomic_json
 from .store import digest, identity
@@ -127,35 +128,39 @@ def native_pairs(db, params, terms, library):
     return [(int(a[i]), int(b[i]), int(w[i]), int(ev[i])) for i in top]
 
 
-def publish_period(db, out, catalog, start, end, categories, positions, descriptors, pair_library, capacity, identifiers):
+def publish_period(db, out, catalog, start, end, categories, positions, descriptors, pair_library, capacity, identifiers, precomputed=None):
     params = [start, end]
-    records = db.execute("SELECT count(*) FROM articles WHERE year BETWEEN ? AND ?", params).fetchone()[0]
-    if pair_library:
-        rows = native_nodes(db, params, capacity, pair_library)
+    if precomputed is not None:
+        rows, edges, records = precomputed
     else:
-        rows = db.execute("""SELECT mid,count(*) weight,count(*) FILTER (WHERE eligible) evidence, arg_max(pmid,pmid,3) examples
-            FROM (SELECT pmid,eligible,unnest(mesh) mid FROM articles WHERE year BETWEEN ? AND ?)
-            GROUP BY mid ORDER BY weight DESC,mid""", params).fetchall()
+        records = db.execute("SELECT count(*) FROM articles WHERE year BETWEEN ? AND ?", params).fetchone()[0]
+        if pair_library:
+            rows = native_nodes(db, params, capacity, pair_library)
+        else:
+            rows = db.execute("""SELECT mid,count(*) weight,count(*) FILTER (WHERE eligible) evidence, arg_max(pmid,pmid,3) examples
+                FROM (SELECT pmid,eligible,unnest(mesh) mid FROM articles WHERE year BETWEEN ? AND ?)
+                GROUP BY mid ORDER BY weight DESC,mid""", params).fetchall()
+        visible = rows[:1200]
+        terms = [row[0] for row in visible]
+        if pair_library:
+            edges = native_pairs(db, params, terms, pair_library)
+        else:
+            mask = bytearray(b"0" * (max(terms, default=0) + 1))
+            for mid in terms:
+                mask[mid] = ord("1")
+            edges = db.execute("""WITH matches AS (
+                SELECT eligible,list_filter(mesh, mid -> CASE WHEN mid <= ? THEN get_bit(?::BIT, mid::INTEGER) = 1 ELSE false END) mesh
+                FROM articles WHERE year BETWEEN ? AND ?
+            ), pairs AS (
+                SELECT eligible,unnest(flatten(list_transform(range(1,len(mesh)), i ->
+                    list_transform(mesh[i+1:], b -> struct_pack(a := mesh[i], b := b))))) pair
+                FROM matches WHERE len(mesh) > 1
+            )
+            SELECT pair.a a,pair.b b,count(*) weight,count(*) FILTER (WHERE eligible) evidence
+            FROM pairs GROUP BY a,b ORDER BY evidence DESC,weight DESC,a,b LIMIT 12000""",
+            [len(mask)-1, mask.decode(), *params]).fetchall()
     visible = rows[:1200]
-    terms = [row[0] for row in visible]
-    indices = {mid: i for i, mid in enumerate(terms)}
-    if pair_library:
-        edges = native_pairs(db, params, terms, pair_library)
-    else:
-        mask = bytearray(b"0" * (max(terms, default=0) + 1))
-        for mid in terms:
-            mask[mid] = ord("1")
-        edges = db.execute("""WITH matches AS (
-            SELECT eligible,list_filter(mesh, mid -> CASE WHEN mid <= ? THEN get_bit(?::BIT, mid::INTEGER) = 1 ELSE false END) mesh
-            FROM articles WHERE year BETWEEN ? AND ?
-        ), pairs AS (
-            SELECT eligible,unnest(flatten(list_transform(range(1,len(mesh)), i ->
-                list_transform(mesh[i+1:], b -> struct_pack(a := mesh[i], b := b))))) pair
-            FROM matches WHERE len(mesh) > 1
-        )
-        SELECT pair.a a,pair.b b,count(*) weight,count(*) FILTER (WHERE eligible) evidence
-        FROM pairs GROUP BY a,b ORDER BY evidence DESC,weight DESC,a,b LIMIT 12000""",
-        [len(mask)-1, mask.decode(), *params]).fetchall()
+    indices = {mid: i for i, (mid, *_) in enumerate(visible)}
     nodes = []
     by_concept = {}
     for mid, pubs, evidence, sample in visible:
@@ -163,7 +168,7 @@ def publish_period(db, out, catalog, start, end, categories, positions, descript
         node = concept(key, None, descriptors, positions)
         node.update(pubs=pubs, evidencePubs=evidence, deg=0, growth=0, growthAvailable=False)
         nodes.append(node)
-        by_concept[key] = sorted(sample, reverse=True)
+        by_concept[key] = sorted([value >> 16 if precomputed is not None else value for value in sample], reverse=True)
     graph_edges, evidence = [], []
     for a,b,w,ev in edges:
         i,j = indices[a], indices[b]
@@ -174,8 +179,11 @@ def publish_period(db, out, catalog, start, end, categories, positions, descript
         graph_edges.append([i,j,w])
         evidence.append(ev)
     examples = sorted({pmid for sample in by_concept.values() for pmid in sample})
-    examples_rows = db.execute("""SELECT pmid,year FROM articles
-        WHERE pmid IN (SELECT unnest(?::UINTEGER[])) AND year BETWEEN ? AND ?""", [examples, *params]).fetchall()
+    if precomputed is not None:
+        examples_rows = sorted({(value >> 16, value & 65535) for _,_,_,sample in visible for value in sample})
+    else:
+        examples_rows = db.execute("""SELECT pmid,year FROM articles
+            WHERE pmid IN (SELECT unnest(?::UINTEGER[])) AND year BETWEEN ? AND ?""", [examples, *params]).fetchall()
     if len(examples_rows) != len(examples):
         raise ValueError("Missing example PMID")
     graph_file = f"graph-{start}-{end}.json.gz"
@@ -226,9 +234,14 @@ def export(root, out, target, old_reference, pair_library=None):
             print(json.dumps({"catalog": catalog, "sourceEventCounts": stats}), flush=True)
             capacity = (db.execute("SELECT max(list_max(mesh)) FROM articles").fetchone()[0] or 0) + 1
             periods = []
-            for a,b in periods_for(first,last):
+            shared = None
+            if pair_library and hasattr(pair_library, "atlas_scan") and stats == (n, n, 0) and n == dated:
+                shared = summarize_partitions(paths, first, last, capacity, pair_library)
+            for index, (a,b) in enumerate(periods_for(first,last)):
                 t = time.monotonic()
-                record = publish_period(db, out, catalog, a, b, categories, positions, descriptors, pair_library, capacity, identifiers)
+                precomputed = shared[index] if shared else None
+                record = publish_period(db, out, catalog, a, b, categories, positions, descriptors,
+                                        pair_library, capacity, identifiers, precomputed)
                 periods.append(record)
                 print(json.dumps({**record, "seconds": round(time.monotonic()-t, 2)}), flush=True)
             if sum(p["records"] for p in periods[1:]) != dated and len(periods) > 1:
