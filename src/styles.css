@@ -65,7 +65,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --shadow-glow:
-    0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent), 0 12px 40px -12px color-mix(in srgb, var(--primary) 35%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent),
+    0 12px 40px -12px color-mix(in srgb, var(--primary) 35%, transparent);
   --shadow-panel: 0 24px 60px -24px oklch(0.05 0.03 250 / 0.9);
 }
 
@@ -80,8 +81,8 @@
   --card-foreground: #172b42;
   --popover: #ffffff;
   --popover-foreground: #172b42;
-  --primary: #086879;
-  --primary-foreground: #ffffff;
+  --primary: #facc15;
+  --primary-foreground: #101820;
   --secondary: #e7eef6;
   --secondary-foreground: #243c54;
   --muted: #edf2f7;
@@ -96,20 +97,20 @@
   --warning-foreground: #ffffff;
   --border: #ced9e5;
   --input: #bdcbd9;
-  --ring: #08768a;
-  --chart-1: #08768a;
+  --ring: #facc15;
+  --chart-1: #facc15;
   --chart-2: #a56808;
   --chart-3: #974ba3;
   --chart-4: #218354;
   --chart-5: #526ec6;
   --sidebar: #ffffff;
   --sidebar-foreground: #172b42;
-  --sidebar-primary: #086879;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary: #facc15;
+  --sidebar-primary-foreground: #101820;
   --sidebar-accent: #e7eef6;
   --sidebar-accent-foreground: #172b42;
   --sidebar-border: #ced9e5;
-  --sidebar-ring: #08768a;
+  --sidebar-ring: #facc15;
   --shadow-panel: 0 12px 36px -20px #243c5430;
 }
 
@@ -123,7 +124,7 @@
   --card-foreground: oklch(0.95 0.008 240);
   --popover: oklch(0.21 0.03 252);
   --popover-foreground: oklch(0.95 0.008 240);
-  --primary: oklch(0.79 0.14 195);
+  --primary: #facc15;
   --primary-foreground: oklch(0.16 0.03 250);
   --secondary: oklch(0.27 0.032 253);
   --secondary-foreground: oklch(0.93 0.01 240);
@@ -139,20 +140,20 @@
   --warning-foreground: oklch(0.18 0.03 250);
   --border: oklch(0.32 0.03 253);
   --input: oklch(0.3 0.03 253);
-  --ring: oklch(0.79 0.14 195);
-  --chart-1: oklch(0.79 0.14 195);
+  --ring: #facc15;
+  --chart-1: #facc15;
   --chart-2: oklch(0.8 0.15 78);
   --chart-3: oklch(0.72 0.16 320);
   --chart-4: oklch(0.75 0.16 158);
   --chart-5: oklch(0.7 0.15 262);
   --sidebar: oklch(0.18 0.028 251);
   --sidebar-foreground: oklch(0.93 0.01 240);
-  --sidebar-primary: oklch(0.79 0.14 195);
+  --sidebar-primary: #facc15;
   --sidebar-primary-foreground: oklch(0.16 0.03 250);
   --sidebar-accent: oklch(0.26 0.03 253);
   --sidebar-accent-foreground: oklch(0.95 0.008 240);
   --sidebar-border: oklch(0.3 0.03 253);
-  --sidebar-ring: oklch(0.79 0.14 195);
+  --sidebar-ring: #facc15;
 }
 
 .dark {
@@ -193,7 +194,11 @@
 
 @utility grid-backdrop {
   background-image:
-    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 45%),
+    radial-gradient(
+      circle at 20% 10%,
+      color-mix(in srgb, var(--primary) 9%, transparent),
+      transparent 45%
+    ),
     radial-gradient(circle at 85% 80%, oklch(0.72 0.16 320 / 0.08), transparent 50%);
 }
 
