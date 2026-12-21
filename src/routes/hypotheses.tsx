@@ -102,10 +102,10 @@ const VERDICTS: Record<string, { label: string; className: string }> = {
 
 function HypothesesEntry() {
   const search = Route.useSearch();
-  const legacy = search.source !== "decade";
+  const legacy = search.source === "legacy" || search.source === "pubmed";
   return <div className="flex h-full min-h-0 flex-col">
     <div className="min-h-0 flex-1">
-      {legacy ? <HypothesesPage /> : <DecadeDiscoveryPanel key={JSON.stringify(search)} initial={search} />}
+      {search.source === "engine" ? <EngineDiscoveryPanel /> : legacy ? <HypothesesPage /> : <DecadeDiscoveryPanel key={JSON.stringify(search)} initial={search} />}
     </div>
   </div>;
 }

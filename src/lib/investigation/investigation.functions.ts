@@ -37,7 +37,7 @@ const Descriptor = z.string().regex(/^D\d{6,9}$/);
 const DecadePlan = z.object({
   start: z.union([z.literal(0), z.number().int().min(1800).max(2100)]),
   revision: z.string().regex(/^[a-f0-9]{64}$/),
-  path: z.tuple([Descriptor, Descriptor, Descriptor]).refine((path) => new Set(path).size === 3),
+  path: z.array(Descriptor).min(3).max(5).refine((path) => new Set(path).size === path.length),
 });
 const Input = z
   .object({

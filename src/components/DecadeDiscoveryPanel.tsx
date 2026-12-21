@@ -85,7 +85,9 @@ export function DecadeDiscoveryPanel({
   );
   const [a, setA] = useState(initial.a);
   const [c, setC] = useState(initial.c);
-  const [selected, select] = useState(initial.b?.split("|")[0] ?? "");
+  const [selected, select] = useState(initial.b ? [initial.a,...initial.b.split("|"),initial.c].join("|") : "");
+  const [maxEdges,setMaxEdges] = useState(2);
+  const [frontierOffset,setFrontierOffset] = useState(0);
   const vocab = useQuery({
     queryKey: ["mesh-vocabulary"],
     queryFn: meshVocabulary,
@@ -108,9 +110,9 @@ export function DecadeDiscoveryPanel({
   const result = search.data;
   useEffect(() => {
     if (/^D\d{6,9}$/.test(initial.a) && /^D\d{6,9}$/.test(initial.c) && initial.a !== initial.c)
-      search.mutate({ data: { start, a: initial.a, c: initial.c } });
+      search.mutate({ data: { start, a: initial.a, c: initial.c, preferredBridge: initial.b && /^D\d{6,9}$/.test(initial.b) ? initial.b : undefined } });
   }, []);
-  const bridge = result?.bridges.find((b) => b.id === selected) ?? result?.bridges[0];
+  const bridge = result?.paths.find((b) => b.id === selected) ?? result?.paths[0];
   return (
     <div className="h-full overflow-auto">
       <main className="mx-auto max-w-4xl space-y-5 p-5">
@@ -130,7 +132,7 @@ export function DecadeDiscoveryPanel({
           onSubmit={(event) => {
             event.preventDefault();
             select("");
-            if (a && c && a !== c) search.mutate({ data: { start, a, c } });
+            if (a && c && a !== c) search.mutate({ data: { start, a, c, maxEdges, frontierOffset } });
           }}
         >
           <label className="block text-sm font-medium">
@@ -175,6 +177,19 @@ export function DecadeDiscoveryPanel({
               }}
             />
           </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">{tr("Comprimento máximo do caminho","Maximum path length")}
+              <select className="mt-1 w-full rounded border bg-background p-2" value={maxEdges} onChange={e=>{setMaxEdges(Number(e.target.value));search.reset();}}>
+                <option value={2}>A–B–C</option><option value={3}>A–B–D–C</option><option value={4}>A–B–E–D–C</option>
+              </select>
+            </label>
+            {maxEdges>2 && <label className="text-sm">{tr("Explorar outra fronteira","Explore another frontier")}
+              <select className="mt-1 w-full rounded border bg-background p-2" value={frontierOffset} onChange={e=>{setFrontierOffset(Number(e.target.value));search.reset();}}>
+                {Array.from({length:12},(_,i)=><option key={i} value={i}>{i+1}</option>)}
+              </select>
+            </label>}
+          </div>
+          <p className="text-xs text-muted-foreground">{tr("A–B–C: todas as pontes elegíveis. Caminhos mais longos: expansão limitada por busca, com vizinhanças completas e sem usar o mapa visual.", "A–B–C: all eligible bridges. Longer paths: bounded expansion using complete neighborhoods, never the visual map.")}</p>
           <Button disabled={search.isPending || !vocab.data || !a || !c || a === c}>
             {search.isPending
               ? tr("Carregando vizinhanças…", "Loading neighborhoods…")
@@ -216,6 +231,16 @@ export function DecadeDiscoveryPanel({
                 "descriptors are co-indexed with both endpoints (at least 2 per arm).",
               )}
             </p>
+            <p className="text-sm">{fmt(result.pathCount)} {tr("caminhos encontrados; até 40 classificados.","paths found; up to 40 ranked.")} {result.maxEdges>2 && tr("Fronteiras expandidas: ","Expanded frontiers: ")+result.frontierCount}</p>
+            <details className="rounded border p-3 text-sm">
+              <summary className="cursor-pointer font-medium">{tr("Ablação estrutural: rede completa × limite de 160","Structural ablation: full network × 160-neighbor cap")}</summary>
+              <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                <div><strong>{fmt(result.ablation.full)}</strong><p>{tr("Pontes completas","Full bridges")}</p></div>
+                <div><strong>{fmt(result.ablation.visual)}</strong><p>{tr("Pontes reduzidas","Reduced bridges")}</p></div>
+                <div><strong>{fmt(result.ablation.lost)}</strong><p>{tr("Pontes perdidas","Lost bridges")}</p></div>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{tr("Mesmo par, período e piso de 2 registros por braço; compara a interseção completa à interseção dos 160 vizinhos mais frequentes de cada extremo. Não mede validade científica nem qualidade do LLM.","Same pair, period and 2-record floor per arm; compare complete intersection with the 160 strongest neighbors at each endpoint. Does not measure scientific validity or LLM quality.")}</p>
+            </details>
             {bridge && (
               <label className="block text-sm">
                 {tr("Ponte a investigar", "Bridge to investigate")}{" "}
@@ -224,9 +249,9 @@ export function DecadeDiscoveryPanel({
                   value={bridge.id}
                   onChange={(e) => select(e.target.value)}
                 >
-                  {result.bridges.map((b) => (
+                  {result.paths.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.label} · {fmt(b.ab)} / {fmt(b.bc)}
+                      {b.nodes.map(n=>n.label).join(" → ")} · {b.supports.map(fmt).join(" / ")}
                     </option>
                   ))}
                 </select>
@@ -248,9 +273,9 @@ export function DecadeDiscoveryPanel({
               ready={ready}
               plans={[]}
               decadePlan={{
-                start: start,
+                start: result.start === archiveCatalog.start && result.end === archiveCatalog.end ? 0 : result.start,
                 revision: result.revision,
-                path: [a, bridge.id, c],
+                path: bridge.nodes.map(n=>n.id),
               }}
             />
           </>

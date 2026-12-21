@@ -13,7 +13,8 @@ import { ScienceMap, type MapHighlight } from "@/components/ScienceMap";
 import { useMapLayout } from "@/hooks/use-map-layout";
 import { loadMeshOverview } from "@/lib/mesh-overview";
 import { decadeByStart, loadDecadeGraph, sortedDescriptors } from "@/lib/decade-atlas";
-import { queryDecadeNeighborhood } from "@/lib/investigation/decade-discovery.functions";
+import { discoverOpenPaths, queryDecadeNeighborhood } from "@/lib/investigation/decade-discovery.functions";
+import { topVisual } from "@/lib/investigation/full-graph";
 import { loadNeighborhoodBucket, meshBucket, meshNumber } from "@/lib/mesh-neighborhood";
 import { DecadeConnections } from "@/components/DecadeConnections";
 import { meshVocabulary } from "@/lib/bundled-articles";
@@ -405,6 +406,9 @@ function MapForCutoff({
   const [seeds, setSeeds] = useState<number[]>([]);
   const [pairs, setPairs] = useState<InferredPair[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [discoveryError,setDiscoveryError] = useState(false);
+  const [discoveryCount,setDiscoveryCount] = useState<number|null>(null);
+  const discoveryEpoch = useRef(0);
 
   const byLabel = useMemo(
     () => new Map(graph.nodes.map((n, i) => [n.label.toLowerCase(), i])),
@@ -497,7 +501,27 @@ function MapForCutoff({
     [precomputed, matches, byLabel],
   );
 
-  const runDiscovery = () => {
+  const runDiscovery = async () => {
+    if(archive && graph.meta.expandedOverview){
+      const epoch=++discoveryEpoch.current;setBusy(true);setDiscoveryError(false);setDiscoveryCount(null);setPairs(null);
+      const eligible=mode==="seeded"?activeSeeds:baseMatches?[...baseMatches]:graph.nodes.map((_,i)=>i);
+      const anchors=eligible.filter(i=>graph.nodes[i]!.deg>0);
+      try {
+        if(!anchors.length){setPairs([]);return;}
+        const anchor=anchors[Math.abs(randomSeed)%anchors.length]!;
+        const result=await discoverOpenPaths({data:{start:start===archiveCatalog.start&&end===archiveCatalog.end?0:start,a:graph.nodes[anchor]!.id,frontierOffset:Math.abs(randomSeed)%12}});
+        if(epoch!==discoveryEpoch.current)return;
+        const ids=new Map(graph.nodes.map((n,i)=>[n.id,i]));
+        const candidates:InferredPair[]=result.paths.flatMap(p=>{
+          const [a,b,c]=p.ids.map(id=>ids.get(id));
+          if(a===undefined||b===undefined||c===undefined||(baseMatches&&![a,b,c].every(i=>baseMatches.has(i))))return [];
+          return [{a,c,bridges:[b],prob:0,priority:p.score,bridgeSpecificity:0,features:[]}];
+        });
+        setPairs(candidates);setDiscoveryCount(result.candidateCount);
+      }catch{if(epoch===discoveryEpoch.current)setDiscoveryError(true);}
+      finally{if(epoch===discoveryEpoch.current)setBusy(false);}
+      return;
+    }
     if (!adj) return;
     setBusy(true);
     setTimeout(() => {
@@ -519,7 +543,8 @@ function MapForCutoff({
     setPairs(null);
     setHighlight(null);
   }, [mode, cutoff]);
-  useEffect(() => { if (temporal && graph.nodes.length) runDiscovery(); }, []);
+  useEffect(() => { if (temporal && graph.nodes.length && !(archive && graph.meta.expandedOverview)) void runDiscovery(); }, []);
+  useEffect(()=>{discoveryEpoch.current++;setBusy(false);setDiscoveryCount(null);setDiscoveryError(false);},[graph,baseMatches,mode,randomSeed,seeds]);
 
   const focused = selected ?? hovered;
   const node = focused == null ? null : graph.nodes[focused];
@@ -571,11 +596,10 @@ function MapForCutoff({
   const nodeById = useMemo(() => new Map(graph.nodes.map(({ id }, index) => [id, index])), [graph]);
   const nodeByNumber = useMemo(() => new Map(graph.nodes.map(({ id }, index) => [meshNumber(id), index])), [graph]);
   const renderGraph = useMemo(() => {
-    if (selected == null || !selectedNode) return displayGraph;
+    if (selected == null || !selectedNode) return { ...displayGraph, edges: topVisual(displayGraph.edges.filter(([a,b])=>!matches || (matches.has(a)&&matches.has(b))), e=>e[2], e=>e[0]*graph.nodes.length+e[1]) };
     const exact = exactNeighbors.data;
     const partial = fastNeighbors.data?.[String(meshNumber(selectedNode.id))];
-    if (!exact && !partial) return displayGraph;
-    const edges = displayGraph.edges.filter(([a, b]) => a !== selected && b !== selected);
+    const edges: typeof displayGraph.edges = [];
     const row = new Map<number, number>();
     if (!exact) for (const [a, b, count] of displayGraph.edges) {
       if (a === selected) row.set(b, count);
@@ -585,13 +609,13 @@ function MapForCutoff({
       const other = nodeById.get(id);
       if (other !== undefined) row.set(other, count);
     }
-    else for (const [id, count] of partial![2]) {
+    else if(partial) for (const [id, count] of partial[2]) {
       const other = nodeByNumber.get(id);
       if (other !== undefined) row.set(other, count);
     }
-    for (const [other, count] of row) edges.push([selected, other, count]);
+    for (const [other, count] of topVisual([...row].filter(([other])=>!matches || (matches.has(selected)&&matches.has(other))), x=>x[1], x=>x[0])) edges.push([selected, other, count]);
     return { ...displayGraph, edges };
-  }, [displayGraph, selected, selectedNode, exactNeighbors.data, fastNeighbors.data, nodeById, nodeByNumber]);
+  }, [displayGraph, selected, selectedNode, exactNeighbors.data, fastNeighbors.data, nodeById, nodeByNumber, matches, graph.nodes.length]);
   const articleMeshIds = useMemo(
     () =>
       selected != null
@@ -896,7 +920,9 @@ function MapForCutoff({
             />
           </div>
 
-          {temporal && <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Exploratory ranking from displayed edges; agents check exact period co-occurrences and articles before generation." : "Ranking exploratório das arestas visualizadas. Os agentes verificam as coocorrências exatas do período e os artigos antes de gerar hipóteses."}</p>}
+          {temporal && <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Exploratory search from one seed and two frontiers: uses complete audited rows, without the 160-edge visual cap. Change the seed to explore other regions." : "Busca exploratória por uma semente e duas fronteiras: usa linhas completas do grafo auditado, sem o limite visual de 160. Altere a semente para investigar outras regiões."}</p>}
+          {discoveryError && <p role="alert" className="text-xs text-destructive">{_uiLanguage==="en"?"Exact network query failed. Retry; no preview fallback.":"Falha na consulta exata. Tente novamente; nenhuma inferência pela prévia foi usada."}</p>}
+          {discoveryCount !== null && <p className="text-xs text-muted-foreground">{num(discoveryCount)} {_uiLanguage==="en"?"eligible candidates in explored frontiers":"candidatos elegíveis nas fronteiras exploradas"}.</p>}
           {temporal && !pairs && <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Select Infer connections to generate candidates for this period." : "Selecione Inferir conexões para gerar candidatos deste período."}</p>}
           <Localized
             value={
@@ -1043,7 +1069,7 @@ function MapForCutoff({
                                     </p>
                                     <Link
                                       to="/hypotheses"
-                                      search={{ a: c.a, c: c.c, cutoff }}
+                                      search={{ a: c.a, c: c.c, cutoff, source: "legacy" }}
                                       className="mt-1 inline-block text-[11px] text-primary underline-offset-2 hover:underline"
                                     >
                                       <Localized value={" gerar hipótese → "} />
