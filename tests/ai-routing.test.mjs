@@ -427,3 +427,28 @@ test("free provider fallback also rejects structurally valid JSON failing scient
   assert.equal(result.data.ok, true);
   assert.equal(result.provenance.attempts[0].outcome, "scientific_validation");
 });
+
+test("bounded fallback can pass six distinct rate-limited models without retrying a blocked scope", async () => {
+  const models = [];
+  const roster = ["Meta-Llama-3_3-70B-Instruct","Qwen3.5-397B-A17B","gpt-oss-120b","DeepSeek-V4.1-Flash-1017","Qwen3.6-27B","qwen3.6-35b-a3b","Mistral-Small-3.2-24B-Instruct-2506"];
+  const app = load(async (_url,init)=>{
+    if(init.method!=="POST") return catalog(...roster);
+    const model=JSON.parse(init.body).model;
+    models.push(model);
+    if (models.length<=6) return new Response("",{status:429,headers:{"Retry-After":"120"}});
+    return chat(model);
+  });
+  const r=await app.askAiJson("S","dossier");
+  assert.equal(r.provenance.attempts.length,7);
+  assert.equal(new Set(models).size,7);
+  assert.equal(r.provenance.attempts.at(-1).outcome,"ok");
+});
+test("preserves validation failure diagnosis even if a later model is rate limited", async () => {
+  const roster=["Meta-Llama-3_3-70B-Instruct","gpt-oss-120b"];
+  const app=load(async (_url,init)=>{
+    if(init.method!=="POST") return catalog(...roster);
+    const model=JSON.parse(init.body).model;
+    return model===roster[0]?chat(model):new Response("",{status:429,headers:{"Retry-After":"120"}});
+  });
+  await assert.rejects(app.askAiJson("S","dossier",undefined,undefined,undefined,()=>{throw Error("Missing validated citation")}),/rejeitada pela validação científica.*scientific_validation.*quota/);
+});

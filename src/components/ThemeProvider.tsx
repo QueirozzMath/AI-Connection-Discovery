@@ -14,7 +14,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("ia-discovery-accent-v1");
-      if (saved && /^#[0-9a-f]{6}$/i.test(saved)) updateAccent(saved);
+      if (!localStorage.getItem("ia-discovery-yellow-default-v1")) {
+        if (saved && ["#9d174d", "#db2777", "#be185d", "#a21caf"].includes(saved.toLowerCase()))
+          localStorage.removeItem("ia-discovery-accent-v1");
+        else if (saved && /^#[0-9a-f]{6}$/i.test(saved)) updateAccent(saved);
+        localStorage.setItem("ia-discovery-yellow-default-v1", "1");
+      } else if (saved && /^#[0-9a-f]{6}$/i.test(saved)) updateAccent(saved);
     } catch {}
   }, []);
   const setAccent = (color: string) => {

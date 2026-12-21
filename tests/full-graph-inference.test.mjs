@@ -40,3 +40,15 @@ test("real audited early-period ablation agrees with exact graph intersections",
  }
  assert.equal(checked,190);
 });
+test("three and four edges can use frontier neighbors beyond the 160 visible edges",()=>{
+ const a=0,c=1,b=2,d=3,e=4,f=5;
+ const rowA=[[b,3],...Array.from({length:161},(_,i)=>[i+6,10])];
+ const rowC=[[d,3],[f,3],...Array.from({length:161},(_,i)=>[i+167,10])];
+ const rows=new Map([[a,rowA],[c,rowC],[b,[[d,4],[e,3]]],[d,[[b,4]]],[f,[[e,3]]]]);
+ const counts=new Map(Array.from({length:328},(_,i)=>[i,100]));
+ const paths=enumerateClosed(a,c,rows,counts,10000,[b],[d,f],4);
+ assert.ok(paths.some(p=>p.ranks.join(",")===[a,b,d,c].join(",")));
+ assert.ok(paths.some(p=>p.ranks.join(",")===[a,b,e,f,c].join(",")));
+ assert.ok(!topVisual(rowA,x=>x[1],x=>x[0]).some(([id])=>id===b));
+ assert.ok(!topVisual(rowC,x=>x[1],x=>x[0]).some(([id])=>id===d));
+});

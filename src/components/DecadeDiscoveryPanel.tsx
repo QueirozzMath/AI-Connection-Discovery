@@ -5,6 +5,8 @@ import { AiSettingsPanel } from "./AiSettingsPanel";
 import { InvestigationPanel } from "./InvestigationPanel";
 import { useLanguage } from "./LanguageProvider";
 import { Button } from "./ui/button";
+import { Progress } from "./ui/progress";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "./ui/select";
 import { meshVocabulary, type MeshDescriptor } from "../lib/bundled-articles";
 import { searchMesh } from "../lib/mesh-search";
 import { archiveCatalog } from "../lib/archive-atlas";
@@ -109,11 +111,15 @@ function AuditedReport({
   bridge,
   intent,
   onAssessment,
+  onExpand,
+  expanding,
 }: {
   result: DiscoveryResult;
   bridge: Bridge;
   intent: ResearchIntent;
   onAssessment: (status: "ready" | "expanded" | "pending") => void;
+  onExpand: () => void;
+  expanding: boolean;
 }) {
   const { language } = useLanguage();
   const en = language === "en";
@@ -208,9 +214,16 @@ function AuditedReport({
   const canGenerate = assessment && assessment.status !== "pending";
   return (
     <>
-      <section className="panel space-y-3 p-5">
+      <section className="panel p-5">
+        <PairHeading
+          a={result.from.label}
+          c={result.to.label}
+          intermediaries={bridge.nodes.slice(1, -1).map((n) => n.label)}
+          score={bridge.score}
+          intent={intent}
+        />
         <section
-          className="space-y-3 rounded-lg border border-border p-4"
+          className="mt-4 space-y-3 rounded-lg border border-border p-4"
           aria-label={tr("Checagem de evidências", "Evidence check")}
         >
           <h3 className="text-sm font-semibold" role="status">
@@ -229,6 +242,7 @@ function AuditedReport({
                   "Retrieving PubMed articles in the selected interval.",
                 ))}
           </p>
+          <EvidenceThreshold />
           {assessment?.arms.map((arm, i) => (
             <div key={i} className="border-t border-border pt-2 text-xs">
               <p className="font-medium">
@@ -256,17 +270,24 @@ function AuditedReport({
               </div>
             </div>
           ))}
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={evidence.isFetching}
-            onClick={() => void evidence.refetch()}
-          >
-            {tr("Verificar novamente", "Check again")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={evidence.isFetching}
+              onClick={() => void evidence.refetch()}
+            >
+              {tr("Verificar novamente", "Check again")}
+            </Button>
+            <Button size="sm" variant="outline" disabled={expanding} onClick={onExpand}>
+              {result.maxEdges === 2
+                ? tr("Explorar caminhos com 3 ou 4 ligações", "Explore paths with 3 or 4 edges")
+                : tr("Voltar a A–B–C", "Back to A–B–C")}
+            </Button>
+          </div>
         </section>
         <AiSettingsPanel configuration={cfg.data} />
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Button
             disabled={!ready || !canGenerate || generate.isPending || evidence.isFetching}
             onClick={() => generate.mutate()}
@@ -332,6 +353,51 @@ function AuditedReport({
   );
 }
 
+function EvidenceThreshold() {
+  const en = useLanguage().language === "en";
+  return (
+    <p className="text-[11px] text-muted-foreground">
+      {en
+        ? "Experimental threshold: 2 distinct PMIDs with abstract per edge. This does not guarantee mechanistic support. Expanded paths require additional review."
+        : "Limiar experimental: 2 PMIDs distintos com resumo por ligação. Não é garantia de sustentação mecanística. Caminhos ampliados recebem penalidade no escore e exigem revisão adicional."}
+    </p>
+  );
+}
+function PairHeading({
+  a,
+  c,
+  intermediaries,
+  score,
+  intent,
+}: {
+  a: string;
+  c: string;
+  intermediaries: string[];
+  score: number;
+  intent: ResearchIntent;
+}) {
+  const en = useLanguage().language === "en";
+  return (
+    <>
+      <p className="text-sm text-primary">{t(INTENT_LABELS[intent])}</p>
+      <h2 className="mt-3 font-display text-xl font-semibold">
+        {a} <span className="text-muted-foreground">⇢</span> {c}
+      </h2>
+      {intermediaries.length > 0 && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {en ? "Bridge concepts: " : "Conceitos-ponte: "}
+          {intermediaries.join(", ")}
+        </p>
+      )}
+      <Progress value={Math.max(0, Math.min(100, score * 100))} className="mt-4" />
+      <p className="mt-2 text-xs text-muted-foreground">
+        {en
+          ? "Ranking by bridge specificity, support of both arms and thematic distance. The score does not measure therapeutic success; absence of A–C does not establish novelty."
+          : "Ranking por especificidade das pontes, suporte dos dois braços e distância temática. O escore não mede sucesso terapêutico; ausência de A–C no recorte não comprova ineditismo."}
+      </p>
+    </>
+  );
+}
 export function DecadeDiscoveryPanel({
   initial,
 }: {
@@ -407,7 +473,10 @@ export function DecadeDiscoveryPanel({
     if (validId(initial.a) && validId(initial.c) && initial.a !== initial.c)
       run(initial.a, initial.c, initial.b);
   }, []);
-  const bridge = result?.paths.find((p) => p.id === selected) ?? result?.paths[0];
+  const bridge =
+    result?.paths.find((p) => p.id === selected) ??
+    (maxEdges > 2 ? result?.paths.find((p) => p.nodes.length > 3) : undefined) ??
+    result?.paths[0];
   const statusKey = (ids: string[]) => start + ":" + ids.join("|");
   const paths =
     open.data?.paths.filter(
@@ -415,6 +484,14 @@ export function DecadeDiscoveryPanel({
         (intent === "all" || intentsFor(p.ids[0]!, p.ids[2]!).includes(intent)) &&
         (evidenceFilter === "all" || (statuses[statusKey(p.ids)] ?? "pending") === evidenceFilter),
     ) ?? [];
+  useEffect(() => {
+    if (!c && !search.isPending && paths[0]) {
+      const p = paths[0];
+      run(p.ids[0]!, p.ids[2]!, p.ids[1]!, 2);
+    }
+  }, [open.data, start, c]);
+  const currentCandidate = paths.find((p) => p.ids[0] === a && p.ids[2] === c);
+  const { ai, apiKey } = useAgentSession();
   const verifyRecommendations = async () => {
     if (checking) return;
     setChecking(true);
@@ -457,39 +534,45 @@ export function DecadeDiscoveryPanel({
         </h1>
         <p className="mt-1 text-xs text-muted-foreground">
           {tr(
-            "Candidatos da rede completa · PubMed",
-            "Candidates from the complete network · PubMed",
+            `Corte ${start === 0 ? archiveCatalog.end : auditedPeriods.find((p) => p.start === start)?.end}: cada agente vê apenas artigos reais do PubMed publicados até esse ano.`,
+            "Agents use real PubMed papers within the selected period.",
           )}
         </p>
-        <label className="mt-3 block text-xs">
-          {tr("Período de publicação", "Publication interval")}
-          <select
-            className="mt-1 w-full rounded border border-border bg-background p-2"
-            value={start}
-            onChange={(e) => {
-              setStart(Number(e.target.value));
-              search.reset();
-              select("");
-            }}
-          >
-            <option value={0}>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {tr(
+            "Os agentes recuperam títulos e resumos no PubMed e consultam trechos do texto integral no PubMed Central quando disponíveis. O relatório sinaliza as fontes avaliadas apenas pelo resumo.",
+            "Agents retrieve titles and abstracts from PubMed and consult passages from PubMed Central when available. The report identifies sources assessed by abstract only.",
+          )}
+        </p>
+        <Select
+          value={String(start)}
+          onValueChange={(value) => {
+            setStart(Number(value));
+            setC("");
+            search.reset();
+            select("");
+          }}
+        >
+          <SelectTrigger className="mt-3 h-9">
+            <SelectValue aria-label={tr("Ano de corte", "Cutoff year")} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="0">
               {tr("Visão global", "Global overview")} · {archiveCatalog.start}–{archiveCatalog.end}
-            </option>
+            </SelectItem>
             {auditedPeriods.map((p) => (
-              <option key={p.start} value={p.start}>
+              <SelectItem key={p.start} value={String(p.start)}>
                 {p.start}–{p.end}
-              </option>
+              </SelectItem>
             ))}
-          </select>
-        </label>
-        <div className="mt-3">
-          <DescriptorInput
-            name={tr("Conceito de partida", "Starting concept")}
-            initial={anchor}
-            vocabulary={vocab.data?.descriptors}
-            onPick={setAnchor}
-          />
-        </div>
+          </SelectContent>
+        </Select>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {tr(
+            "Ordenação por escore estrutural e suporte de coocorrência na rede completa, sem usar artigos posteriores ao corte.",
+            "Ranking by structural score and co-occurrence support in the complete graph, without papers after the cutoff.",
+          )}
+        </p>
         <label className="mt-3 block text-xs">
           {tr("Objetivo da pesquisa", "Research objective")}
           <select
@@ -506,38 +589,16 @@ export function DecadeDiscoveryPanel({
           </select>
         </label>
         <label className="mt-3 block text-xs">
-          {tr("Fronteira de descoberta", "Discovery frontier")}
-          <select
-            className="mt-1 w-full rounded border border-border bg-background p-2"
-            value={frontierOffset}
-            onChange={(e) => setFrontierOffset(Number(e.target.value))}
-          >
-            {Array.from({ length: 12 }, (_, i) => (
-              <option key={i} value={i}>
-                {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-2 w-full"
-          disabled={!validId(anchor) || !vocab.data || open.isFetching}
-          onClick={() => void open.refetch()}
-        >
-          {open.isFetching
-            ? tr("Buscando candidatos…", "Finding candidates…")
-            : tr("Atualizar candidatos", "Refresh candidates")}
-        </Button>
-        <label className="mt-3 block text-xs">
           {tr("Estado das evidências", "Evidence status")}
           <select
             value={evidenceFilter}
             onChange={(e) => setEvidenceFilter(e.target.value)}
             className="mt-1 w-full rounded border border-border bg-background p-2"
           >
-            <option value="all">{tr("Todos", "All")}</option>
+            <option value="all">
+              {tr("Todos · pendentes identificados", "All · pending identified")}
+            </option>
+            <option value="expanded">{tr("Exploração ampliada", "Expanded exploration")}</option>
             <option value="ready">{tr("Pronta para gerar", "Ready to generate")}</option>
             <option value="pending">{tr("Evidência pendente", "Evidence pending")}</option>
           </select>
@@ -553,16 +614,6 @@ export function DecadeDiscoveryPanel({
             ? tr("Verificando recomendações…", "Checking recommendations…")
             : tr("Verificar 5 recomendações", "Check 5 recommendations")}
         </Button>
-        <p className="mt-3 text-xs text-muted-foreground">
-          {open.data
-            ? fmt(open.data.candidateCount) +
-              " " +
-              tr("candidatos nesta fronteira", "candidates in this frontier")
-            : tr(
-                "Selecione um conceito para buscar conexões inéditas no recorte.",
-                "Select a concept to search for unobserved connections.",
-              )}
-        </p>
         <div className="mt-3 max-h-[40vh] min-h-24 flex-1 overflow-y-auto rounded-lg border border-border lg:max-h-none">
           {open.isFetching && (
             <p className="p-3 text-xs text-muted-foreground">
@@ -595,19 +646,20 @@ export function DecadeDiscoveryPanel({
                   <div className="flex justify-between font-mono text-[11px] text-muted-foreground">
                     <span>#{i + 1}</span>
                     <span className="text-primary">
-                      {tr("escore", "score")} {p.score.toPrecision(3)}
+                      {tr("prioridade", "priority")}{" "}
+                      {(p.score * 100).toFixed(p.score * 100 < 0.1 ? 3 : 1)}/100
                     </span>
                   </div>
                   <p className="mt-1 leading-snug">
                     {label(p.ids[0]!)} ⇢ {label(p.ids[2]!)}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {label(p.ids[1]!)} · {p.supports.map(fmt).join(" / ")}
-                  </p>
                   <p className="mt-1 text-[10px] text-muted-foreground">
                     {statuses[statusKey(p.ids)] === "ready"
                       ? tr("Pronta para gerar", "Ready to generate")
-                      : tr("Evidência pendente", "Evidence pending")}
+                      : statuses[statusKey(p.ids)] === "expanded"
+                        ? tr("Exploração ampliada", "Expanded exploration")
+                        : tr("Evidência pendente", "Evidence pending")}{" "}
+                    · {tr("suporte de coocorrência encontrado", "co-occurrence support found")}
                   </p>
                 </button>
               </li>
@@ -616,8 +668,142 @@ export function DecadeDiscoveryPanel({
         </div>
       </aside>
       <div className="min-h-0 min-w-0 flex-1 overflow-auto p-4 lg:p-6">
-        <div className="mx-auto max-w-3xl space-y-5">
-          <section className="panel p-5">
+        <div className="w-full space-y-5">
+          {result && bridge ? (
+            <AuditedReport
+              key={JSON.stringify([
+                result.start,
+                result.revision,
+                bridge.id,
+                language,
+                currentIntent,
+              ])}
+              result={result}
+              bridge={bridge}
+              intent={currentIntent}
+              expanding={search.isPending}
+              onExpand={() => run(a, c, undefined, result.maxEdges === 2 ? 4 : 2)}
+              onAssessment={(status) =>
+                setStatuses((old) => ({
+                  ...old,
+                  [statusKey(bridge.nodes.map((n) => n.id))]: status,
+                }))
+              }
+            />
+          ) : (
+            <>
+              <section className="panel p-5">
+                <PairHeading
+                  a={c ? label(a) : tr("Selecione uma recomendação", "Select a recommendation")}
+                  c={c ? label(c) : ""}
+                  intermediaries={currentCandidate ? [label(currentCandidate.ids[1]!)] : []}
+                  score={currentCandidate?.score ?? 0}
+                  intent={c ? (intentsFor(a, c)[0] ?? "exploratory") : "exploratory"}
+                />
+                <section className="mt-4 space-y-3 rounded-lg border border-border p-4">
+                  <h3 className="text-sm font-semibold" role="status">
+                    {search.isPending
+                      ? tr("Verificando evidências…", "Checking evidence…")
+                      : tr("Evidência pendente", "Evidence pending")}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {search.isError
+                      ? tr(
+                          "Falha na consulta da rede. Tente novamente.",
+                          "Graph query failed. Try again.",
+                        )
+                      : tr(
+                          "A geração será liberada somente após a recuperação das referências.",
+                          "Generation will be enabled only after retrieval of references.",
+                        )}
+                  </p>
+                  <EvidenceThreshold />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!c || search.isPending}
+                      onClick={() => run(a, c)}
+                    >
+                      {tr("Verificar novamente", "Check again")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!c || search.isPending}
+                      onClick={() => run(a, c, undefined, 4)}
+                    >
+                      {tr(
+                        "Explorar caminhos com 3 ou 4 ligações",
+                        "Explore paths with 3 or 4 edges",
+                      )}
+                    </Button>
+                  </div>
+                </section>
+                <AiSettingsPanel configuration={config.data} />
+                <Button className="mt-4" disabled>
+                  <BrainCircuit className="size-4" />
+                  {tr("Gerar hipótese", "Generate hypothesis")}
+                </Button>
+              </section>
+              <InvestigationPanel
+                a={c ? label(a) : ""}
+                c={c ? label(c) : ""}
+                cutoff={
+                  start === 0
+                    ? archiveCatalog.end
+                    : (auditedPeriods.find((p) => p.start === start)?.end ?? archiveCatalog.end)
+                }
+                language={language}
+                ai={ai}
+                apiKey={apiKey || undefined}
+                ready={false}
+                plans={[]}
+              />
+            </>
+          )}
+          <details className="panel p-5">
+            <summary className="cursor-pointer text-sm font-semibold">
+              {tr("Opções de descoberta", "Discovery options")}
+            </summary>
+            <div className="mt-3">
+              <DescriptorInput
+                name={tr("Conceito de partida", "Starting concept")}
+                initial={anchor}
+                vocabulary={vocab.data?.descriptors}
+                onPick={(id) => {
+                  setAnchor(id);
+                  setC("");
+                  search.reset();
+                }}
+              />
+            </div>
+            <label className="mt-3 block text-xs">
+              {tr("Fronteira de descoberta", "Discovery frontier")}
+              <select
+                className="mt-1 w-full rounded border border-border bg-background p-2"
+                value={frontierOffset}
+                onChange={(e) => setFrontierOffset(Number(e.target.value))}
+              >
+                {Array.from({ length: 12 }, (_, i) => (
+                  <option key={i} value={i}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-2 w-full"
+              disabled={!validId(anchor) || !vocab.data || open.isFetching}
+              onClick={() => void open.refetch()}
+            >
+              {open.isFetching
+                ? tr("Buscando candidatos…", "Finding candidates…")
+                : tr("Atualizar candidatos", "Refresh candidates")}
+            </Button>
+
             <h2 className="font-display text-lg font-semibold">
               {tr("Par a investigar", "Pair to investigate")}
             </h2>
@@ -762,31 +948,7 @@ export function DecadeDiscoveryPanel({
                 )}
               </p>
             )}
-          </section>
-          {result && bridge ? (
-            <AuditedReport
-              key={JSON.stringify([
-                result.start,
-                result.revision,
-                bridge.id,
-                language,
-                currentIntent,
-              ])}
-              result={result}
-              bridge={bridge}
-              intent={currentIntent}
-              onAssessment={(status) =>
-                setStatuses((old) => ({
-                  ...old,
-                  [statusKey(bridge.nodes.map((n) => n.id))]: status,
-                }))
-              }
-            />
-          ) : (
-            <section className="panel p-5">
-              <AiSettingsPanel configuration={config.data} />
-            </section>
-          )}
+          </details>
         </div>
       </div>
     </div>

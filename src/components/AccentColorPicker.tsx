@@ -58,7 +58,7 @@ export function AccentColorPicker() {
                       key={color}
                       type="button"
                       aria-label={t(`${name}, tom ${i + 1} (${color})`)}
-                      aria-pressed={accent === color}
+                      aria-pressed={(accent || "#facc15") === color}
                       title={t(`${name} · ${color}`)}
                       onClick={() => setAccent(color)}
                       className="relative flex h-9 w-full items-center justify-center rounded-sm border border-foreground/20 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -66,7 +66,7 @@ export function AccentColorPicker() {
                     >
                       <Localized
                         value={
-                          accent === color && (
+                          (accent || "#facc15") === color && (
                             <Check className="size-4 rounded bg-background text-foreground" />
                           )
                         }
@@ -83,7 +83,7 @@ export function AccentColorPicker() {
           <input
             aria-label={t("Cor personalizada")}
             type="color"
-            value={accent || "#5ad1e6"}
+            value={accent || "#facc15"}
             onChange={(e) => setAccent(e.target.value)}
             className="h-11 w-16 cursor-pointer rounded border border-border"
           />
