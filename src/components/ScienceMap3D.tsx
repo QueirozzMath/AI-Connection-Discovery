@@ -48,7 +48,7 @@ export function ScienceMap3D({
   const _uiLanguage = useLanguage().language;
 
   const { graph, layers } = useMemo(() => categoryLayers(sourceGraph), [sourceGraph]);
-  const primaryColor = accent || (theme === "light" ? "#086879" : "#5ad1e6");
+  const primaryColor = accent || "#facc15";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const camRef = useRef({ yaw: 0.25, pitch: 0.18, dist: 330, x: 0, y: 0, z: 0, tx: 0, ty: 0 });
