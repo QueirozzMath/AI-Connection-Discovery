@@ -150,13 +150,14 @@ Crie um arquivo `.env.local` apenas quando precisar configurar os recursos opcio
 
 | Variável              | Finalidade                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------- |
+| `AI_DISABLE_KILO`    | Defina `1` para desativar o roteador anônimo Kilo AI. Padrão: habilitado. |
 | `OPENROUTER_API_KEY`  | Credencial da plataforma para habilitar o roteador de modelos gratuitos.                 |
 | `AI_CUSTOM_ENDPOINTS` | Lista de endereços base HTTPS autorizados para modelos próprios, separados por vírgulas. |
 | `MAP_API_URL`         | Endereço do serviço Python de dados, quando hospedado separadamente.                     |
 | `MAP_API_TOKEN`       | Token compartilhado com esse serviço, quando configurado.                                |
 | `NCBI_API_KEY`        | Credencial opcional para scripts de ingestão que a utilizam.                             |
 
-As chaves pessoais de IA são informadas na própria interface. Não coloque segredos em variáveis `VITE_*`, arquivos versionados ou no manifesto de hospedagem. Na hospedagem, configure as variáveis no ambiente do servidor.
+O modo gratuito tenta Kilo AI (somente modelos gratuitos e sem chave), OVHcloud e OpenRouter (quando configurado). Respeita cotas compartilhadas de Kilo/OpenRouter e as cotas de cada modelo da OVHcloud, sem mudar para modelos pagos. As respostas passam pelas mesmas validações científicas independentemente do provedor. Os serviços externos recebem as evidências selecionadas: não envie dados confidenciais. As chaves pessoais de IA são informadas na própria interface. Não coloque segredos em variáveis `VITE_*`, arquivos versionados ou no manifesto de hospedagem. Na hospedagem, configure as variáveis no ambiente do servidor.
 
 ### Serviço de dados opcional
 
