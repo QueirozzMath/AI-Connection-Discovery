@@ -12,6 +12,10 @@ const MAX_BODY = 1_000_000;
 // account limits are provider-wide. Never retry a rate-limited scope before Retry-After.
 const freeCooldowns = new Map<string, number>();
 const FREE_ATTEMPTS = 6;
+// A request rejected at the provider quota gate does not consume an inference
+// attempt. Still cap all HTTP requests and honor each documented quota scope.
+const FREE_REQUESTS = 12;
+const unavailableModels = new Map<string, number>();
 const FREE_BUDGET_MS = 170_000;
 const FREE_PREFERENCE = [
   FREE_MODEL, "Qwen3.5-397B-A17B", "gpt-oss-120b", "DeepSeek-V4.1-Flash-1017",
@@ -31,9 +35,10 @@ function cooldown(target: Target, retryAfter?: string | null) {
 }
 function available(target: Target) {
   const key = quotaKey(target);
-  const until = freeCooldowns.get(key) ?? 0;
+  const until = Math.max(freeCooldowns.get(key) ?? 0, unavailableModels.get(target.provider + ":" + target.model) ?? 0);
   if (until > Date.now()) return false;
   freeCooldowns.delete(key);
+  unavailableModels.delete(target.provider + ":" + target.model);
   return true;
 }
 
@@ -460,8 +465,10 @@ async function executeAiJson(
   const tried = new Set<string>();
   let expanded = false;
   let last: AiError = new AiError("unavailable", "Nenhum modelo disponível.");
-  const maxAttempts = free ? FREE_ATTEMPTS : 2;
-  for (let i = 0; i < maxAttempts && Date.now() < deadline; i++) {
+  const maxRequests = free ? FREE_REQUESTS : 2;
+  let inferenceAttempts = 0;
+  let validationFailure: AiError | undefined;
+  for (let i = 0; i < maxRequests && (!free || inferenceAttempts < FREE_ATTEMPTS) && Date.now() < deadline; i++) {
     let target: Target | undefined;
     if (free) {
       target = pool.find(t => available(t) && !tried.has(t.provider + ":" + t.model));
@@ -563,6 +570,12 @@ async function executeAiJson(
         elapsedMs: Date.now() - start,
       });
       if (target.free) {
+        if (last.code !== "quota") inferenceAttempts++;
+        if (last.code === "scientific_validation") validationFailure = last;
+        // A catalog entry may have been retired or require authentication.
+        // Avoid repeatedly calling it in each of the experimental stages.
+        if (["model", "request", "credentials", "credits"].includes(last.code))
+          unavailableModels.set(target.provider + ":" + target.model, Date.now() + 5 * 60_000);
         if (last.code === "quota" && available(target)) cooldown(target);
         // Switch only between documented independent scopes; a shared OpenRouter quota
         // blocks all its models. Keep the same evidence and never select a paid model.
@@ -576,12 +589,26 @@ async function executeAiJson(
   }
   if (free) {
     const attempted = attempts.map(t => t.model + " (" + t.outcome + ")").join(", ");
-    const next = pool.filter(t => !available(t)).map(t => freeCooldowns.get(quotaKey(t)) ?? 0);
-    const wait = next.length ? Math.max(1, Math.ceil((Math.min(...next) - Date.now()) / 1000)) : 0;
+    // Distinguish a per-request budget from exhaustion of every known quota.
+    // Never suggest waiting for a blocked model when an alternative remains.
+    if (!expanded) {
+      const alternatives = await fallbackTargets().catch(() => []);
+      for (const t of alternatives)
+        if (!pool.some(p => p.provider === t.provider && p.model === t.model)) pool.push(t);
+    }
+    const remaining = pool.filter(t => available(t) && !tried.has(t.provider + ":" + t.model));
+    const quotaTimes = pool.map(t => freeCooldowns.get(quotaKey(t)) ?? 0).filter(t => t > Date.now());
+    const allCooling = pool.length > 0 && pool.every(t => !available(t));
+    const wait = allCooling && quotaTimes.length ? Math.max(1, Math.ceil((Math.min(...quotaTimes) - Date.now()) / 1000)) : 0;
+    const guidance = remaining.length
+      ? "O orçamento de tentativas desta execução terminou; ainda há alternativas não testadas. "
+      : wait
+        ? "Aguarde " + (wait < 3600 ? wait + " segundos" : wait < 86400 ? Math.ceil(wait / 3600) + " horas" : Math.ceil(wait / 86400) + " dias") + " para a primeira cota informada pelo provedor. "
+        : "Tente novamente mais tarde; alguns modelos podem estar indisponíveis. ";
     throw new Error("Nenhum modelo gratuito conseguiu concluir a resposta nesta solicitação. " +
+      (validationFailure ? "Uma resposta foi rejeitada pela validação científica: " + validationFailure.message + " " : "") +
       (attempted ? last.message + " Tentativas: " + attempted + ". " : "") +
-      (wait ? "Aguarde " + wait + " segundos para a primeira cota disponível. " : "Tente novamente em instantes. ") +
-      "Nenhum modelo pago foi acionado. Sua seleção foi mantida.");
+      guidance + "Nenhum modelo pago foi acionado. Sua seleção foi mantida.");
   }
   throw new Error(`${last.message} [${attempts.at(-1)?.provider ?? "api"}: ${last.code}]`);
 }
