@@ -72,6 +72,9 @@ const output = {
 };
 function load(status = "ready", response = output, verificationArticles = [], pmc = new Map()) {
   let calls = 0;
+  let evidenceArgs;
+  const auditedPath = ["D000001","D000002","D000003"];
+  const auditedPlan={nodes:terms.map((n,i)=>({...n,id:auditedPath[i]})),arms:[[],[]]};
   let lastSystem = "";
   let lastPrompt = "";
   const module = { exports: {} };
@@ -125,9 +128,10 @@ function load(status = "ready", response = output, verificationArticles = [], pm
         return { coOccurrenceArticles: async () => verificationArticles };
       if (id === "./discovery-manifesto.server")
         return { manifestoPrompt: () => "INTERNAL INSTRUCTIONS" };
+      if (id === "./investigation/decade-discovery.server") return {validateDecadePath: async ref => { assert.equal(ref.revision,"test-atlas"); return {start:2000,end:2014,from:{label:"Alpha"},to:{label:"Omega"},plan:auditedPlan,directCooccurrence:3}; }};
       if (id === "./evidence.server")
         return {
-          assessPlans: async () => ({ ...assessment, status }),
+          assessPlans: async (...args) => {evidenceArgs=args;return {...assessment,status};},
           validateCitations: require("../src/lib/evidence.server.ts").validateCitations,
         };
       return require(id);
@@ -135,6 +139,8 @@ function load(status = "ready", response = output, verificationArticles = [], pm
   };
   vm.runInNewContext(js, context);
   return {
+    evidence: module.exports.checkEvidence,
+    evidenceArgs: () => evidenceArgs,
     verify: module.exports.verifyHypothesis,
     fn: module.exports.generateHypothesis,
     calls: () => calls,
@@ -301,3 +307,16 @@ test("PMC excerpts are sent and validated while full-text passages stay off the 
   assert.equal(report.evidence_sources[0].pmcid, "PMC111");
   assert.ok(!JSON.stringify(report).includes("Additional private-to-this-request passage"));
 });
+
+ test("audited generation and evidence both revalidate the full graph path and exact period", async () => {
+  const app=load();
+  const data={...input,plans:[],decadePlan:{start:2000,revision:"test-atlas",path:["D000001","D000002","D000003"]}};
+  await app.evidence(data);
+  assert.equal(app.evidenceArgs()[2],2000);
+  assert.equal(app.evidenceArgs()[3],true);
+  assert.equal(app.evidenceArgs()[0][0].nodes[1].id,"D000002");
+  await app.fn(data);
+  assert.match(app.system(), /A–C possui 3 coocorrências/);
+  assert.equal(app.evidenceArgs()[2],2000);
+  await assert.rejects(app.fn({...data,cutoffYear:2020}), /Período ou extremos/);
+ });

@@ -178,3 +178,27 @@ test("canonical article URLs also obey the evidence whitelist", () => {
     validateCitations("[Paper](https://pubmed.ncbi.nlm.nih.gov/123456/)", new Set(["123456"])),
   );
 });
+
+test("audited evidence uses exact MeSH pairs and excludes records outside the selected period", async (t) => {
+  const a = { id: "D000011", label: "Audited Alpha", aliases: [] },
+    b = { id: "D000012", label: "Audited Beta", aliases: [] };
+  let queries = 0;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (String(url).includes("esearch")) {
+      queries++;
+      const term = new URL(String(url)).searchParams.get("term");
+      assert.match(term, /"Audited Alpha"\[mh:noexp\]/);
+      assert.match(term, /"2000"\[dp\] : "2009"\[dp\]/);
+      return Response.json({ esearchresult: { idlist: ["111111", "222222", "333333", "444444"] } });
+    }
+    return new Response(
+      `<PubmedArticleSet>${[1999, 2005, 2010, 2007].map((year, i) => `<PubmedArticle><PMID>${[111111, 222222, 333333, 444444][i]}</PMID><PubDate><Year>${year}</Year></PubDate><ArticleTitle>Study</ArticleTitle><Abstract>${"Evidence ".repeat(20)}</Abstract><DescriptorName UI="D000011">Audited Alpha</DescriptorName><DescriptorName UI="${i === 3 ? "D000013" : "D000012"}">${i === 3 ? "Unrelated" : "Audited Beta"}</DescriptorName></PubmedArticle>`).join("")}</PubmedArticleSet>`,
+    );
+  });
+  const result = await retrieveArm(a, b, 2009, [], 2000, true);
+  assert.equal(queries, 1);
+  assert.deepEqual(
+    result.articles.map((p) => p.pmid),
+    ["222222"],
+  );
+});
