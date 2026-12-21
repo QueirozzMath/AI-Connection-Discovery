@@ -689,7 +689,17 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
         papers: dossier(out.papers, pmc),
         ...(graph ? { arms: graph.arms, receipts: out.receipts } : {}),
       },
-      (value) => { ingestExtraction(value, out.papers, graph, out.notes, out.receipts, pmc); return value; },
+      (value) => {
+        const extracted = ingestExtraction(value, out.papers, graph, out.notes, out.receipts, pmc);
+        // An explicit empty list is a legitimate insufficient-evidence result.
+        // But a nonempty list with no valid interpretations is a failed model
+        // response, so allow normal free-provider fallback instead of accepting it.
+        const observations = arr(object(value)["observations"], 40);
+        if (observations.length && extracted.notes.length === out.notes.length &&
+            extracted.rejected >= observations.length)
+          throw new Error("All supplied observations failed citation, exact excerpt or arm validation.");
+        return value;
+      },
     );
     if (r === undefined) return [];
     let x: ReturnType<typeof ingestExtraction>;
