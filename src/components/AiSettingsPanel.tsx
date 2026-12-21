@@ -64,6 +64,8 @@ export function AiSettingsPanel({
   const readyReason =
     ai.mode === "personal" && ai.provider === "openai" && /^gpt-5(?:[.-]|$)/.test(ai.model);
   const freeModels = configuration?.freeModels ?? [
+    { id: "kilo:prime-intellect/intellect-4:free", label: "Intellect 4 · Kilo AI" },
+    { id: "kilo:kilo-auto/free", label: "Auto Free · Kilo AI" },
     { id: "ovhcloud:Meta-Llama-3_3-70B-Instruct", label: "Llama 3.3 70B · OVHcloud" },
   ];
   return (
@@ -136,8 +138,8 @@ export function AiSettingsPanel({
           </label>
           <p className="text-xs text-muted-foreground">
             {tr(
-              "A IA tenta o modelo escolhido primeiro. Se ele estiver indisponível ou atingir a cota individual, tenta outros modelos gratuitos automaticamente. Cotas compartilhadas são respeitadas. O modelo utilizado aparece no resultado.",
-              "The selected model is tried first. If unavailable or rate-limited individually, other free models are tried automatically. Shared quotas are respected. The serving model appears in the result.",
+              "A IA tenta o modelo escolhido primeiro. Se ele estiver indisponível ou atingir a cota, alterna entre Kilo AI, OVHcloud e OpenRouter (quando configurado). Nunca aciona modelos pagos. O provedor pode processar ou armazenar os dados enviados; não inclua informações confidenciais. O modelo utilizado aparece no resultado.",
+              "The selected model is tried first. If unavailable or rate-limited, it switches between Kilo AI, OVHcloud and OpenRouter (when configured). No paid models are used. Providers may process or store submitted data; do not include confidential information. The serving model appears in the result.",
             )}{" "}
             <a
               className="text-primary underline"
