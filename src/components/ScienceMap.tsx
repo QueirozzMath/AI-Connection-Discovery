@@ -59,7 +59,7 @@ export function ScienceMap({
 }: Props) {
   const _uiLanguage = useLanguage().language;
 
-  const primaryColor = accent || (theme === "light" ? "#086879" : "#5ad1e6");
+  const primaryColor = accent || "#facc15";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<View>({ scale: 3, tx: 0, ty: 0 });
