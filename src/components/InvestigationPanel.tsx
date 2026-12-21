@@ -221,6 +221,12 @@ export function InvestigationPanel(p: Props) {
               </div>
             ))}
           </div>
+          {result.trace.length < result.budget.maxModelCalls && (
+            <div role="status" className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm">
+              <p className="font-semibold">{tr("Investigação parcial · etapas de IA indisponíveis", "Partial investigation · AI stages unavailable")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{result.trace.length}/{result.budget.maxModelCalls} {tr("etapas com resposta validada. Os artigos recuperados e o log foram preservados; isso não indica ausência de uma relação científica.", "stages with a validated response. Retrieved articles and the log were preserved; this does not indicate absence of a scientific relationship.")}</p>
+            </div>
+          )}
           <EvidenceSourceNote sources={result.evidenceSources} />
           {result.candidates.map((c) => {
             const review = result.reviews.find((r) => r.candidate === c.id);
