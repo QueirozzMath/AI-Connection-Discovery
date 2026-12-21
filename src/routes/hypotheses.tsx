@@ -102,58 +102,12 @@ const VERDICTS: Record<string, { label: string; className: string }> = {
 
 function HypothesesEntry() {
   const search = Route.useSearch();
-  const source = search.source ?? (search.a || search.c || search.cutoff ? "legacy" : "decade");
-  const navigate = Route.useNavigate();
-  const en = useLanguage().language === "en";
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div
-        className="flex shrink-0 flex-wrap gap-2 border-b border-border p-2"
-        role="group"
-        aria-label={en ? "Discovery source" : "Fonte da descoberta"}
-      >
-        <Button size="sm" variant={source === "decade" ? "default" : "outline"}
-          onClick={() => void navigate({ search: (prev) => ({
-            ...prev, source: "decade", a: /^D\d{6,9}$/.test(prev.a) ? prev.a : "",
-            c: /^D\d{6,9}$/.test(prev.c) ? prev.c : "",
-          }) })}>
-          {en ? "PubMed atlas · decades" : "Atlas PubMed · décadas"}
-        </Button>
-        <Button
-          size="sm"
-          variant={source === "legacy" ? "default" : "outline"}
-          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "legacy" }) })}
-        >
-          {en ? "Legacy snapshots" : "Recortes legados"}
-        </Button>
-        <Button
-          size="sm"
-          variant={source === "engine" ? "default" : "outline"}
-          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "engine" }) })}
-        >
-          {en ? "Connected corpus" : "Corpus conectado"}
-        </Button>
-        <Button
-          size="sm"
-          variant={source === "pubmed" ? "default" : "outline"}
-          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "pubmed" }) })}
-        >
-          PubMed · NCBI
-        </Button>
-      </div>
-      <div className="min-h-0 flex-1">
-        {source === "decade" ? (
-          <DecadeDiscoveryPanel key={JSON.stringify(search)} initial={search} />
-        ) : source === "pubmed" ? (
-          <LiveGraph key={JSON.stringify(search)} initial={search} />
-        ) : source === "engine" ? (
-          <EngineDiscoveryPanel />
-        ) : (
-          <HypothesesPage />
-        )}
-      </div>
+  const legacy = search.source !== "decade";
+  return <div className="flex h-full min-h-0 flex-col">
+    <div className="min-h-0 flex-1">
+      {legacy ? <HypothesesPage /> : <DecadeDiscoveryPanel key={JSON.stringify(search)} initial={search} />}
     </div>
-  );
+  </div>;
 }
 
 function HypothesesPage() {
@@ -703,18 +657,6 @@ function HypothesesPage() {
 
       <div className="min-h-0 flex-1 overflow-auto p-6">
         <div className="mx-auto max-w-3xl space-y-5">
-          <details className="panel p-4">
-            <summary className="cursor-pointer text-sm font-medium">
-              <Localized value={" Como as hipóteses são avaliadas "} />
-            </summary>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              <Localized
-                value={
-                  " Verificamos as ligações da ponte na literatura anterior ao corte. O mínimo experimental é de dois artigos distintos com resumo utilizável por ligação e diversidade de referências entre ligações. Isso mede disponibilidade bibliográfica, não causalidade, independência dos estudos nem validade do mecanismo. O agente distingue fatos, extrapolações e contradições e pode rejeitar a proposta. "
-                }
-              />
-            </p>
-          </details>
           <section className="panel p-5">
             <div className="flex flex-wrap items-center gap-2">
               <Localized

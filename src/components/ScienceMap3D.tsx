@@ -84,6 +84,20 @@ export function ScienceMap3D({
             .sort((a, b) => b[2] - a[2]),
     [selected, visibleEdges],
   );
+  // Draw each category and weight band once, not one canvas stroke per connection.
+  const focusBatches = useMemo(() => {
+    const batches = new Map<string, { color: string; width: number; edges: typeof focusEdges }>();
+    for (const edge of focusEdges) {
+      const [a, b, weight] = edge;
+      const color = catColor(graph.nodes[a === selected ? b : a]!.cat);
+      const width = graph.meta?.source === "PubMed" ? Math.round((0.8 + Math.log10(1 + weight)) * 2) / 2 : 1.4;
+      const key = color + ":" + width;
+      const batch = batches.get(key) ?? { color, width, edges: [] };
+      batch.edges.push(edge);
+      batches.set(key, batch);
+    }
+    return [...batches.values()];
+  }, [focusEdges, graph, selected]);
   const focusNodes = useMemo(() => new Set(focusEdges.flatMap(([a, b]) => [a, b])), [focusEdges]);
   const order = useMemo(
     () => Int32Array.from({ length: graph.nodes.length }, (_, i) => i),
@@ -186,16 +200,16 @@ export function ScienceMap3D({
     }
 
     if (selected != null && (!matches || matches.has(selected))) {
-      ctx.lineWidth = 1.4;
-      for (const [a, b, weight] of focusEdges) {
-        if (graph.meta?.source === "PubMed") ctx.lineWidth = 0.8 + Math.log10(1 + weight);
-        if (P[a * 3 + 2]! <= 1 || P[b * 3 + 2]! <= 1) continue;
-        const neighbor = a === selected ? b : a;
-        ctx.strokeStyle = catColor(graph.nodes[neighbor]!.cat);
-        ctx.globalAlpha = 0.7;
+      ctx.globalAlpha = 0.7;
+      for (const batch of focusBatches) {
+        ctx.lineWidth = batch.width;
+        ctx.strokeStyle = batch.color;
         ctx.beginPath();
+        for (const [a, b] of batch.edges) {
+        if (P[a * 3 + 2]! <= 1 || P[b * 3 + 2]! <= 1) continue;
         ctx.moveTo(P[a * 3]!, P[a * 3 + 1]!);
         ctx.lineTo(P[b * 3]!, P[b * 3 + 1]!);
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -209,7 +223,7 @@ export function ScienceMap3D({
       const nd = graph.nodes[i]!;
       const depth = Math.max(0.15, Math.min(1, 420 / z));
       const r = dense
-        ? Math.max(0.55, Math.min(3, (1 + Math.log1p(nd.pubs) * 0.42) * depth))
+        ? Math.max(0.45, Math.min(2.35, (0.50 + Math.log1p(nd.pubs) * 0.13) * depth))
         : Math.max(0.9, Math.min(9, 1 + Math.log1p(nd.pubs) * 0.65) * depth);
       let alpha = 0.35 + 0.6 * depth;
       if (matches) alpha = matches.has(i) ? 1 : 0.05;
@@ -227,10 +241,6 @@ export function ScienceMap3D({
       if (colorMode === "growth" && (nd.growthAvailable === false || !Number.isFinite(nd.growth)))
         color = "#9aa4b8";
       ctx.fillStyle = dense && !nd.pubs ? "#8a95a6" : color;
-      if (dense && r < 2 && i !== selected && !seeds?.has(i)) {
-        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-        continue;
-      }
       ctx.beginPath();
       ctx.arc(x, y, seeds?.has(i) ? r + 2 : r, 0, Math.PI * 2);
       ctx.fill();
@@ -315,7 +325,7 @@ export function ScienceMap3D({
     graph,
     layers,
     layerVisibility,
-    focusEdges,
+    focusBatches,
     focusNodes,
     order,
     visibleEdges,
@@ -371,7 +381,7 @@ export function ScienceMap3D({
     }
     if (command.action === "fit" || command.action === "reset") {
       if (command.action === "reset") Object.assign(camRef.current, { yaw: 0.25, pitch: 0.18 });
-      fitView(command.action === "reset");
+      fitView();
       return;
     }
     camRef.current.dist = Math.min(

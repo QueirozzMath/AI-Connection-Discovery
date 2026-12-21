@@ -50,6 +50,7 @@ export function InvestigationPanel(p: Props) {
   const [mode, setMode] = useState<Mode>(
     result?.mode ?? (p.live && !p.plans.length ? "text-adaptive" : "graph-adaptive"),
   );
+  const [copied,setCopied]=useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const run = useServerFn(runInvestigation);
@@ -127,7 +128,7 @@ export function InvestigationPanel(p: Props) {
         )}
       </p>
       {p.decadePlan && <p className="text-xs text-muted-foreground">
-        {tr("Evidências da década", "Evidence from the decade")} · {p.decadePlan.start}–{p.cutoff}
+        {tr("Evidências do período", "Evidence from the period")} · {p.decadePlan.start || 1800}–{p.cutoff}
       </p>}
       {p.enginePlan && (
         <p className="text-xs text-muted-foreground">
@@ -170,6 +171,17 @@ export function InvestigationPanel(p: Props) {
           </Button>
         )}
       </div>
+      <details className="rounded border border-border p-3 text-sm">
+        <summary className="cursor-pointer font-medium">{tr("Usar minha assinatura ChatGPT (manual)","Use my ChatGPT subscription (manual)")}</summary>
+        <p className="mt-2 text-xs text-muted-foreground">{tr("Copie a tarefa e abra o ChatGPT. Selecione o modelo e o esforço na própria conta. O resultado externo não é validado nem importado automaticamente.","Copy the task and open ChatGPT. Select model and effort in your account. The external result is not automatically validated or imported.")}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={async()=>{
+            const prompt=tr("Investigue uma hipótese científica para","Investigate a scientific hypothesis for")+" "+p.a+" ↔ "+p.c+" · "+(p.decadePlan?.start||1800)+"–"+p.cutoff+". "+tr("Use apenas literatura publicada no intervalo; verifique PMIDs e resumos. Exija dois PMIDs distintos em cada braço de uma ponte A–B–C; diferencie observação, extrapolação e especulação. Proponha mecanismo concorrente, hipótese nula, experiência com controles e falsificador. Declare evidência insuficiente quando necessário e nunca invente citações.","Use only literature published within this period; verify PMIDs and abstracts. Require two distinct PMIDs per arm of an A–B–C bridge; separate observations, extrapolations and speculation. Propose competing mechanisms, a null explanation, controlled experiment and falsifier. Declare insufficient evidence when appropriate and never invent citations.")+(p.decadePlan?" MeSH: "+p.decadePlan.path.join(" → "):"")+(result?"\n\n"+JSON.stringify({papers:result.papers,receipts:result.receipts},null,2):"");
+            try{await navigator.clipboard.writeText(prompt);setCopied(true)}catch{setCopied(false)}
+          }}>{copied?tr("Tarefa copiada","Task copied"):tr("Copiar tarefa científica","Copy research task")}</Button>
+          <a href="https://chatgpt.com/" target="_blank" rel="noreferrer" className="inline-flex items-center rounded-md border border-border px-3 py-1 text-xs font-medium text-primary">{tr("Abrir ChatGPT","Open ChatGPT")}</a>
+        </div>
+      </details>
       {mode.startsWith("graph") && !p.plans.length && !p.decadePlan && (
         <p className="text-sm text-muted-foreground">
           {tr(
@@ -258,6 +270,17 @@ export function InvestigationPanel(p: Props) {
               </article>
             );
           })}
+          {!!result.dialogue?.length && (
+            <details className="rounded border p-3 text-sm" open>
+              <summary className="cursor-pointer font-medium">{tr("Conversa entre agentes", "Agent conversation")}</summary>
+              <p className="my-2 text-xs text-muted-foreground">{tr("Mensagens científicas validadas de cada etapa; não são experimentos executados.", "Validated scientific messages from each stage; not executed experiments.")}</p>
+              {result.dialogue.map((m, i) => <div key={i} className="mt-3 rounded border p-3">
+                <div className="font-medium">{m.stage === "generate" ? tr("Formulação", "Formulation") : m.stage === "falsify" ? tr("Revisão crítica", "Critical review") : tr("Análise de evidências", "Evidence analysis")}</div>
+                <div className="mb-2 text-xs text-muted-foreground">{m.provider} · {m.model}</div>
+                <p className="whitespace-pre-line">{m.text}</p>
+              </div>)}
+            </details>
+          )}
           <details className="rounded border p-3 text-sm">
             <summary className="cursor-pointer font-medium">
               {tr("Grafo de afirmações, lacunas e evidências", "Claim graph, gaps and evidence")}

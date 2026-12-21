@@ -8,7 +8,7 @@ import type { MapArticle } from "@/lib/map-api-types";
 import { catColor, num } from "@/lib/science-data";
 
 /** Explore one actual descriptor at a time; all articles remain available in the list. */
-function ArticleMeshNetwork({ articles }: { articles: MapArticle[] }) {
+export function ArticleMeshNetwork({ articles }: { articles: MapArticle[] }) {
   const _uiLanguage = useLanguage().language;
 
   const descriptors = useMemo(() => {

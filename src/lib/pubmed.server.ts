@@ -6,35 +6,31 @@ import {
   type PubmedSearchPage,
 } from "./pubmed-search.ts";
 
-let lastRequest = 0;
-let requestQueue = Promise.resolve();
+// Reserve request start times, never promises owned by another Worker request.
+let nextRequestAt = 0;
+async function reserveNcbi(signal?: AbortSignal, retryAfter = 0) {
+  signal?.throwIfAborted();
+  const now = Date.now();
+  const at = Math.max(now + retryAfter, nextRequestAt);
+  if (at - now > 12000) throw new Error("PubMed está ocupado. Tente novamente em alguns instantes.");
+  nextRequestAt = at + 350;
+  if (at > now) await new Promise<void>((resolve) => setTimeout(resolve, at - now));
+  signal?.throwIfAborted();
+}
 async function ncbiFetch(url: string, signal?: AbortSignal) {
-  let release!: () => void;
-  const previous = requestQueue;
-  requestQueue = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await previous;
-  try {
-    const delay = Math.max(0, 350 - (Date.now() - lastRequest));
-    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-    const requestSignal = () => signal
-      ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
-      : AbortSignal.timeout(8000);
-    signal?.throwIfAborted();
-    lastRequest = Date.now();
-    const response = await fetch(url, { signal: requestSignal() });
-    if (response.status === 429 || response.status >= 500) {
-      await response.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, 1100));
-      signal?.throwIfAborted();
-      lastRequest = Date.now();
-      return fetch(url, { signal: requestSignal() });
-    }
-    return response;
-  } finally {
-    release();
+  const requestSignal = () =>
+    signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000);
+  await reserveNcbi(signal);
+  const response = await fetch(url, { signal: requestSignal() });
+  if (response.status === 429 || response.status >= 500) {
+    const header = response.headers.get("retry-after");
+    const wait = header && /^\d+$/.test(header) ? Number(header) * 1000 :
+      header ? Date.parse(header) - Date.now() : 1100;
+    await response.body?.cancel();
+    await reserveNcbi(signal, Math.max(1100, Number.isFinite(wait) ? wait : 1100));
+    return fetch(url, { signal: requestSignal() });
   }
+  return response;
 }
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
@@ -60,9 +56,14 @@ export async function fetchPmcArticles(ids: string[], signal: AbortSignal): Prom
   if (ids.length === 0 || ids.length > 2 || ids.some((id) => !/^PMC[1-9]\d{0,11}$/.test(id))) {
     throw new Error("Invalid PMC identifiers");
   }
-  const response = await ncbiFetch(`${EUTILS}/efetch.fcgi?${withKey({
-    db: "pmc", id: ids.map((id) => id.slice(3)).join(","), retmode: "xml",
-  })}`, signal);
+  const response = await ncbiFetch(
+    `${EUTILS}/efetch.fcgi?${withKey({
+      db: "pmc",
+      id: ids.map((id) => id.slice(3)).join(","),
+      retmode: "xml",
+    })}`,
+    signal,
+  );
   if (!response.ok || !response.body) throw new Error(`PMC efetch failed (${response.status})`);
   const reader = response.body.getReader();
   const limit = 3 * 1024 * 1024;
@@ -208,7 +209,7 @@ export async function searchPubmedIndex(input: PubmedSearchInput): Promise<Pubme
       retstart: String(input.offset),
       retmax: String(PUBMED_PAGE_SIZE),
       retmode: "json",
-      sort: "relevance",
+      sort: input.sort ?? "relevance",
     })}`,
   );
   if (!search.ok) throw new Error(`PubMed ESearch HTTP ${search.status}`);
@@ -273,6 +274,19 @@ export async function searchPubmedIndex(input: PubmedSearchInput): Promise<Pubme
       journal: item.fulljournalname || item.source || "",
       date: item.pubdate || "",
     });
+  }
+  if (input.includeMesh) {
+    try {
+      const papers = await efetch(ids);
+      const byId = new Map(papers.map((p) => [p.pmid, p]));
+      page.records = page.records.map((record) => {
+        const paper = byId.get(record.pmid);
+        return paper ? { ...record, mesh: paper.mesh ?? [] } : record;
+      });
+      page.meshStatus = "available";
+    } catch {
+      page.meshStatus = "unavailable";
+    }
   }
   return page;
 }

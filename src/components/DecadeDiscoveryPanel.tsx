@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAgentSession } from "./AgentSessionProvider";
 import { AiSettingsPanel } from "./AiSettingsPanel";
@@ -7,7 +7,8 @@ import { useLanguage } from "./LanguageProvider";
 import { Button } from "./ui/button";
 import { meshVocabulary, type MeshDescriptor } from "../lib/bundled-articles";
 import { searchMesh } from "../lib/mesh-search";
-import { decadeManifest } from "../lib/decade-atlas";
+import { archiveCatalog } from "../lib/archive-atlas";
+import { auditedPeriods } from "../lib/decade-atlas";
 import { discoverDecadePaths } from "../lib/investigation/decade-discovery.functions";
 import { getAiConfiguration } from "../lib/hypothesis.functions";
 
@@ -72,7 +73,7 @@ function DescriptorInput({
 export function DecadeDiscoveryPanel({
   initial,
 }: {
-  initial: { from: number; a: string; c: string };
+  initial: { from: number; a: string; c: string; b?: string; cutoff?: number };
 }) {
   const { language } = useLanguage();
   const en = language === "en";
@@ -80,12 +81,11 @@ export function DecadeDiscoveryPanel({
   const fmt = (n: number) => n.toLocaleString(en ? "en-US" : "pt-BR");
   const { ai, apiKey } = useAgentSession();
   const [start, setStart] = useState(
-    decadeManifest.periods.find((p) => p.start === initial.from)?.start ??
-      decadeManifest.periods.at(-1)!.start,
+    initial.from === 0 ? 0 : (auditedPeriods.find((p) => p.start === initial.from)?.start ?? 0),
   );
   const [a, setA] = useState(initial.a);
   const [c, setC] = useState(initial.c);
-  const [selected, select] = useState("");
+  const [selected, select] = useState(initial.b?.split("|")[0] ?? "");
   const vocab = useQuery({
     queryKey: ["mesh-vocabulary"],
     queryFn: meshVocabulary,
@@ -106,13 +106,17 @@ export function DecadeDiscoveryPanel({
     );
   const search = useMutation({ mutationFn: discoverDecadePaths });
   const result = search.data;
+  useEffect(() => {
+    if (/^D\d{6,9}$/.test(initial.a) && /^D\d{6,9}$/.test(initial.c) && initial.a !== initial.c)
+      search.mutate({ data: { start, a: initial.a, c: initial.c } });
+  }, []);
   const bridge = result?.bridges.find((b) => b.id === selected) ?? result?.bridges[0];
   return (
     <div className="h-full overflow-auto">
       <main className="mx-auto max-w-4xl space-y-5 p-5">
         <header>
           <h2 className="text-xl font-semibold">
-            {tr("Descoberta por década · Atlas PubMed", "Discovery by decade · PubMed atlas")}
+            {tr("Agentes de descoberta · PubMed", "Discovery agents · PubMed")}
           </h2>
           <p className="text-sm text-muted-foreground">
             {tr(
@@ -130,17 +134,21 @@ export function DecadeDiscoveryPanel({
           }}
         >
           <label className="block text-sm font-medium">
-            {tr("Década de publicação", "Publication decade")}{" "}
+            {tr("Período de publicação", "Publication period")}{" "}
             <select
               className="rounded border bg-background p-2"
-              aria-label={tr("Década de publicação", "Publication decade")}
+              aria-label={tr("Período de publicação", "Publication period")}
               value={start}
               onChange={(event) => {
                 setStart(Number(event.target.value));
                 search.reset();
               }}
             >
-              {decadeManifest.periods.map((p) => (
+              <option value={0}>
+                {tr("Visão global", "Global overview")} · {archiveCatalog.start}–
+                {archiveCatalog.end}
+              </option>
+              {auditedPeriods.map((p) => (
                 <option key={p.start} value={p.start}>
                   {p.start}–{p.end}
                 </option>
@@ -193,11 +201,19 @@ export function DecadeDiscoveryPanel({
                 "direct co-occurrences in the audited edition",
               )}
             </p>
+            {result.directCooccurrence > 0 && (
+              <p className="rounded border border-amber-500/50 px-3 py-2 text-sm">
+                {tr(
+                  "Já há coocorrência direta neste período. Este par pode ser investigado mecanisticamente, mas não é uma conexão inédita no recorte.",
+                  "A direct co-occurrence already exists in this period. The pair may be investigated mechanistically but is not a novel connection in this interval.",
+                )}
+              </p>
+            )}
             <p className="text-sm text-muted-foreground">
               {fmt(result.bridgeCount)}{" "}
               {tr(
-                "descritores coocorrem com os dois extremos.",
-                "descriptors are co-indexed with both endpoints.",
+                "descritores coocorrem com os dois extremos (mínimo de 2 por braço).",
+                "descriptors are co-indexed with both endpoints (at least 2 per arm).",
               )}
             </p>
             {bridge && (
@@ -232,7 +248,7 @@ export function DecadeDiscoveryPanel({
               ready={ready}
               plans={[]}
               decadePlan={{
-                start: result.start,
+                start: start,
                 revision: result.revision,
                 path: [a, bridge.id, c],
               }}

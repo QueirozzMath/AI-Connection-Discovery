@@ -40,16 +40,16 @@ export function DecadeConnections({
       className="space-y-2 rounded-lg border p-3 text-sm"
       aria-label={tr("Vizinhança completa do período", "Full period neighborhood")}
     >
-      <h3 className="font-medium">{tr("Vizinhança da década", "Decade neighborhood")}</h3>
+      <h3 className="font-medium">{tr("Vizinhança completa", "Full neighborhood")}</h3>
       <Link
         to="/hypotheses"
-        search={{ source: "decade", from: start, cutoff: end, a: id }}
+        search={{ source: "decade", from: start === 1800 && end === 2027 ? 0 : start, cutoff: end, a: id }}
         className="block text-primary underline"
       >
         {tr("Investigar este descritor com agentes", "Investigate this descriptor with agents")}
       </Link>
       {loading && (
-        <p role="status">{tr("Carregando conexões exatas…", "Loading exact connections…")}</p>
+        <p role="status">{tr("Mostrando conexões disponíveis; carregando a vizinhança completa…", "Showing available connections; loading the complete neighborhood…")}</p>
       )}
       {error && (
         <Button size="sm" variant="outline" onClick={retry}>
@@ -60,8 +60,8 @@ export function DecadeConnections({
         <p className="text-xs text-muted-foreground">
           {fmt(rows.length)}{" "}
           {tr(
-            "descritores com coocorrência. O mapa destaca até 160.",
-            "co-indexed descriptors. The map highlights up to 160.",
+            "descritores com coocorrência. Todas as conexões são destacadas, respeitando os filtros ativos.",
+            "co-indexed descriptors. Every connection is highlighted, subject to active filters.",
           )}
         </p>
       )}

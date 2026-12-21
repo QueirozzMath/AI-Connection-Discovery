@@ -5,7 +5,6 @@ import {
   Plus,
   Minus,
   Move,
-  Scan,
   RotateCcw,
   BoxSelect,
   Rotate3d,
@@ -33,8 +32,7 @@ export function MapToolbar({
     { action: "export", label: "Exportar visualização PNG", Icon: Camera },
     { action: "zoom-in", label: "Aproximar", Icon: Plus },
     { action: "zoom-out", label: "Afastar", Icon: Minus },
-    { action: "fit", label: "Enquadrar resultados", Icon: Scan },
-    { action: "reset", label: "Restaurar câmera global", Icon: RotateCcw },
+    { action: "reset", label: "Enquadrar resultados", Icon: RotateCcw },
   ] as const;
   return (
     <div

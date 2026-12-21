@@ -23,6 +23,7 @@ function load(fetcher, env = {}) {
     Response,
     TextDecoder,
     AbortController,
+    AbortSignal,
     setTimeout,
     clearTimeout,
     console: { warn: (...v) => logs.push(v) },
@@ -246,7 +247,7 @@ for (const status of [301, 302, 303, 307, 308])
     assert.ok(!JSON.stringify(app.logs).includes("visitor-secret"));
   });
 
-test("concurrent identical free requests share one inference without personal keys", async () => {
+test("concurrent identical free requests use independent request-local inference without personal keys", async () => {
   let calls = 0,
     release;
   const wait = new Promise((r) => (release = r));
@@ -260,30 +261,82 @@ test("concurrent identical free requests share one inference without personal ke
   const b = app.askAiJson("S", "same dossier");
   release();
   await Promise.all([a, b]);
-  assert.equal(calls, 1);
+  assert.equal(calls, 2);
 });
-test("free transient network failure retries once with the unchanged full dossier", async () => {
+const catalog = (...names) => Response.json({data:names.map(id=>({id}))});
+test("free transient network failure switches to another model with unchanged evidence", async () => {
   const bodies = [];
   const app = load(async (_url, init) => {
-    bodies.push(init.body);
+    if (init.method !== "POST") return catalog("Meta-Llama-3_3-70B-Instruct", "gpt-oss-120b");
+    bodies.push(JSON.parse(init.body));
     if (bodies.length === 1) throw new TypeError("fetch failed");
-    return chat();
+    return chat("gpt-oss-120b");
   });
   const r = await app.askAiJson("S", "full dossier");
   assert.equal(bodies.length, 2);
-  assert.equal(bodies[0], bodies[1]);
+  assert.notEqual(bodies[0].model, bodies[1].model);
+  assert.deepEqual(bodies[0].messages, bodies[1].messages);
   assert.equal(r.provenance.attempts[0].outcome, "network");
 });
-test("free quota honors Retry-After and never rotates models to evade the limit", async () => {
-  let calls = 0;
-  const app = load(async () => {
-    calls++;
-    return new Response("", { status: 429, headers: { "Retry-After": "120" } });
+test("429 skips only rate-limited OVH model, preserves others and respects Retry-After", async () => {
+  const models = [], llama = "Meta-Llama-3_3-70B-Instruct";
+  const app = load(async (_url, init) => {
+    if (init.method !== "POST") return catalog(llama,"gpt-oss-120b","Qwen3.5-397B-A17B");
+    const model = JSON.parse(init.body).model;
+    models.push(model);
+    assert.equal(init.headers.Authorization,undefined);
+    return model === llama
+      ? new Response("", { status: 429, headers: { "Retry-After": "120" } })
+      : chat(model);
   });
-  await assert.rejects(app.askAiJson("S", "first"), /limite/);
-  assert.equal(calls, 1);
-  await assert.rejects(app.askAiJson("S", "second"), /Aguarde 1\d\d segundos/);
-  assert.equal(calls, 1);
+  const one = await app.askAiJson("S", "first");
+  assert.equal(one.provenance.attempts[0].outcome,"quota");
+  assert.equal(one.provenance.model,"Qwen3.5-397B-A17B");
+  await app.askAiJson("S", "second");
+  assert.deepEqual(models,[llama,"Qwen3.5-397B-A17B","Qwen3.5-397B-A17B"]);
+});
+test("manual preferred free model switches when limited, preserves paid key isolation", async () => {
+  const models=[];
+  const app=load(async (_url,init)=>{
+    if(init.method!=="POST") return catalog("gpt-oss-120b","Qwen3.5-397B-A17B");
+    assert.equal(init.headers.Authorization,undefined);
+    const model=JSON.parse(init.body).model;models.push(model);
+    return model==="gpt-oss-120b" ? new Response("",{status:429}) : chat(model);
+  });
+  const result=await app.askAiJson("S","D",{...personal("openai"),mode:"free",freeModel:"ovhcloud:gpt-oss-120b"},"private");
+  assert.equal(models[0],"gpt-oss-120b");
+  assert.equal(result.provenance.attempts.length,2);
+});
+test("OpenRouter shared free quota blocks all its aliases; OVH remains available", async () => {
+  const models=[];
+  const app=load(async(url,init)=>{
+    if(init.method!=="POST") return url.includes("openrouter")
+      ? Response.json({data:[{id:"free:model:free",pricing:{prompt:0,completion:0}},{id:"paid:model",pricing:{prompt:1,completion:1}}]})
+      : catalog("gpt-oss-120b");
+    const b=JSON.parse(init.body);models.push(b.model);
+    if(url.includes("openrouter")){
+      assert.equal(b.provider.max_price.prompt,0);
+      assert.equal(b.provider.max_price.completion,0);
+      return new Response("",{status:429,headers:{"Retry-After":"120"}});
+    }
+    assert.equal(init.headers.Authorization,undefined);
+    return chat(b.model);
+  },{OPENROUTER_API_KEY:"platform"});
+  await app.askAiJson("S","D");
+  await app.askAiJson("S","D2",{...personal("openai"),mode:"free",freeModel:"openrouter:free:model:free"});
+  assert.equal(models.filter(m=>m==="openrouter/free" || m.includes(":free")).length,1);
+});
+test("exhausted free pool shows model attempts and cooldown without paid fallback",async()=>{
+  const models=[];
+  const app=load(async(_url,init)=>{
+    if(init.method!=="POST") return catalog("gpt-oss-120b","Qwen3.5-397B-A17B");
+    models.push(JSON.parse(init.body).model);
+    return new Response("",{status:429,headers:{"Retry-After":"120"}});
+  });
+  await assert.rejects(app.askAiJson("S","one"),/Aguarde 1\d\d segundos.*Nenhum modelo pago/);
+  assert.equal(models.length,3);
+  await assert.rejects(app.askAiJson("S","two"),/Aguarde/);
+  assert.equal(models.length,3);
 });
 const eventStream = (chunks) =>
   new Response(chunks.join("\r\n\r\n") + "\r\n\r\n", {
@@ -313,7 +366,7 @@ test("stream errors, incomplete outputs and malformed events cannot become scien
     ["data: broken", "data: [DONE]"],
   ])
     await assert.rejects(load(async () => eventStream(frames)).askAiJson("S", "P"));
-  const quota = load(async () => eventStream(['data: {"error":{"code":429,"message":"secret"}}']));
+  const quota = load(async (_url, init) => init.method === "POST" ? eventStream(['data: {"error":{"code":429,"message":"secret"}}']) : catalog("Meta-Llama-3_3-70B-Instruct","gpt-oss-120b"));
   await assert.rejects(quota.askAiJson("S", "P"), /quota/);
   await assert.rejects(quota.askAiJson("S", "P"), /Aguarde/);
 });
@@ -335,4 +388,42 @@ test("SSE parsing tolerates transport chunks split inside UTF-8 characters and e
   );
   const result = await app.askAiJson("S", "P");
   assert.equal(result.data.label, "α");
+});
+
+test("a selected free OVH model never receives a personal key", async () => {
+  const app=load(async (url,init)=>{
+    assert.match(url,/ovh/);
+    assert.equal(init.headers.Authorization,undefined);
+    assert.equal(JSON.parse(init.body).model,"another-free-model");
+    return chat("another-free-model");
+  });
+  const r=await app.askAiJson("S","P",{...personal("openai"),mode:"free",freeModel:"ovhcloud:another-free-model"},"private");
+  assert.equal(r.provenance.model,"another-free-model");
+});
+test("selected reasoning effort is sent only to a supported OpenAI reasoning model", async()=>{
+  const app=load(async(url,init)=>{
+    assert.match(url,/api.openai.com/);
+    const b=JSON.parse(init.body);
+    assert.equal(b.model,"gpt-5.2");
+    assert.equal(b.reasoning_effort,"high");
+    assert.equal(b.max_completion_tokens,24576);
+    return chat("gpt-5.2");
+  });
+  await app.askAiJson("S","P",{...personal("openai"),model:"gpt-5.2",reasoningEffort:"high"},"private");
+});
+
+test("free provider fallback also rejects structurally valid JSON failing scientific validation", async () => {
+  let attempts = 0;
+  const app = load(async (_url, init) => {
+    if (init.method !== "POST") return catalog("Meta-Llama-3_3-70B-Instruct", "gpt-oss-120b");
+    attempts++;
+    return chat("actual-model", attempts === 1 ? '{"ok":false}' : '{"ok":true}');
+  });
+  const result = await app.askAiJson("S", "unchanged evidence", undefined, undefined, undefined, data => {
+    if (!data.ok) throw new Error("Missing support");
+    return data;
+  });
+  assert.equal(attempts, 2);
+  assert.equal(result.data.ok, true);
+  assert.equal(result.provenance.attempts[0].outcome, "scientific_validation");
 });

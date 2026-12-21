@@ -35,7 +35,7 @@ const EnginePlan = z.object({
 });
 const Descriptor = z.string().regex(/^D\d{6,9}$/);
 const DecadePlan = z.object({
-  start: z.number().int().min(1800).max(2100),
+  start: z.union([z.literal(0), z.number().int().min(1800).max(2100)]),
   revision: z.string().regex(/^[a-f0-9]{64}$/),
   path: z.tuple([Descriptor, Descriptor, Descriptor]).refine((path) => new Set(path).size === 3),
 });
@@ -134,6 +134,7 @@ export const runInvestigation = createServerFn({ method: "POST" })
     }
     const { createPmcReader } = await import("../pmc-evidence.server");
     let integrityError = false;
+    const deadline = Date.now() + 210_000;
     const result = await investigate(
       {
         a: data.a,
@@ -185,12 +186,15 @@ export const runInvestigation = createServerFn({ method: "POST" })
           return { request, papers: (await efetch(ids)).filter((p) => ids.includes(p.pmid) &&
             (!decade || (p.year != null && p.year >= start && p.year <= cutoff))) };
         },
-        model: async (_stage, system, prompt) => {
+        model: async (_stage, system, prompt, validate) => {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) throw new Error("Tempo total de investigação atingido; tente novamente");
           const completion = await askAiJson(
             system,
             prompt,
             data.ai,
             data.ai?.mode === "free" ? undefined : data.apiKey,
+            undefined, validate, Math.min(45_000, remaining),
           );
           const provenance = completion.provenance;
           return {

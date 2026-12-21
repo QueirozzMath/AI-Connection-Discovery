@@ -1,4 +1,5 @@
 import dataManifest from "./decade-manifest.json";
+import earlyPeriodData from "./early-period.json";
 import { archiveCatalog } from "./archive-atlas.ts";
 import { compressedJson, meshVocabulary } from "./bundled-articles.ts";
 import type { TemporalGraph } from "./map-api-types.ts";
@@ -18,7 +19,23 @@ export type PeriodSummary = {
 };
 export type DecadePair = [rank: number, count: number];
 
+export const earlyPeriod: Decade = {
+  start: 1800,
+  end: 1939,
+  records: earlyPeriodData.records,
+  nodes: earlyPeriodData.nodes.length,
+  edges: earlyPeriodData.edgeCount,
+  previewEdges: earlyPeriodData.edges.length,
+  bytes: 0,
+  sha256: "",
+  rowBytes: 0,
+};
+export const auditedPeriods = [
+  earlyPeriod,
+  ...decadeManifest.periods.filter((p) => p.start >= 1940),
+];
 export function decadeByStart(start: number) {
+  if (start === 1800) return earlyPeriod;
   return decadeManifest.periods.find((period) => period.start === start);
 }
 
@@ -35,6 +52,8 @@ export function sortedDescriptors<T extends [id: string, ...unknown[]]>(descript
 }
 
 export async function loadPeriodSummary(period: Decade, remote = false, signal?: AbortSignal) {
+  if (period.start === 1800 && period.end === 1939)
+    return earlyPeriodData as unknown as PeriodSummary;
   const path = `periods/${decadeFile(period)}.json.gz`;
   const url = remote
     ? decadeDataUrl(path)
@@ -65,11 +84,14 @@ export async function loadDecadeGraph(
   ]);
   const descriptors = sortedDescriptors(vocab.descriptors);
   const byRank = new Map(summary.nodes.map(([rank], index) => [rank, index]));
+  const layoutIndex = new Map(layout.data.nodes.map(([id], i) => [id, i]));
   const nodes = summary.nodes.map(([rank, pubs, deg]) => {
     const [id, label, trees] = descriptors[rank]!;
     const tree = trees[0] ?? "";
-    const x = layout.coordinates[rank * 2]! / 100;
-    const y = layout.coordinates[rank * 2 + 1]! / 100;
+    const position = layoutIndex.get(Number(id.slice(1)));
+    if (position === undefined) throw Error("Descriptor missing atlas position");
+    const x = layout.coordinates[position * 2]! / 100;
+    const y = layout.coordinates[position * 2 + 1]! / 100;
     return {
       id,
       label,
@@ -122,6 +144,14 @@ export async function loadExactDecadeRows(
   ranks: number[],
   signal?: AbortSignal,
 ): Promise<Map<number, DecadePair[]>> {
+  if (period.start === 1800 && period.end === 1939) {
+    const rows = new Map<number, DecadePair[]>(ranks.map((rank) => [rank, []]));
+    for (const [a, b, w] of summary.edges) {
+      rows.get(a)?.push([b, w]);
+      rows.get(b)?.push([a, w]);
+    }
+    return rows;
+  }
   const degrees = new Map(summary.nodes.map(([rank, , degree]) => [rank, degree]));
   const result = new Map<number, DecadePair[]>();
   const grouped = new Map<number, Set<number>>();

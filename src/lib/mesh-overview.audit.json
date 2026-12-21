@@ -9,7 +9,20 @@
   "sha256": "08af1e49d1c24bcaa5596c142098d9ab2686ae0d48a2045835d3f6b546724cee",
   "edgePolicy": "Annual atlas edges plus one cosine-normalized link per descriptor from its up to 24 most frequent neighbors",
   "vocabularySha256": "8b3ca6f0b2c3f7d16627de0ce6a590466709c3c64a496d8febbe9ab1617fea9e",
-  "layoutBytes": 132655,
-  "layout": "Weighted DrL (igraph) with deterministic seed. Proximity uses normalized MeSH co-occurrences and low-weight tree links. The annual and decade views share positions.",
-  "layoutSha256": "fcb8754173c71ad5467d0fafbed2a42d38729b15f6a5112cad6f26ac9e443ec1"
+  "layoutBytes": 133034,
+  "layout": "Original DrL geometry with soft observed-neighborhood refinement",
+  "layoutSha256": "22e7541ec4cefc90f23ce71465b2dc7310dcfde15f2564fe2dfa394bd59320d5",
+  "layoutMetrics": {
+    "observedDirectedLinks": 737032,
+    "observedUniqueBackbonePairs": 711408,
+    "sameCategory10NNBefore": 0.4796142719382835,
+    "sameCategory10NNAfter": 0.6272163291546127,
+    "meanWeightedEdgeDistanceBefore": 0.6330653722189318,
+    "meanWeightedEdgeDistanceAfter": 0.6079552988398982,
+    "meanWeightedIntercategoryDistanceBefore": 0.7130850371099099,
+    "meanWeightedIntercategoryDistanceAfter": 0.6936363846843125,
+    "meanDisplacement": 2.6336670820502053,
+    "alpha": 0.36,
+    "metricNormalization": "Both coordinate sets centered and normalized to unit RMS radius."
+  }
 }

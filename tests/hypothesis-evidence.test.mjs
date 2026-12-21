@@ -115,7 +115,7 @@ function load(status = "ready", response = output, verificationArticles = [], pm
             if (!system.includes("avaliador científico")) assert.match(system, /INTERNAL/);
             assert.match(prompt, /123456/);
             return {
-              data: response,
+              data: system.includes("FIRST AGENT:") ? { text: "Proposta preliminar: PMID 123456, hipótese condicional." } : response,
               provenance: { model: "test-model", provider: "test", mode: "free", attempts: [] },
             };
           },
@@ -152,7 +152,8 @@ test("a generated proposal retains verified paths, modality and allowed referenc
   const r = await app.fn(input);
   assert.equal(r.evidence_assessment.status, "ready");
   assert.equal(r.model, "test-model");
-  assert.equal(app.calls(), 1);
+  assert.equal(app.calls(), 2);
+  assert.equal(r.dialogue.length, 2);
   assert.equal(r.evidence_seen.bridges[0].ab.length, 2);
 });
 test("unprovided references and missing edge citations are rejected", async () => {

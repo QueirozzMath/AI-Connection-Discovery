@@ -104,7 +104,7 @@ export type Adapters = {
     cutoff: number,
     limit: number,
   ) => Promise<{ papers: Paper[]; request: string }>;
-  model: (stage: string, system: string, prompt: string) => Promise<ModelResponse>;
+  model: (stage: string, system: string, prompt: string, validate?: (value: unknown) => unknown) => Promise<ModelResponse>;
 };
 export const BUDGET = {
   initial: 4,
@@ -151,6 +151,7 @@ export type Result = {
   candidates: Candidate[];
   reviews: Review[];
   trace: Trace[];
+  dialogue?: { stage: string; provider: string; model: string; text: string }[];
   warnings: string[];
   planning: { query: Query; score: number | null; reason: string }[];
 };
@@ -607,6 +608,7 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
     candidates: [],
     reviews: [],
     trace: [],
+    dialogue: [],
     warnings: [],
     planning: [],
   };
@@ -640,9 +642,14 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
       out.warnings.push("Retrieval error; not evidence of absence.");
     }
   };
-  const model = async (stage: string, system: string, payload: unknown) => {
+  const model = async (stage: string, system: string, payload: unknown, validate?: (value: unknown) => unknown) => {
     const prompt = JSON.stringify(payload);
-    const response = await io.model(stage, guard + " " + system, prompt);
+    let response: ModelResponse;
+    try { response = await io.model(stage, guard + " " + system, prompt, validate); }
+    catch (error) {
+      out.warnings.push(stage + ": " + (error instanceof Error ? error.message : "Model unavailable") + ". Previous verified evidence retained.");
+      return undefined;
+    }
     out.trace.push({
       stage,
       model: response.model,
@@ -654,6 +661,10 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
       ...(Number.isInteger(response.outputTokens) ? { outputTokens: response.outputTokens! } : {}),
     });
     return response.data;
+  };
+  const message = (stage: string, text: string) => {
+    const last = out.trace.at(-1);
+    if (last?.stage === stage && text.trim()) out.dialogue!.push({ stage, model: last.model, provider: last.provider, text });
   };
   let pmc: Map<string, PmcEvidence> | undefined;
   const extraction = async (stage: string) => {
@@ -678,8 +689,13 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
         papers: dossier(out.papers, pmc),
         ...(graph ? { arms: graph.arms, receipts: out.receipts } : {}),
       },
+      (value) => { ingestExtraction(value, out.papers, graph, out.notes, out.receipts, pmc); return value; },
     );
-    const x = ingestExtraction(r, out.papers, graph, out.notes, out.receipts, pmc);
+    if (r === undefined) return [];
+    let x: ReturnType<typeof ingestExtraction>;
+    try { x = ingestExtraction(r, out.papers, graph, out.notes, out.receipts, pmc); }
+    catch { out.warnings.push(stage + ": Invalid evidence extraction; previous verified observations retained."); return []; }
+    message(stage, x.notes.slice(out.notes.length).map(n => "PMID " + n.pmid + ": " + n.observation).join("\n"));
     out.notes = x.notes;
     if (graph) {
       graph.notes = x.notes;
@@ -731,9 +747,11 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
       notes: out.notes,
       ...(graph ? { graph, mechanisms: out.mechanisms, tensions: out.tensions } : {}),
     },
+    (value) => { parseCandidates(value, out.notes, out.mechanisms, graph); return value; },
   );
   try {
     out.candidates = parseCandidates(raw, out.notes, out.mechanisms, graph);
+    message("generate", out.candidates.map(c => c.title + "\n" + c.hypothesis + "\n" + c.alternative).join("\n\n"));
   } catch {
     out.warnings.push("Invalid or unsupported candidate portfolio rejected.");
   }
@@ -748,9 +766,11 @@ export async function investigate(task: Task, io: Adapters): Promise<Result> {
       papers: dossier(out.papers, pmc),
       ...(graph ? { graph, tensions: out.tensions } : {}),
     },
+    (value) => { parseReviews(value, out.candidates, out.notes); return value; },
   );
   try {
     out.reviews = parseReviews(review, out.candidates, out.notes);
+    message("falsify", out.reviews.map(r => r.candidate + ": " + r.critique + "\n" + r.nextTest).join("\n\n"));
   } catch {
     out.warnings.push("Invalid review; hypotheses withheld.");
     out.candidates = [];
