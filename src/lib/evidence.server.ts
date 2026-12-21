@@ -10,6 +10,8 @@ import {
 
 const armCache = new Map<string, { expires: number; value: EvidenceArm }>();
 const safe = (s: string) => s.replace(/["\\\[\]()]/g, " ").trim();
+const hasTerm = (row: { mesh?: { id: string; label: string }[] }, term: EvidenceTerm) =>
+  row.mesh?.some((m) => m.id === term.id || m.label.toLowerCase() === term.label.toLowerCase());
 const exact = (t: EvidenceTerm) => `"${safe(t.label)}"[MeSH Terms]`;
 const broad = (t: EvidenceTerm) =>
   `(${[t.label, ...t.aliases]
@@ -22,8 +24,10 @@ export async function retrieveArm(
   b: EvidenceTerm,
   cutoff: number,
   localIds: string[],
+  start = 1800,
+  audited = false,
 ): Promise<EvidenceArm> {
-  const key = JSON.stringify([a, b, cutoff, localIds]);
+  const key = JSON.stringify([a, b, cutoff, localIds, start, audited]);
   const cached = armCache.get(key);
   if (cached && cached.expires > Date.now()) return cached.value;
   let articles: Awaited<ReturnType<typeof efetch>> = [],
@@ -36,7 +40,7 @@ export async function retrieveArm(
       if (
         item.year != null &&
         item.year <= cutoff &&
-        item.year >= 1800 &&
+        item.year >= start &&
         !isRetracted(item) &&
         !ids.has(item.pmid)
       ) {
@@ -62,15 +66,21 @@ export async function retrieveArm(
     } catch {
       failed = true;
     }
-  for (const [query, method] of [
-    [`${exact(a)} AND ${exact(b)}`, "MeSH"],
-    [`${broad(a)} AND ${broad(b)}`, "MeSH + sinônimos em título/resumo"],
-  ] as const) {
+  for (const [query, method] of audited
+    ? ([[`"${safe(a.label)}"[mh:noexp] AND "${safe(b.label)}"[mh:noexp]`, "MeSH exato"]] as const)
+    : ([
+        [`${exact(a)} AND ${exact(b)}`, "MeSH"],
+        [`${broad(a)} AND ${broad(b)}`, "MeSH + sinônimos em título/resumo"],
+      ] as const)) {
     if (usable() >= 4) break;
     try {
-      queries.push(query + ' AND ("1800"[dp] : "' + cutoff + '"[dp])');
-      const ids = await esearch(`${query} AND ("1800"[dp] : "${cutoff}"[dp])`, 8);
-      add(await efetch(ids), method);
+      queries.push(query + ' AND ("' + start + '"[dp] : "' + cutoff + '"[dp])');
+      const ids = await esearch(`${query} AND ("${start}"[dp] : "${cutoff}"[dp])`, 8);
+      const rows = await efetch(ids);
+      add(
+        audited ? rows.filter((r) => ids.includes(r.pmid) && hasTerm(r, a) && hasTerm(r, b)) : rows,
+        method,
+      );
     } catch {
       failed = true;
     }
@@ -103,6 +113,8 @@ export async function retrieveArm(
 export async function assessPlans(
   plans: Pick<EvidencePlan, "nodes" | "arms">[],
   cutoff: number,
+  start = 1800,
+  audited = false,
 ): Promise<EvidenceAssessment> {
   let best: EvidenceAssessment = assessArms([], new Date().toISOString(), 0);
   let checked = 0;
@@ -122,7 +134,16 @@ export async function assessPlans(
         });
         continue;
       }
-      arms.push(await retrieveArm(plan.nodes[i]!, plan.nodes[i + 1]!, cutoff, plan.arms[i] ?? []));
+      arms.push(
+        await retrieveArm(
+          plan.nodes[i]!,
+          plan.nodes[i + 1]!,
+          cutoff,
+          plan.arms[i] ?? [],
+          start,
+          audited,
+        ),
+      );
     }
     checked++;
     const result = assessArms(arms, new Date().toISOString(), checked);
