@@ -8,10 +8,34 @@ const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
 const OR = "https://openrouter.ai/api/v1";
 const FREE_MODEL = "Meta-Llama-3_3-70B-Instruct";
 const MAX_BODY = 1_000_000;
-// Per-isolate coalescing: repeated clicks/retries share the same free request.
-// Never cache personal credentials or personal-provider results.
-const freeRequests = new Map<string, Promise<{ data: unknown; provenance: AiProvenance }>>();
-let freeNotBefore = 0;
+// OVHcloud anonymous limits are per IP and per model; OpenRouter free-tier
+// account limits are provider-wide. Never retry a rate-limited scope before Retry-After.
+const freeCooldowns = new Map<string, number>();
+const FREE_ATTEMPTS = 6;
+const FREE_BUDGET_MS = 170_000;
+const FREE_PREFERENCE = [
+  FREE_MODEL, "Qwen3.5-397B-A17B", "gpt-oss-120b", "DeepSeek-V4.1-Flash-1017",
+  "Qwen3.6-27B", "qwen3.6-35b-a3b", "Mistral-Small-3.2-24B-Instruct-2506",
+  "gemma-4-26b-a4b", "gpt-oss-20b",
+];
+let cachedCatalog: { expires: number; models: { id: string; label: string }[] } | undefined;
+const quotaKey = (target: Target) =>
+  target.provider === "openrouter" ? "openrouter" : target.provider + ":" + target.model;
+function cooldown(target: Target, retryAfter?: string | null) {
+  const parsed = retryAfter && /^\d+$/.test(retryAfter)
+    ? Number(retryAfter)
+    : retryAfter ? Math.ceil((Date.parse(retryAfter) - Date.now()) / 1000) : 60;
+  const seconds = Math.max(60, Number.isFinite(parsed) ? parsed : 60);
+  const key = quotaKey(target);
+  freeCooldowns.set(key, Math.max(freeCooldowns.get(key) ?? 0, Date.now() + seconds * 1000));
+}
+function available(target: Target) {
+  const key = quotaKey(target);
+  const until = freeCooldowns.get(key) ?? 0;
+  if (until > Date.now()) return false;
+  freeCooldowns.delete(key);
+  return true;
+}
 
 class AiError extends Error {
   constructor(
@@ -81,6 +105,54 @@ export function aiConfiguration() {
     model: FREE_MODEL,
   };
 }
+// Retrieve public model inventories on demand. No credential is sent to catalog endpoints.
+export async function aiModelCatalog() {
+  const base = aiConfiguration();
+  if (cachedCatalog && cachedCatalog.expires > Date.now())
+    return { ...base, freeModels: cachedCatalog.models };
+  type Model = { id: string; label: string };
+  const models: Model[] = [{ id: "ovhcloud:" + FREE_MODEL, label: "Llama 3.3 70B · OVHcloud" }];
+  if (base.openRouterConfigured)
+    models.push({ id: "openrouter:openrouter/free", label: "OpenRouter · free router" });
+  const catalogs = await Promise.allSettled([
+    fetch(OVH + "/models", { signal: AbortSignal.timeout(5000), redirect: "manual" }).then((r) =>
+      r.ok ? r.json() : null,
+    ),
+    base.openRouterConfigured
+      ? fetch(OR + "/models", { signal: AbortSignal.timeout(5000), redirect: "manual" }).then(
+          (r) => (r.ok ? r.json() : null),
+        )
+      : Promise.resolve(null),
+  ]);
+  for (const [i, item] of catalogs.entries()) {
+    if (item.status !== "fulfilled" || !item.value || !Array.isArray(item.value.data)) continue;
+    for (const record of item.value.data) {
+      if (typeof record?.id !== "string" || !/^[a-zA-Z0-9._:/-]{1,200}$/.test(record.id)) continue;
+      if (
+        i === 1 &&
+        (!record.id.endsWith(":free") ||
+          Number(record.pricing?.prompt) !== 0 ||
+          Number(record.pricing?.completion) !== 0)
+      )
+        continue;
+      if (
+        i === 0 &&
+        /embed|whisper|image|tts|rerank|diffusion|guard|summari[sz]e|translate|bge-|speech|audio/i.test(
+          record.id,
+        )
+      )
+        continue;
+      const id = (i === 0 ? "ovhcloud:" : "openrouter:") + record.id;
+      if (!models.some((m) => m.id === id))
+        models.push({ id, label: record.id + " · " + (i === 0 ? "OVHcloud" : "OpenRouter") });
+    }
+  }
+  const freeModels = models.slice(0, 60);
+  // Cache only successful inventories, not a transient failed lookup.
+  if (catalogs.some(c => c.status === "fulfilled" && Array.isArray(c.value?.data)))
+    cachedCatalog = { expires: Date.now() + 5 * 60_000, models: freeModels };
+  return { ...base, freeModels };
+}
 type Target = {
   provider: string;
   model: string;
@@ -88,11 +160,47 @@ type Target = {
   key?: string | undefined;
   dialect: "chat" | "gemini" | "anthropic";
   free: boolean;
+  reasoningEffort?: AiSettings["reasoningEffort"];
 };
+function freeTarget(id: string): Target | undefined {
+  const [provider, ...rest] = id.split(":");
+  const model = rest.join(":");
+  if (!/^[a-zA-Z0-9._:/-]{1,200}$/.test(model)) return undefined;
+  if (provider === "ovhcloud")
+    return { provider, model, url: OVH + "/chat/completions", dialect: "chat", free: true };
+  const key = process.env["OPENROUTER_API_KEY"]?.trim();
+  if (provider === "openrouter" && key && (model === "openrouter/free" || model.endsWith(":free")))
+    return { provider, model, key, url: OR + "/chat/completions", dialect: "chat", free: true };
+  return undefined;
+}
+function rankFree(target: Target) {
+  const rank = FREE_PREFERENCE.findIndex(model => model.toLowerCase() === target.model.toLowerCase());
+  if (rank >= 0) return rank;
+  if (target.provider === "openrouter") return 0;
+  const size = Number(target.model.match(/(\d+(?:\.\d+)?)B(?:-|$)/i)?.[1] ?? 0);
+  return 100 - Math.min(99, size / 10);
+}
+async function fallbackTargets(): Promise<Target[]> {
+  const catalog = await aiModelCatalog();
+  const list = [...catalog.freeModels];
+  // A catalog outage must not disable anonymous fallback. These identifiers were
+  // observed in the public catalog; retired entries fail safely and are skipped.
+  if (!catalog.freeModels.some(m => m.id.startsWith("ovhcloud:") && m.id !== "ovhcloud:" + FREE_MODEL))
+    for (const model of FREE_PREFERENCE.slice(1))
+      if (!list.some(m => m.id === "ovhcloud:" + model))
+        list.push({ id: "ovhcloud:" + model, label: model });
+  return list.map(m => freeTarget(m.id)).filter((t): t is Target => Boolean(t))
+    .sort((a, b) => rankFree(a) - rankFree(b) || a.model.localeCompare(b.model));
+}
 function targets(settings: AiSettings, key?: string): Target[] {
   if (settings.mode === "free") {
     // Personal credentials and model names are deliberately ignored in this mode.
     const routerKey = process.env["OPENROUTER_API_KEY"]?.trim();
+    if (settings.freeModel) {
+      const preferred = freeTarget(settings.freeModel);
+      if (!preferred) throw new AiError("model", "Modelo gratuito não disponível nesta configuração.");
+      return [preferred];
+    }
     return [
       ...(routerKey
         ? [
@@ -150,6 +258,9 @@ function targets(settings: AiSettings, key?: string): Target[] {
       key: key.trim(),
       free: false,
       ...providers[settings.provider],
+      ...(settings.provider === "openai" && /^gpt-5(?:[.-]|$)/.test(model)
+        ? { reasoningEffort: settings.reasoningEffort }
+        : {}),
     },
   ];
 }
@@ -188,7 +299,10 @@ function request(target: Target, system: string, prompt: string, schema?: Record
             json_schema: { name: "scientific_hypothesis", strict: true, schema },
           }
         : { type: "json_object" },
-      ...(target.provider === "openai" ? { max_completion_tokens: 8192 } : { max_tokens: 8192 }),
+      ...(target.provider === "openai"
+        ? { max_completion_tokens: target.reasoningEffort ? 24576 : 8192 }
+        : { max_tokens: 8192 }),
+      ...(target.reasoningEffort ? { reasoning_effort: target.reasoningEffort } : {}),
       ...(target.provider === "openrouter" && target.free
         ? { provider: { max_price: { prompt: 0, completion: 0 }, require_parameters: true } }
         : {}),
@@ -210,7 +324,7 @@ function httpError(status: number): AiError {
   if (status === 429)
     return new AiError(
       "quota",
-      "O limite de uso do modelo foi atingido. Aguarde antes de tentar novamente ou use uma chave pessoal.",
+      "O limite de uso do modelo foi atingido.",
       true,
     );
   if (status === 404)
@@ -262,8 +376,6 @@ async function readPayload(response: Response): Promise<any> {
       if (data.trim() === "[DONE]") break;
       const chunk = JSON.parse(data);
       if (chunk.error) {
-        if (Number(chunk.error.code) === 429)
-          freeNotBefore = Math.max(freeNotBefore, Date.now() + 60000);
         throw httpError(Number(chunk.error.code) || 502);
       }
       if (chunk.model) model = chunk.model;
@@ -337,21 +449,38 @@ async function executeAiJson(
   raw?: AiSettings,
   apiKey?: string,
   schema?: Record<string, unknown>,
+  validate?: (data: unknown) => unknown,
+  budgetMs = FREE_BUDGET_MS,
 ): Promise<{ data: unknown; provenance: AiProvenance }> {
   const settings = AiSettingsSchema.parse(raw ?? {});
   const pool = targets(settings, apiKey);
-  if (settings.mode === "free" && Date.now() < freeNotBefore)
-    throw new Error(
-      `O provedor gratuito atingiu o limite compartilhado. Aguarde ${Math.ceil((freeNotBefore - Date.now()) / 1000)} segundos e tente novamente. Sua conexão foi mantida.`,
-    );
+  const free = settings.mode === "free";
+  const deadline = Date.now() + budgetMs;
   const attempts: AiAttempt[] = [];
+  const tried = new Set<string>();
+  let expanded = false;
   let last: AiError = new AiError("unavailable", "Nenhum modelo disponível.");
-  for (let i = 0; i < Math.min(2, pool.length === 1 ? 2 : pool.length); i++) {
-    const target = pool[Math.min(i, pool.length - 1)]!;
+  const maxAttempts = free ? FREE_ATTEMPTS : 2;
+  for (let i = 0; i < maxAttempts && Date.now() < deadline; i++) {
+    let target: Target | undefined;
+    if (free) {
+      target = pool.find(t => available(t) && !tried.has(t.provider + ":" + t.model));
+      if (!target && !expanded) {
+        expanded = true;
+        const alternatives = await fallbackTargets().catch(() => []);
+        for (const t of alternatives)
+          if (!pool.some(p => p.provider === t.provider && p.model === t.model)) pool.push(t);
+        target = pool.find(t => available(t) && !tried.has(t.provider + ":" + t.model));
+      }
+      if (!target || Date.now() >= deadline) break;
+      tried.add(target.provider + ":" + target.model);
+    } else {
+      target = pool[0]!;
+    }
     const start = Date.now();
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), target.free ? 180000 : 120000);
+      const timer = setTimeout(() => controller.abort(), target.free ? Math.max(1, Math.min(65_000, Math.max(1, (budgetMs > 80_000 ? budgetMs * 0.52 : budgetMs * 0.60)), deadline - Date.now())) : Math.max(1, Math.min(120_000, deadline - Date.now())));
       let payload: any;
       try {
         const response = await fetch(target.url, {
@@ -370,25 +499,23 @@ async function executeAiJson(
         }
         if (!response.ok) {
           await response.body?.cancel();
-          if (target.free && response.status === 429) {
-            const value = response.headers.get("retry-after");
-            const seconds =
-              value && /^\d+$/.test(value)
-                ? Number(value)
-                : value
-                  ? Math.ceil((Date.parse(value) - Date.now()) / 1000)
-                  : 60;
-            freeNotBefore =
-              Date.now() +
-              Math.min(3600, Math.max(60, Number.isFinite(seconds) ? seconds : 60)) * 1000;
-          }
+          if (target.free && response.status === 429)
+            cooldown(target, response.headers.get("retry-after"));
           throw httpError(response.status);
         }
         payload = await readPayload(response);
+        // Some compatible APIs return JSON errors with HTTP 200.
+        if (payload?.error) throw httpError(Number(payload.error.code ?? payload.error.status) || 502);
       } finally {
         clearTimeout(timer);
       }
-      const data = extract(payload, target);
+      let data = extract(payload, target);
+      if (validate) {
+        try { data = validate(data); }
+        catch (error) {
+          throw new AiError("scientific_validation", error instanceof Error ? error.message : "Resposta científica inválida.");
+        }
+      }
       // OpenRouter's router reports the actual serving model, rather than its routing alias.
       const model =
         typeof payload.model === "string" && /^[\w.\/:\-]{1,200}$/.test(payload.model)
@@ -435,13 +562,26 @@ async function executeAiJson(
         code: last.code,
         elapsedMs: Date.now() - start,
       });
-      if (target.free && (last.code === "quota" || last.code === "timeout")) break;
-      if (target.free && !last.retryable && pool.length === 1) break;
-      if (!target.free && (!last.retryable || last.code === "timeout" || last.code === "quota"))
-        break;
-      if (i === 0 && pool.length === 1)
-        await new Promise((r) => setTimeout(r, 750 + Math.random() * 500));
+      if (target.free) {
+        if (last.code === "quota" && available(target)) cooldown(target);
+        // Switch only between documented independent scopes; a shared OpenRouter quota
+        // blocks all its models. Keep the same evidence and never select a paid model.
+        if (["credentials", "credits"].includes(last.code) && target.provider === "openrouter")
+          cooldown(target);
+        continue;
+      }
+      if (!last.retryable || last.code === "timeout" || last.code === "quota") break;
+      if (i === 0) await new Promise((r) => setTimeout(r, 750 + Math.random() * 500));
     }
+  }
+  if (free) {
+    const attempted = attempts.map(t => t.model + " (" + t.outcome + ")").join(", ");
+    const next = pool.filter(t => !available(t)).map(t => freeCooldowns.get(quotaKey(t)) ?? 0);
+    const wait = next.length ? Math.max(1, Math.ceil((Math.min(...next) - Date.now()) / 1000)) : 0;
+    throw new Error("Nenhum modelo gratuito conseguiu concluir a resposta nesta solicitação. " +
+      (attempted ? last.message + " Tentativas: " + attempted + ". " : "") +
+      (wait ? "Aguarde " + wait + " segundos para a primeira cota disponível. " : "Tente novamente em instantes. ") +
+      "Nenhum modelo pago foi acionado. Sua seleção foi mantida.");
   }
   throw new Error(`${last.message} [${attempts.at(-1)?.provider ?? "api"}: ${last.code}]`);
 }
@@ -452,16 +592,9 @@ export async function askAiJson(
   raw?: AiSettings,
   apiKey?: string,
   schema?: Record<string, unknown>,
+  validate?: (data: unknown) => unknown,
+  budgetMs = FREE_BUDGET_MS,
 ): Promise<{ data: unknown; provenance: AiProvenance }> {
-  const settings = AiSettingsSchema.parse(raw ?? {});
-  if (settings.mode !== "free") return executeAiJson(system, prompt, settings, apiKey, schema);
-  const id = JSON.stringify([system, prompt, schema]);
-  const existing = freeRequests.get(id);
-  if (existing) return existing;
-  const pending = executeAiJson(system, prompt, settings, undefined, schema).finally(() => {
-    freeRequests.delete(id);
-  });
-  // Bound stored dossiers; coalescing is best-effort across Worker isolates.
-  if (freeRequests.size < 8) freeRequests.set(id, pending);
-  return pending;
+  // Fetch and validate within the current request; never await cross-request I/O.
+  return executeAiJson(system, prompt, raw, apiKey, schema, validate, budgetMs);
 }

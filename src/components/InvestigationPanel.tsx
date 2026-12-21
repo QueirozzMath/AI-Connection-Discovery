@@ -1,9 +1,11 @@
+import { EvidenceSourceNote } from "./EvidenceSourceNote";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "./ui/button";
 import { runInvestigation } from "../lib/investigation/investigation.functions";
 import { MODES, type Mode, type Plan, type Result } from "../lib/investigation/core";
 import type { EnginePlanRef } from "../lib/investigation/engine-types";
+import type { DecadePathRef } from "../lib/investigation/decade-discovery.server";
 import type { AiSettings } from "../lib/ai-settings";
 
 type Props = {
@@ -15,7 +17,9 @@ type Props = {
   ai: AiSettings;
   apiKey: string | undefined;
   ready: boolean;
+  live?: boolean;
   enginePlan?: EnginePlanRef | undefined;
+  decadePlan?: DecadePathRef | undefined;
 };
 const storageKey = "acd-experimental-investigation-v1";
 function readResult(key: string): Result | null {
@@ -38,10 +42,15 @@ export function InvestigationPanel(p: Props) {
     p.c,
     p.cutoff,
     p.language,
+    ...(p.live ? ["ncbi", p.plans] : []),
     ...(p.enginePlan ? [p.enginePlan] : []),
+    ...(p.decadePlan ? [p.decadePlan] : []),
   ]);
   const [result, setResult] = useState<Result | null>(() => readResult(key));
-  const [mode, setMode] = useState<Mode>(result?.mode ?? "graph-adaptive");
+  const [mode, setMode] = useState<Mode>(
+    result?.mode ?? (p.live && !p.plans.length ? "text-adaptive" : "graph-adaptive"),
+  );
+  const [copied,setCopied]=useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const run = useServerFn(runInvestigation);
@@ -54,8 +63,10 @@ export function InvestigationPanel(p: Props) {
           a: p.a,
           c: p.c,
           cutoff: p.cutoff,
+          ...(p.live ? { live: true } : {}),
           plans: p.enginePlan ? [] : p.plans,
           ...(p.enginePlan ? { enginePlan: p.enginePlan } : {}),
+          ...(p.decadePlan ? { decadePlan: p.decadePlan } : {}),
           language: p.language,
           mode,
           ai: p.ai,
@@ -112,10 +123,13 @@ export function InvestigationPanel(p: Props) {
       </h3>
       <p className="text-sm text-muted-foreground">
         {tr(
-          "Compara explicações concorrentes com evidências anteriores ao corte. Até 6 consultas de literatura e 5 etapas de IA por execução (tentativas do provedor podem variar). Não valida causalidade ou eficácia clínica.",
-          "Compares competing explanations with pre-cutoff evidence. Up to 6 literature queries and 5 AI stages per run (provider attempts may vary). Does not validate causality or clinical efficacy.",
+          "Compara explicações concorrentes com as evidências do recorte. Até 6 consultas de literatura e 5 etapas de IA por execução (tentativas do provedor podem variar).",
+          "Compares competing explanations using evidence from the selected period. Up to 6 literature queries and 5 AI stages per run (provider attempts may vary).",
         )}
       </p>
+      {p.decadePlan && <p className="text-xs text-muted-foreground">
+        {tr("Evidências do período", "Evidence from the period")} · {p.decadePlan.start || 1800}–{p.cutoff}
+      </p>}
       {p.enginePlan && (
         <p className="text-xs text-muted-foreground">
           {tr("Corpus conectado · revisão", "Connected corpus · revision")}{" "}
@@ -134,7 +148,7 @@ export function InvestigationPanel(p: Props) {
             disabled={busy}
             onChange={(e) => setMode(e.target.value as Mode)}
           >
-            {MODES.map((m) => (
+            {MODES.filter((m) => !p.live || p.plans.length || m.startsWith("text")).map((m) => (
               <option key={m} value={m}>
                 {title[m]}
               </option>
@@ -144,7 +158,7 @@ export function InvestigationPanel(p: Props) {
         <Button
           onClick={() => void start()}
           disabled={
-            busy || !p.ready || !p.a || !p.c || (mode.startsWith("graph") && !p.plans.length)
+            busy || !p.ready || !p.a || !p.c || (mode.startsWith("graph") && !p.plans.length && !p.decadePlan)
           }
         >
           {busy
@@ -157,7 +171,18 @@ export function InvestigationPanel(p: Props) {
           </Button>
         )}
       </div>
-      {mode.startsWith("graph") && !p.plans.length && (
+      <details className="rounded border border-border p-3 text-sm">
+        <summary className="cursor-pointer font-medium">{tr("Usar minha assinatura ChatGPT (manual)","Use my ChatGPT subscription (manual)")}</summary>
+        <p className="mt-2 text-xs text-muted-foreground">{tr("Copie a tarefa e abra o ChatGPT. Selecione o modelo e o esforço na própria conta. O resultado externo não é validado nem importado automaticamente.","Copy the task and open ChatGPT. Select model and effort in your account. The external result is not automatically validated or imported.")}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={async()=>{
+            const prompt=tr("Investigue uma hipótese científica para","Investigate a scientific hypothesis for")+" "+p.a+" ↔ "+p.c+" · "+(p.decadePlan?.start||1800)+"–"+p.cutoff+". "+tr("Use apenas literatura publicada no intervalo; verifique PMIDs e resumos. Exija dois PMIDs distintos em cada braço de uma ponte A–B–C; diferencie observação, extrapolação e especulação. Proponha mecanismo concorrente, hipótese nula, experiência com controles e falsificador. Declare evidência insuficiente quando necessário e nunca invente citações.","Use only literature published within this period; verify PMIDs and abstracts. Require two distinct PMIDs per arm of an A–B–C bridge; separate observations, extrapolations and speculation. Propose competing mechanisms, a null explanation, controlled experiment and falsifier. Declare insufficient evidence when appropriate and never invent citations.")+(p.decadePlan?" MeSH: "+p.decadePlan.path.join(" → "):"")+(result?"\n\n"+JSON.stringify({papers:result.papers,receipts:result.receipts},null,2):"");
+            try{await navigator.clipboard.writeText(prompt);setCopied(true)}catch{setCopied(false)}
+          }}>{copied?tr("Tarefa copiada","Task copied"):tr("Copiar tarefa científica","Copy research task")}</Button>
+          <a href="https://chatgpt.com/" target="_blank" rel="noreferrer" className="inline-flex items-center rounded-md border border-border px-3 py-1 text-xs font-medium text-primary">{tr("Abrir ChatGPT","Open ChatGPT")}</a>
+        </div>
+      </details>
+      {mode.startsWith("graph") && !p.plans.length && !p.decadePlan && (
         <p className="text-sm text-muted-foreground">
           {tr(
             "Não há caminho local elegível. Escolha a condição textual ou outro par.",
@@ -196,6 +221,7 @@ export function InvestigationPanel(p: Props) {
               </div>
             ))}
           </div>
+          <EvidenceSourceNote sources={result.evidenceSources} />
           {result.candidates.map((c) => {
             const review = result.reviews.find((r) => r.candidate === c.id);
             return (
@@ -244,6 +270,17 @@ export function InvestigationPanel(p: Props) {
               </article>
             );
           })}
+          {!!result.dialogue?.length && (
+            <details className="rounded border p-3 text-sm" open>
+              <summary className="cursor-pointer font-medium">{tr("Conversa entre agentes", "Agent conversation")}</summary>
+              <p className="my-2 text-xs text-muted-foreground">{tr("Mensagens científicas validadas de cada etapa; não são experimentos executados.", "Validated scientific messages from each stage; not executed experiments.")}</p>
+              {result.dialogue.map((m, i) => <div key={i} className="mt-3 rounded border p-3">
+                <div className="font-medium">{m.stage === "generate" ? tr("Formulação", "Formulation") : m.stage === "falsify" ? tr("Revisão crítica", "Critical review") : tr("Análise de evidências", "Evidence analysis")}</div>
+                <div className="mb-2 text-xs text-muted-foreground">{m.provider} · {m.model}</div>
+                <p className="whitespace-pre-line">{m.text}</p>
+              </div>)}
+            </details>
+          )}
           <details className="rounded border p-3 text-sm">
             <summary className="cursor-pointer font-medium">
               {tr("Grafo de afirmações, lacunas e evidências", "Claim graph, gaps and evidence")}

@@ -84,6 +84,20 @@ export function ScienceMap3D({
             .sort((a, b) => b[2] - a[2]),
     [selected, visibleEdges],
   );
+  // Draw each category and weight band once, not one canvas stroke per connection.
+  const focusBatches = useMemo(() => {
+    const batches = new Map<string, { color: string; width: number; edges: typeof focusEdges }>();
+    for (const edge of focusEdges) {
+      const [a, b, weight] = edge;
+      const color = catColor(graph.nodes[a === selected ? b : a]!.cat);
+      const width = graph.meta?.source === "PubMed" ? Math.round((0.8 + Math.log10(1 + weight)) * 2) / 2 : 1.4;
+      const key = color + ":" + width;
+      const batch = batches.get(key) ?? { color, width, edges: [] };
+      batch.edges.push(edge);
+      batches.set(key, batch);
+    }
+    return [...batches.values()];
+  }, [focusEdges, graph, selected]);
   const focusNodes = useMemo(() => new Set(focusEdges.flatMap(([a, b]) => [a, b])), [focusEdges]);
   const order = useMemo(
     () => Int32Array.from({ length: graph.nodes.length }, (_, i) => i),
@@ -111,6 +125,7 @@ export function ScienceMap3D({
     const cp = Math.cos(pitch);
     const sp = Math.sin(pitch);
     const n = graph.nodes.length;
+    const dense = graph.meta.expandedOverview === true;
     if (projRef.current.length !== n * 3) projRef.current = new Float32Array(n * 3);
     const P = projRef.current;
     const f = Math.min(w, h) * 1.15;
@@ -136,10 +151,10 @@ export function ScienceMap3D({
       ctx.beginPath();
       corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
-      ctx.globalAlpha = 0.045;
+      ctx.globalAlpha = dense ? 0.022 : 0.045;
       ctx.fillStyle = catColor(layer.id);
       ctx.fill();
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = dense ? 0.28 : 0.22;
       ctx.strokeStyle = catColor(layer.id);
       ctx.lineWidth = 0.7;
       ctx.stroke();
@@ -158,7 +173,7 @@ export function ScienceMap3D({
     }
 
     if (showEdges) {
-      const limit = Math.min(visibleEdges.length, selected == null ? 4500 : 1000);
+      const limit = dense ? visibleEdges.length : Math.min(visibleEdges.length, selected == null ? 4500 : 1000);
       ctx.strokeStyle =
         theme === "light"
           ? selected == null
@@ -167,40 +182,49 @@ export function ScienceMap3D({
           : selected == null
             ? "rgba(140,190,235,0.13)"
             : "rgba(140,190,235,0.03)";
-      ctx.lineWidth = 0.5;
+      ctx.lineWidth = dense ? 0.38 : graph.meta?.source === "PubMed" ? 1 : 0.5;
+      if (dense) ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.07)" : "rgba(140,190,235,0.055)";
+      else if (graph.meta?.source === "PubMed") ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.35)" : "rgba(140,190,235,0.32)";
       ctx.beginPath();
       for (let e = 0; e < limit; e++) {
         const [a, b] = visibleEdges[e]!;
         if (matches && (!matches.has(a) || !matches.has(b))) continue;
         if (P[a * 3 + 2]! <= 1 || P[b * 3 + 2]! <= 1) continue;
-        ctx.moveTo(P[a * 3]!, P[a * 3 + 1]!);
-        ctx.lineTo(P[b * 3]!, P[b * 3 + 1]!);
+        const ax = P[a * 3]!, ay = P[a * 3 + 1]!, bx = P[b * 3]!, by = P[b * 3 + 1]!;
+        if ((ax < 0 && bx < 0) || (ax > w && bx > w) ||
+            (ay < 0 && by < 0) || (ay > h && by > h)) continue;
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
       }
       ctx.stroke();
     }
 
     if (selected != null && (!matches || matches.has(selected))) {
-      ctx.lineWidth = 1.4;
-      for (const [a, b] of focusEdges) {
-        if (P[a * 3 + 2]! <= 1 || P[b * 3 + 2]! <= 1) continue;
-        const neighbor = a === selected ? b : a;
-        ctx.strokeStyle = catColor(graph.nodes[neighbor]!.cat);
-        ctx.globalAlpha = 0.7;
+      ctx.globalAlpha = 0.7;
+      for (const batch of focusBatches) {
+        ctx.lineWidth = batch.width;
+        ctx.strokeStyle = batch.color;
         ctx.beginPath();
+        for (const [a, b] of batch.edges) {
+        if (P[a * 3 + 2]! <= 1 || P[b * 3 + 2]! <= 1) continue;
         ctx.moveTo(P[a * 3]!, P[a * 3 + 1]!);
         ctx.lineTo(P[b * 3]!, P[b * 3 + 1]!);
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }
-    order.sort((a, b) => P[b * 3 + 2]! - P[a * 3 + 2]!);
+    if (!dense) order.sort((a, b) => P[b * 3 + 2]! - P[a * 3 + 2]!);
     for (const i of order) {
       if (matches && !showUnselected && !matches.has(i)) continue;
       const z = P[i * 3 + 2]!;
-      if (z <= 1) continue;
+      const x = P[i * 3]!, y = P[i * 3 + 1]!;
+      if (z <= 1 || x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
       const nd = graph.nodes[i]!;
       const depth = Math.max(0.15, Math.min(1, 420 / z));
-      const r = Math.max(0.9, Math.min(9, 1 + Math.log1p(nd.pubs) * 0.65) * depth);
+      const r = dense
+        ? Math.max(0.45, Math.min(2.35, (0.50 + Math.log1p(nd.pubs) * 0.13) * depth))
+        : Math.max(0.9, Math.min(9, 1 + Math.log1p(nd.pubs) * 0.65) * depth);
       let alpha = 0.35 + 0.6 * depth;
       if (matches) alpha = matches.has(i) ? 1 : 0.05;
       if (seeds?.has(i) && (!matches || matches.has(i))) alpha = 1;
@@ -216,9 +240,9 @@ export function ScienceMap3D({
       }
       if (colorMode === "growth" && (nd.growthAvailable === false || !Number.isFinite(nd.growth)))
         color = "#9aa4b8";
-      ctx.fillStyle = color;
+      ctx.fillStyle = dense && !nd.pubs ? "#8a95a6" : color;
       ctx.beginPath();
-      ctx.arc(P[i * 3]!, P[i * 3 + 1]!, seeds?.has(i) ? r + 2 : r, 0, Math.PI * 2);
+      ctx.arc(x, y, seeds?.has(i) ? r + 2 : r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -301,7 +325,7 @@ export function ScienceMap3D({
     graph,
     layers,
     layerVisibility,
-    focusEdges,
+    focusBatches,
     focusNodes,
     order,
     visibleEdges,
@@ -357,7 +381,7 @@ export function ScienceMap3D({
     }
     if (command.action === "fit" || command.action === "reset") {
       if (command.action === "reset") Object.assign(camRef.current, { yaw: 0.25, pitch: 0.18 });
-      fitView(command.action === "reset");
+      fitView();
       return;
     }
     camRef.current.dist = Math.min(
@@ -483,7 +507,8 @@ export function ScienceMap3D({
         publishHover(null);
       }}
     >
-      <canvas ref={canvasRef} className="h-full w-full" />
+      <canvas ref={canvasRef} className="h-full w-full"
+        aria-label={_uiLanguage === "en" ? `3D map · ${graph.nodes.length} descriptors` : `Mapa 3D · ${graph.nodes.length} descritores`} />
       <Localized
         value={
           !onHover &&

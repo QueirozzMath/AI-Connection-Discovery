@@ -24,6 +24,7 @@ interface Props {
   command?: MapCommand;
   tool?: MapTool;
   onHover?: (node: number | null) => void;
+  nodeCountLabel?: (node: number) => string;
   graph: ScienceGraph;
   layout: "force" | "hierarchy";
   highlight?: MapHighlight | null;
@@ -43,6 +44,7 @@ export function ScienceMap({
   command,
   tool = "navigate",
   onHover,
+  nodeCountLabel,
   graph,
   layout,
   highlight,
@@ -61,6 +63,7 @@ export function ScienceMap({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<View>({ scale: 3, tx: 0, ty: 0 });
+  const fittedScale = useRef(3);
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
 
   const lastHover = useRef<number | null>(null);
@@ -91,6 +94,20 @@ export function ScienceMap({
       selected == null ? [] : visibleEdges.filter(([a, b]) => a === selected || b === selected),
     [selected, visibleEdges],
   );
+  // Draw each category and weight band once, not one canvas stroke per connection.
+  const focusBatches = useMemo(() => {
+    const batches = new Map<string, { color: string; width: number; edges: typeof focusEdges }>();
+    for (const edge of focusEdges) {
+      const [a, b, weight] = edge;
+      const color = catColor(graph.nodes[a === selected ? b : a]!.cat);
+      const width = graph.meta?.source === "PubMed" ? Math.round((0.8 + Math.log10(1 + weight)) * 2) / 2 : 1.4;
+      const key = color + ":" + width;
+      const batch = batches.get(key) ?? { color, width, edges: [] };
+      batch.edges.push(edge);
+      batches.set(key, batch);
+    }
+    return [...batches.values()];
+  }, [focusEdges, graph, selected]);
   const focusNodes = useMemo(() => new Set(focusEdges.flatMap(([a, b]) => [a, b])), [focusEdges]);
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -109,12 +126,15 @@ export function ScienceMap({
     ctx.clearRect(0, 0, w, h);
 
     const v = viewRef.current;
+    const dense = graph.meta.expandedOverview === true;
     const px = (i: number) => X(i) * v.scale + v.tx + w / 2;
     const py = (i: number) => Y(i) * v.scale + v.ty + h / 2;
 
     if (showEdges) {
-      const limit = Math.min(visibleEdges.length, v.scale > 12 ? 25000 : 15000);
-      ctx.lineWidth = 0.5;
+      const limit = dense
+        ? visibleEdges.length
+        : Math.min(visibleEdges.length, v.scale > 12 ? 25000 : 15000);
+      ctx.lineWidth = dense ? 0.38 : graph.meta?.source === "PubMed" ? 1 : 0.5;
       ctx.strokeStyle =
         theme === "light"
           ? selected == null
@@ -123,26 +143,35 @@ export function ScienceMap({
           : selected == null
             ? "rgba(140,180,220,0.08)"
             : "rgba(140,180,220,0.025)";
+      if (graph.meta?.source === "PubMed")
+        ctx.strokeStyle = theme === "light" ? "rgba(45,75,105,0.35)" : "rgba(140,190,235,0.32)";
       ctx.beginPath();
       for (let e = 0; e < limit; e++) {
         const [a, b] = visibleEdges[e]!;
         if (matches && (!matches.has(a) || !matches.has(b))) continue;
-        ctx.moveTo(px(a), py(a));
-        ctx.lineTo(px(b), py(b));
+        const ax = px(a),
+          ay = py(a),
+          bx = px(b),
+          by = py(b);
+        if ((ax < 0 && bx < 0) || (ax > w && bx > w) || (ay < 0 && by < 0) || (ay > h && by > h))
+          continue;
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
       }
       ctx.stroke();
     }
 
     // Selection reveals every exported one-hop edge, regardless of the background edge limit.
     if (selected != null && (!matches || matches.has(selected))) {
-      ctx.lineWidth = 1.4;
-      for (const [a, b] of focusEdges) {
-        const neighbor = a === selected ? b : a;
-        ctx.strokeStyle = catColor(graph.nodes[neighbor]!.cat);
-        ctx.globalAlpha = 0.7;
+      ctx.globalAlpha = 0.7;
+      for (const batch of focusBatches) {
+        ctx.lineWidth = batch.width;
+        ctx.strokeStyle = batch.color;
         ctx.beginPath();
+        for (const [a, b] of batch.edges) {
         ctx.moveTo(px(a), py(a));
         ctx.lineTo(px(b), py(b));
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -153,10 +182,13 @@ export function ScienceMap({
       const cx = px(i);
       const cy = py(i);
       if (cx < -20 || cy < -20 || cx > w + 20 || cy > h + 20) continue;
-      const r = Math.max(
-        1.1,
-        Math.min(9, 1 + Math.log1p(n.pubs) * 0.65) * 0.7 * Math.min(2.4, v.scale / 3),
-      );
+      const r =
+        dense && graph.nodes.length > 2000
+          ? Math.min(2.35, 0.40 + Math.log1p(n.pubs) * Math.min(1.9, v.scale / 7) * 0.075)
+          : Math.max(
+              1.1,
+              Math.min(9, 1 + Math.log1p(n.pubs) * 0.65) * 0.7 * Math.min(2.4, v.scale / 3),
+            );
 
       let alpha = 0.85;
       let color = catColor(n.cat);
@@ -174,7 +206,8 @@ export function ScienceMap({
       ctx.globalAlpha = alpha;
       if (colorMode === "growth" && (n.growthAvailable === false || !Number.isFinite(n.growth)))
         color = "#9aa4b8";
-      ctx.fillStyle = color;
+      ctx.fillStyle = dense && !n.pubs ? "#8a95a6" : color;
+
       ctx.beginPath();
       ctx.arc(cx, cy, seeds?.has(i) ? r + 2.5 : r, 0, Math.PI * 2);
       ctx.fill();
@@ -242,12 +275,18 @@ export function ScienceMap({
       }
     }
 
-    const labelCount = v.scale > 6 ? 65 : 20;
+    const labelCount =
+      dense && !matches && selected == null && v.scale < fittedScale.current * 1.6
+        ? 0
+        : v.scale > 6
+          ? 65
+          : 20;
     const occupied = new Set<string>();
     ctx.font = "500 11px 'IBM Plex Sans', sans-serif";
     ctx.fillStyle = theme === "light" ? "rgba(23,43,66,0.86)" : "rgba(226,236,250,0.72)";
     let drawn = 0;
     for (let i = 0; i < graph.nodes.length && drawn < labelCount; i++) {
+      if (dense && !matches && selected == null && !graph.nodes[i]!.pubs) continue;
       const cx = px(i);
       const cy = py(i);
       if (cx < 0 || cy < 0 || cx > w || cy > h) continue;
@@ -273,7 +312,7 @@ export function ScienceMap({
     primaryColor,
     graph,
     visibleEdges,
-    focusEdges,
+    focusBatches,
     focusNodes,
     showUnselected,
     showEdges,
@@ -318,6 +357,7 @@ export function ScienceMap({
           ),
         ),
       );
+      fittedScale.current = scale;
       viewRef.current = {
         scale,
         tx: (-(minX + maxX) / 2) * scale,
@@ -326,7 +366,7 @@ export function ScienceMap({
       setHover(null);
       drawRef.current();
     },
-    [graph, matches, X, Y],
+    [graph.nodes, matches, X, Y],
   );
   useEffect(() => {
     fitView();
@@ -340,7 +380,7 @@ export function ScienceMap({
       return;
     }
     if (command.action === "fit" || command.action === "reset") {
-      fitView(command.action === "reset");
+      fitView();
       return;
     }
     const v = viewRef.current;
@@ -493,7 +533,15 @@ export function ScienceMap({
         publishHover(null);
       }}
     >
-      <canvas ref={canvasRef} className="h-full w-full" />
+      <canvas
+        ref={canvasRef}
+        className="h-full w-full"
+        aria-label={
+          _uiLanguage === "en"
+            ? `2D map · ${graph.nodes.length} descriptors`
+            : `Mapa 2D · ${graph.nodes.length} descritores`
+        }
+      />
       <Localized
         value={
           region && (
@@ -541,7 +589,16 @@ export function ScienceMap({
                 <Localized value={graph.nodes[hover.i]!.deg} />
                 <Localized value={" conexões · "} />
                 <Localized value={graph.nodes[hover.i]!.pubs} />
-                <Localized value={" artigos · ramo"} />
+                {nodeCountLabel ? (
+                  <>
+                    {" "}
+                    {nodeCountLabel(hover.i)}
+                    {" · "}
+                    <Localized value={"ramo"} />
+                  </>
+                ) : (
+                  <Localized value={" artigos · ramo"} />
+                )}
                 <Localized value={" "} />
                 <Localized value={graph.nodes[hover.i]!.cat} />
                 <Localized

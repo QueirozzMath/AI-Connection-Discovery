@@ -39,8 +39,12 @@ const { NeuricoPanel } = component("../src/components/NeuricoPanel.tsx", {
   "@/lib/neurico": require("../src/lib/neurico.ts"),
   "./CitationText": { CitationText },
 });
+const { EvidenceSourceNote } = component("../src/components/EvidenceSourceNote.tsx", {
+  "../lib/pmc-evidence.ts": require("../src/lib/pmc-evidence.ts"),
+});
 const { HypothesisReport } = component("../src/components/HypothesisReport.tsx", {
   "./NeuricoPanel": { NeuricoPanel },
+  "./EvidenceSourceNote": { EvidenceSourceNote },
   "@/lib/report-pdf": { downloadReportPdf: () => {} },
   "./CitationText": { CitationText },
   "./ui/badge": { Badge: ({ children }) => React.createElement("span", null, children) },
@@ -59,6 +63,10 @@ const fixture = {
   novelty: "alta",
   model: "Modelo de teste",
   cutoff_year: 2018,
+  evidence_sources: [
+    { pmid: "16116447", source: "pmc", pmcid: "PMC123" },
+    { pmid: "16116448", source: "abstract", reason: "unavailable" },
+  ],
   evidence_assessment: {
     status: "ready",
     arms: [
@@ -111,6 +119,11 @@ test("NeuriCo plan is visible without claiming experiments were executed", () =>
   assert.match(html, /NeuriCo · plano de investigação/);
   assert.match(html, /Exportar ideia NeuriCo/);
   assert.match(html, /não foram executados/);
+});
+test("report identifies PMC passages and flags abstract-only evidence", () => {
+  assert.match(html, /Fontes consultadas · PMC 1 · apenas resumo 1/);
+  assert.match(html, /https:\/\/pmc.ncbi.nlm.nih.gov\/articles\/PMC123\//);
+  assert.match(html, /Apenas resumo · sem trechos utilizáveis no PMC/);
 });
 test("inline references and article titles are safe links to the source", () => {
   assert.ok(

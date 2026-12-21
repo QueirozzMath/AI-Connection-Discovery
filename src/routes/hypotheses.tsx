@@ -1,3 +1,4 @@
+import { LiveGraph } from "../components/LiveGraph";
 import {
   researchIntents,
   RESEARCH_INTENTS,
@@ -13,6 +14,7 @@ import { useAgentSession } from "@/components/AgentSessionProvider";
 import { HypothesisReport } from "@/components/HypothesisReport";
 import { InvestigationPanel } from "@/components/InvestigationPanel";
 import { EngineDiscoveryPanel } from "@/components/EngineDiscoveryPanel";
+import { DecadeDiscoveryPanel } from "@/components/DecadeDiscoveryPanel";
 import { CitationText } from "@/components/CitationText";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,8 +54,9 @@ const searchSchema = z.object({
   a: fallback(z.string(), "").default(""),
   c: fallback(z.string(), "").default(""),
   cutoff: fallback(z.number(), 0).default(0),
+  from: fallback(z.number(), 0).default(0),
   b: fallback(z.string(), "").default(""),
-  source: fallback(z.enum(["legacy", "engine"]), "legacy").default("legacy"),
+  source: fallback(z.enum(["legacy", "engine", "pubmed", "decade"]).optional(), undefined),
 });
 
 export const Route = createFileRoute("/hypotheses")({
@@ -99,35 +102,12 @@ const VERDICTS: Record<string, { label: string; className: string }> = {
 
 function HypothesesEntry() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
-  const en = useLanguage().language === "en";
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div
-        className="flex shrink-0 gap-2 border-b border-border p-2"
-        role="group"
-        aria-label={en ? "Discovery source" : "Fonte da descoberta"}
-      >
-        <Button
-          size="sm"
-          variant={search.source === "legacy" ? "default" : "outline"}
-          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "legacy" }) })}
-        >
-          {en ? "Legacy snapshots" : "Recortes legados"}
-        </Button>
-        <Button
-          size="sm"
-          variant={search.source === "engine" ? "default" : "outline"}
-          onClick={() => void navigate({ search: (prev) => ({ ...prev, source: "engine" }) })}
-        >
-          {en ? "Connected corpus" : "Corpus conectado"}
-        </Button>
-      </div>
-      <div className="min-h-0 flex-1">
-        {search.source === "engine" ? <EngineDiscoveryPanel /> : <HypothesesPage />}
-      </div>
+  const legacy = search.source !== "decade" && search.source !== "engine";
+  return <div className="flex h-full min-h-0 flex-col">
+    <div className="min-h-0 flex-1">
+      {search.source === "engine" ? <EngineDiscoveryPanel /> : legacy ? <HypothesesPage /> : <DecadeDiscoveryPanel key={JSON.stringify(search)} initial={search} />}
     </div>
-  );
+  </div>;
 }
 
 function HypothesesPage() {
@@ -515,6 +495,11 @@ function HypothesesPage() {
             value={": cada agente vê apenas artigos reais do PubMed publicados até esse ano. "}
           />
         </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {_uiLanguage === "en"
+            ? "Agents retrieve titles and abstracts from PubMed and consult selected full-text passages from PubMed Central when available. The report records when only abstracts were used."
+            : "Os agentes recuperam títulos e resumos no PubMed e consultam trechos do texto integral no PubMed Central quando disponíveis. O relatório sinaliza as fontes avaliadas apenas pelo resumo."}
+        </p>
         <Select
           value={String(cutoff)}
           onValueChange={(value) =>
@@ -672,18 +657,6 @@ function HypothesesPage() {
 
       <div className="min-h-0 flex-1 overflow-auto p-6">
         <div className="mx-auto max-w-3xl space-y-5">
-          <details className="panel p-4">
-            <summary className="cursor-pointer text-sm font-medium">
-              <Localized value={" Como as hipóteses são avaliadas "} />
-            </summary>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              <Localized
-                value={
-                  " Verificamos as ligações da ponte na literatura anterior ao corte. O mínimo experimental é de dois artigos distintos com resumo utilizável por ligação e diversidade de referências entre ligações. Isso mede disponibilidade bibliográfica, não causalidade, independência dos estudos nem validade do mecanismo. O agente distingue fatos, extrapolações e contradições e pode rejeitar a proposta. "
-                }
-              />
-            </p>
-          </details>
           <section className="panel p-5">
             <div className="flex flex-wrap items-center gap-2">
               <Localized

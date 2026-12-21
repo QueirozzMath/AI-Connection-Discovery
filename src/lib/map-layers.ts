@@ -3,11 +3,8 @@ import type { ScienceGraph } from "./science-data";
 /** Stable category planes. Their ordinal height is categorical, never a ranking. */
 export function categoryLayers(graph: ScienceGraph) {
   const ids = [...new Set(graph.nodes.map((node) => node.cat))].sort();
-  const span = Math.max(
-    30,
-    ...graph.nodes.map((node) => Math.max(Math.abs(node.x), Math.abs(node.y))),
-  );
-  const gap = Math.max(18, span * 0.35);
+  const span = graph.nodes.reduce((max, node) => Math.max(max, Math.abs(node.x), Math.abs(node.y)), 30);
+  const gap = Math.max(18, span * (graph.meta.expandedOverview ? 0.26 : 0.35));
   const heights = new Map(ids.map((id, i) => [id, (i - (ids.length - 1) / 2) * gap]));
   return {
     graph: { ...graph, nodes: graph.nodes.map((node) => ({ ...node, z: heights.get(node.cat)! })) },

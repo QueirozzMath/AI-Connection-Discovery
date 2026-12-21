@@ -14,7 +14,11 @@ O projeto se inspira na descoberta baseada em literatura desconexa e no modelo A
 
 Na aba **Agentes**, escolha o corte e o objetivo da pesquisa. O filtro oferece investigação de doença, mecanismo, aplicação de técnica, transferência entre áreas, reposicionamento e exploração aberta. Um descritor de doença junto a uma substância mapeada a um uso terapêutico no MeSH permite investigar reposicionamento. Uma indicação aprovada prévia e a plausibilidade para outra doença precisam ser conferidas nas fontes. A classificação usa a edição 2026 do vocabulário, inclusive ao explorar cortes históricos.
 
-O seletor de pontes exige suporte em ambos os braços e descarta intermediários acima do percentil 90 de grau do grafo do corte. A lista pré-calculada reserva candidatos para os objetivos disponíveis e limita a seis os pares que repetem a mesma ponte principal. O agente registra, por ligação, uma observação, sua limitação e um trecho do resumo. O servidor confere o trecho e o PMID. A opção **Exportar PDF** baixa um documento A4 paginado, com fonte incorporada, referências clicáveis, plano NeuriCo e veredito posterior, quando disponível.
+O seletor de pontes exige suporte em ambos os braços e descarta intermediários acima do percentil 90 de grau do grafo do corte. A lista pré-calculada reserva candidatos para os objetivos disponíveis e limita a seis os pares que repetem a mesma ponte principal. Para os artigos recuperados, o agente consulta até seis textos integrais no PubMed Central por execução. O servidor extrai trechos para a análise em memória e verifica as citações contra o material fornecido. O relatório identifica os PMIDs analisados apenas pelo resumo e o motivo. A opção **Exportar PDF** baixa um documento A4 paginado, com fonte incorporada, referências clicáveis, plano NeuriCo e veredito posterior, quando disponível.
+
+A visão geral inclui os 31.110 descritores MeSH 2026. Cada década exibe todos os descritores indexados naquela janela. A rede 2D usa uma projeção DrL compartilhada entre os períodos, com pesos derivados das coocorrências e da hierarquia MeSH. A vista 3D usa as mesmas coordenadas em camadas. Gere as posições com `python scripts/atlas-layout.py public/data` em um ambiente com `igraph` e `numpy`.
+
+O mapa carrega frequências e uma seleção de arestas para cada período. Ao selecionar um descritor, a plataforma baixa um bloco comprimido com a vizinhança completa e disponibiliza todas as conexões em uma lista paginada. Em **Agentes → Atlas PubMed · décadas**, a seleção de pontes cruza as vizinhanças completas de A e C e consulta artigos e textos do PMC dentro das datas do período. [Método visual do ETO Map of Science](https://eto.tech/tool-docs/mos/index.html#map-coordinates-1)
 
 **Artigos → PubMed completo** consulta o índice remoto do NCBI por termo e período. Os visitantes podem pesquisar fora da amostra de 105.051 artigos usada no mapa. O espelho Parquet opcional armazena os metadados de cada lote com ZSTD. As consultas ao índice remoto funcionam independentemente desse espelho.
 
@@ -212,7 +216,7 @@ A classificação terapêutica pode ser reconstruída com `python pipeline/mesh_
 
 Nesta branch, a aba **Agentes** possui um painel experimental separado para comparar recuperação textual e grafos, em regimes fixo e adaptativo. Ele registra evidências com proveniência, mecanismos concorrentes, consultas de contraevidência e uma crítica em etapa distinta. As hipóteses continuam exploratórias; não foram validadas cientificamente.
 
-Consulte a [arquitetura matemática, referências, comandos de execução e protocolo do benchmark](research/investigation/ARCHITECTURE.md). O benchmark usa corpus congelado e um modelo Ollama local, sem depender de chave paga. O fluxo original e o Site publicado não são modificados por esta branch.
+Consulte a [arquitetura matemática, referências, comandos de execução e protocolo do benchmark](research/investigation/ARCHITECTURE.md). O benchmark usa corpus congelado e um modelo Ollama local, sem depender de chave paga. O fluxo padrão publicado é preservado; o motor conectado fica disponível nas rotas opcionais.
 
 
 ## Scientific Knowledge Engine 2.0 — infraestrutura escalável (experimental)
@@ -236,7 +240,7 @@ documenta os resultados e limites da primeira importação real.
 
 A [busca textual e semântica local](pipeline/knowledge_engine/README.md#indexed-search-phase-2)
 usa um índice FTS5/BM25 somente textual, LSA/TF-IDF com vetores int8 em disco e fusão de rankings.
-O índice é versionado por corpus e ano de corte, e a aba **Artigos → Busca indexada** permite
+O índice é versionado por corpus e ano de corte, e a rota opcional **`/articles?source=indexed`** permite
 comparar os três modos sem expor a base inteira ao navegador. O painel de investigação pode usar
 `INVESTIGATION_RETRIEVAL=lexical|hybrid|scan|auto` com o motor configurado. Docker não é obrigatório.
 
@@ -244,7 +248,7 @@ comparar os três modos sem expor a base inteira ao navegador. O painel de inves
 
 ### Phase 3 — descoberta e investigação no corpus conectado
 
-Na aba **Agentes → Corpus conectado**, selecione os conceitos MeSH, ano de corte,
+Na rota opcional **`/hypotheses?source=engine`**, selecione os conceitos MeSH, ano de corte,
 descoberta aberta (A → ?) ou fechada (A → C), e caminhos de 2–4 arestas com
 suporte bibliográfico. Revalidação no servidor na mesma revisão do corpus.
 O agente textual não recebe o caminho; ambos usam mesmo perfil de recuperação,
@@ -268,3 +272,5 @@ Substitua o diretório pelo volume local/SSD de sua escolha. Consulte o
 [guia operacional de escala](pipeline/knowledge_engine/README.md#phase-4--contiguous-annual-baseline-scaling-5m--10m--complete)
 antes da importação e a [roadmap científica](research/ROADMAP.md). O corpus e
 índices não são incluídos no Git.
+
+A validação do atlas mantém a rota padrão `/progress`; a auditoria do motor local está disponível em `/progress?view=engine`.

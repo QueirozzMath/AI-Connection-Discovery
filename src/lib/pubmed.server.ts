@@ -6,30 +6,31 @@ import {
   type PubmedSearchPage,
 } from "./pubmed-search.ts";
 
-let lastRequest = 0;
-let requestQueue = Promise.resolve();
-async function ncbiFetch(url: string) {
-  let release!: () => void;
-  const previous = requestQueue;
-  requestQueue = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await previous;
-  try {
-    const delay = Math.max(0, 350 - (Date.now() - lastRequest));
-    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-    lastRequest = Date.now();
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (response.status === 429 || response.status >= 500) {
-      await response.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, 1100));
-      lastRequest = Date.now();
-      return fetch(url, { signal: AbortSignal.timeout(8000) });
-    }
-    return response;
-  } finally {
-    release();
+// Reserve request start times, never promises owned by another Worker request.
+let nextRequestAt = 0;
+async function reserveNcbi(signal?: AbortSignal, retryAfter = 0) {
+  signal?.throwIfAborted();
+  const now = Date.now();
+  const at = Math.max(now + retryAfter, nextRequestAt);
+  if (at - now > 12000) throw new Error("PubMed está ocupado. Tente novamente em alguns instantes.");
+  nextRequestAt = at + 350;
+  if (at > now) await new Promise<void>((resolve) => setTimeout(resolve, at - now));
+  signal?.throwIfAborted();
+}
+async function ncbiFetch(url: string, signal?: AbortSignal) {
+  const requestSignal = () =>
+    signal ? AbortSignal.any([signal, AbortSignal.timeout(8000)]) : AbortSignal.timeout(8000);
+  await reserveNcbi(signal);
+  const response = await fetch(url, { signal: requestSignal() });
+  if (response.status === 429 || response.status >= 500) {
+    const header = response.headers.get("retry-after");
+    const wait = header && /^\d+$/.test(header) ? Number(header) * 1000 :
+      header ? Date.parse(header) - Date.now() : 1100;
+    await response.body?.cancel();
+    await reserveNcbi(signal, Math.max(1100, Number.isFinite(wait) ? wait : 1100));
+    return fetch(url, { signal: requestSignal() });
   }
+  return response;
 }
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
@@ -48,6 +49,40 @@ function withKey(params: Record<string, string>) {
   if (process.env["NCBI_EMAIL"]) p.set("email", process.env["NCBI_EMAIL"]!);
   if (key) p.set("api_key", key);
   return p.toString();
+}
+
+/** PMC XML is retrieved in the same rate-limited queue as PubMed evidence. */
+export async function fetchPmcArticles(ids: string[], signal: AbortSignal): Promise<string> {
+  if (ids.length === 0 || ids.length > 2 || ids.some((id) => !/^PMC[1-9]\d{0,11}$/.test(id))) {
+    throw new Error("Invalid PMC identifiers");
+  }
+  const response = await ncbiFetch(
+    `${EUTILS}/efetch.fcgi?${withKey({
+      db: "pmc",
+      id: ids.map((id) => id.slice(3)).join(","),
+      retmode: "xml",
+    })}`,
+    signal,
+  );
+  if (!response.ok || !response.body) throw new Error(`PMC efetch failed (${response.status})`);
+  const reader = response.body.getReader();
+  const limit = 3 * 1024 * 1024;
+  const decoder = new TextDecoder();
+  let xml = "";
+  let bytes = 0;
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > limit) throw new Error("PMC XML exceeds response budget");
+      xml += decoder.decode(chunk.value, { stream: true });
+    }
+    return xml + decoder.decode();
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
 export async function esearch(term: string, retmax = 20): Promise<string[]> {
@@ -174,7 +209,7 @@ export async function searchPubmedIndex(input: PubmedSearchInput): Promise<Pubme
       retstart: String(input.offset),
       retmax: String(PUBMED_PAGE_SIZE),
       retmode: "json",
-      sort: "relevance",
+      sort: input.sort ?? "relevance",
     })}`,
   );
   if (!search.ok) throw new Error(`PubMed ESearch HTTP ${search.status}`);
@@ -240,5 +275,62 @@ export async function searchPubmedIndex(input: PubmedSearchInput): Promise<Pubme
       date: item.pubdate || "",
     });
   }
+  if (input.includeMesh) {
+    try {
+      const papers = await efetch(ids);
+      const byId = new Map(papers.map((p) => [p.pmid, p]));
+      page.records = page.records.map((record) => {
+        const paper = byId.get(record.pmid);
+        return paper ? { ...record, mesh: paper.mesh ?? [] } : record;
+      });
+      page.meshStatus = "available";
+    } catch {
+      page.meshStatus = "unavailable";
+    }
+  }
   return page;
+}
+
+/** Counts cover the whole matching set. Only the bounded ID sample is materialized. */
+export async function pubmedCount(term: string, limit = 0) {
+  const response = await ncbiFetch(
+    EUTILS +
+      "/esearch.fcgi?" +
+      withKey({
+        db: "pubmed",
+        term,
+        retmax: String(limit),
+        retmode: "json",
+        sort: "relevance",
+      }),
+  );
+  if (!response.ok) throw new Error("NCBI HTTP " + response.status);
+  const r = (
+    (await response.json()) as {
+      esearchresult?: {
+        count: string;
+        idlist: string[];
+        errorlist?: { phrasesnotfound?: string[]; fieldsnotfound?: string[] };
+        querytranslation: string;
+        warninglist?: { quotedphrasesnotfound?: string[] };
+      };
+    }
+  ).esearchresult;
+  if (
+    !r ||
+    !/^\d+$/.test(r.count) ||
+    !Array.isArray(r.idlist) ||
+    r.errorlist?.fieldsnotfound?.length ||
+    r.warninglist?.quotedphrasesnotfound?.length ||
+    !r.idlist.every((id) => /^\d+$/.test(id)) ||
+    r.idlist.length > limit
+  )
+    throw new Error("Invalid NCBI query or response");
+  return {
+    term,
+    total: Number(r.count),
+    ids: r.idlist,
+    translated: r.querytranslation,
+    at: new Date().toISOString(),
+  };
 }

@@ -1,0 +1,19 @@
+# PubMed sob demanda
+
+Em /hypotheses?source=pubmed use A e C em inglês ou ID MeSH. B é opcional. A e C podem ser pesquisados por texto sem exigir descritores, inclusive quando a amostra não fornece uma ponte. A busca livre usa o índice do NCBI, com paginação sujeita à janela de 10.000 do ESearch. Restrinja as datas para consultar resultados mais profundos.
+
+O total global é uma fotografia compacta. Atualize com Node 24 executando `node scripts/pubmed-coverage.mjs` antes do build. Os filtros globais e períodos não são partições disjuntas. O catálogo remoto muda. Os contadores ao vivo incluem todos os resultados das consultas MeSH exatas sem expansão de descendentes. Os braços exigem resumo e a contagem A–C não. Selecionamos até 30 registros por lado por relevância e verificamos ano, resumo, retratações e correspondência de descritores. As pontes são candidatas, com pelo menos dois PMIDs por braço, sem inferência causal. Os agentes executam novas consultas e podem receber artigos diferentes. A exportação registra consultas, data, contagens, títulos e PMIDs, sem chaves nem resumos.
+
+O servidor retém até 16 resultados de metadados em memória por instância com validade de cinco minutos. Não grava cópias integrais do PubMed. Cada análise sem cache usa três chamadas ESearch e no máximo uma EFetch antes da investigação. As filas por instância não coordenam a quota global entre réplicas. Para volume alto use limitação centralizada e configure NCBI_EMAIL e NCBI_API_KEY apenas no servidor. Os termos pesquisados são enviados ao NCBI. A execução de IA envia evidências ao provedor escolhido. Evite dados pessoais.
+
+Esta modalidade depende da disponibilidade do NCBI. Não substitui o espelho Parquet versionado para reprocessar todas as arestas, treinar embeddings em lote ou reproduzir um corte imutável. Os mapas estáticos, a auditoria de 5M e os resultados do artigo conservam seus escopos originais.
+
+## Mapa virtual em /?dataset=pubmed
+
+O seletor da página inicial mantém as visualizações históricas. Na vista PubMed, o usuário escolhe até 12 termos por vez. Cada nó representa uma consulta ao índice inteiro do NCBI no período escolhido. Cada peso é a contagem de registros que satisfazem ambas as consultas. O modo MeSH usa descritores exatos, sem expansão de descendentes. O modo textual pesquisa título e resumo, incluindo artigos sem MeSH. A ausência de datas remove a restrição temporal. O link para Agentes transfere o par e o limite superior compatível, sem impor a data inicial à investigação.
+
+O servidor usa ESearch com até cinco PMIDs para rastreabilidade por consulta. Uma vista completa de n termos requer n(n+1)/2 contagens, incluindo zeros. Adicionar um termo só consulta o novo nó e os pares novos. Uma resposta pendente ou falha não constitui ausência de coocorrência. O usuário pode retomar as contagens pendentes e exportar o JSON com a expressão, a tradução pelo NCBI e a hora de cada consulta. Os pesos vêm do índice corrente e as requisições não formam uma transação atômica.
+
+Apenas a sugestão de vizinhos amostra até 40 artigos por relevância. A lista não esgota a vizinhança. Aceitar uma sugestão dispara contagens integrais. As posições são ilustrativas e os graus são internos à vista. Não use esse recorte para estimar centralidade global. Para uma análise exaustiva em lote continua necessário materializar um índice externo.
+
+Não há cópia local dos artigos para o mapa. O servidor mantém até 192 contagens em memória por instância, válidas por cinco minutos, e limita operações simultâneas. Réplicas podem compartilhar quota do NCBI. A vista inicial de cinco termos é pré-computada em src/lib/pubmed-map.json e pode ser atualizada por node scripts/pubmed-map.mjs antes da compilação. A interface permite atualizar os dados a qualquer momento. O arquivo usa o vocabulário comprimido que já acompanha a plataforma.

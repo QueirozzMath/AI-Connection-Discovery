@@ -224,7 +224,7 @@ export function scorePair(
   const { mean, std, coef, intercept } = graph.model;
   let z = intercept;
   for (let i = 0; i < f.length; i++) z += ((f[i]! - mean[i]!) / (std[i]! || 1)) * coef[i]!;
-  const prob = 1 / (1 + Math.exp(-z));
+  const prob = coef.length === f.length ? 1 / (1 + Math.exp(-z)) : 0;
 
   const signal = informative
     .slice(0, 3)

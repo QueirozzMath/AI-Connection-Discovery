@@ -55,3 +55,31 @@ test("empty official search requires no second request; upstream faults remain v
   fetch.mock.mockImplementation(async () => Response.json({ esearchresult: { idlist: [] } }));
   await assert.rejects(searchPubmedIndex({ term: "q", offset: 0 }), /Invalid/);
 });
+test("detailed index associates official MeSH only with returned PMIDs", async (t) => {
+  t.mock.method(globalThis, "fetch", async (raw) => {
+    const url = new URL(raw);
+    if (url.pathname.endsWith("esearch.fcgi")) {
+      assert.equal(url.searchParams.get("sort"), "pub_date");
+      return Response.json({ esearchresult: { count: "2", idlist: ["301", "302"] } });
+    }
+    if (url.pathname.endsWith("esummary.fcgi"))
+      return Response.json({
+        result: {
+          uids: ["301", "302"],
+          301: { uid: "301", title: "Article one" },
+          302: { uid: "302", title: "Article two" },
+        },
+      });
+    return new Response(
+      '<PubmedArticleSet><PubmedArticle><PMID>301</PMID><MeshHeading><DescriptorName UI="D000001">Example MeSH</DescriptorName></MeshHeading></PubmedArticle><PubmedArticle><PMID>999</PMID><DescriptorName UI="D000002">Unrequested</DescriptorName></PubmedArticle></PubmedArticleSet>',
+    );
+  });
+  const page = await searchPubmedIndex({
+    term: "q",
+    offset: 0,
+    includeMesh: true,
+    sort: "pub_date",
+  });
+  assert.deepEqual(page.records[0].mesh, [{ id: "D000001", label: "Example MeSH" }]);
+  assert.equal(page.records[1].mesh, undefined);
+});

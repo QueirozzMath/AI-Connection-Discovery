@@ -7,6 +7,7 @@ export function useMapLayout(graph: ScienceGraph) {
   const [positions, setPositions] = useState<Float32Array | undefined>(() => cache.get(graph));
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (graph.meta.expandedOverview) return;
     const cached = cache.get(graph);
     setPositions(cached);
     setFailed(false);
@@ -31,5 +32,5 @@ export function useMapLayout(graph: ScienceGraph) {
     }
     return () => worker?.terminate();
   }, [graph]);
-  return { positions, layoutPending: !positions && !failed, layoutFailed: failed };
+  return { positions, layoutPending: !graph.meta.expandedOverview && !positions && !failed, layoutFailed: failed };
 }

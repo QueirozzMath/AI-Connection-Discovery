@@ -1,121 +1,421 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { EngineProgressPage } from "@/components/EngineProgressPage";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { CheckCircle2, Database, HardDrive, Network, Search, Clock, AlertCircle, ExternalLink } from "lucide-react";
-import status from "@/lib/research-progress.json";
+import { Button } from "@/components/ui/button";
+import { archiveCatalog } from "@/lib/archive-atlas";
+import { auditedPeriods, decadeManifest, loadDecadeGraph } from "@/lib/decade-atlas";
+import { neighborhoodManifest } from "@/lib/mesh-neighborhood";
+import { buildAdjacency, discover } from "@/lib/discovery";
+import { validateTemporalPair } from "@/lib/investigation/decade-discovery.functions";
+import { Database, FlaskConical, Download, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/progress")({
-  head: () => ({ meta: [{ title: "Progresso da pesquisa | AI Connection Discovery" }] }),
-  component: ProgressPage,
+  head: () => ({ meta: [{ title: "Validação científica | AI Connection Discovery" }] }),
+  validateSearch: (search: Record<string, unknown>) => ({ view: search['view'] === "engine" ? "engine" as const : undefined }),
+  component: () => Route.useSearch().view === "engine" ? <EngineProgressPage /> : <ValidationPage />,
+  ssr: false,
 });
-
-type PackagedCorpus = { n_articles: number; corpus_years?: number[] };
-const repo = "https://github.com/QueirozzMath/AI-Connection-Discovery/blob/research/pubmed-scale-5m/research/";
-
-function ProgressPage() {
-  const { language } = useLanguage();
-  const en = language === "en";
-  const tr = (pt: string, english: string) => en ? english : pt;
-  const fmt = (n: number, decimals = 0) => n.toLocaleString(en ? "en-US" : "pt-BR", { maximumFractionDigits: decimals });
-  const gib = (n: number) => fmt(n / 1024 ** 3, 2) + " GiB";
-  const [packaged, setPackaged] = useState<PackagedCorpus | null>(null);
-  const [packageUnavailable, setPackageUnavailable] = useState(false);
-  useEffect(() => {
-    const abort = new AbortController();
-    fetch("/data/index.json", { signal: abort.signal })
-      .then(r => { if (!r.ok) throw Error("index unavailable"); return r.json(); })
-      .then(d => { if (!Number.isSafeInteger(d.n_articles)) throw Error("invalid count"); setPackaged(d); })
-      .catch(() => { if (!abort.signal.aborted) setPackageUnavailable(true); });
-    return () => abort.abort();
-  }, []);
-  const pct = 100 * status.baselineBatches / status.baselineExpected;
-  const metrics = [
-    { label: tr("Registros únicos", "Unique records"), value: fmt(status.records), Icon: Database },
-    { label: tr("Resumos indexados", "Indexed abstracts"), value: fmt(status.eligible), Icon: Search },
-    { label: tr("Vínculos artigo–MeSH", "Article–MeSH links"), value: fmt(status.meshAssociations), Icon: Network },
-    { label: tr("Armazenamento total", "Total storage"), value: gib(status.diskBytes), Icon: HardDrive }
-  ];
-  const tasks = [
-    [tr("Motor DuckDB + Parquet", "DuckDB + Parquet engine"), true],
-    [tr("Índices lexical, semântico e híbrido", "Lexical, semantic and hybrid indices"), true],
-    [tr("1 milhão de registros", "1 million records"), true],
-    [tr("5 milhões de registros · auditoria", "5 million records · audit"), true],
-    [tr("10 milhões de registros", "10 million records"), false],
-    [tr("Baseline integral e atualizações oficiais", "Full baseline and official updates"), false],
-    [tr("Avaliação científica controlada e revisão humana", "Controlled scientific evaluation and human review"), false],
-    [tr("Backend ampliado acessível publicamente", "Publicly accessible expanded backend"), false],
-  ] as const;
+type TestRow = {
+  group: "ranking" | "random";
+  a: string;
+  b: string;
+  c: string;
+  aId: string;
+  bId: string;
+  cId: string;
+  score: number;
+  ab: number | null;
+  bc: number | null;
+  ac: number | null;
+  future: number | null;
+  status: "eligible" | "excluded" | "error";
+};
+type Experiment = {
+  start: number;
+  future: number;
+  seed: number;
+  k: number;
+  revision: string;
+  createdAt: string;
+  rows: TestRow[];
+};
+const periods = auditedPeriods.filter((p) => p.edges > 0);
+function shuffle<T>(items: T[], seed: number) {
+  const a = [...items];
+  let s = seed >>> 0;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
+}
+function ValidationPage() {
+  const en = useLanguage().language === "en",
+    tr = (pt: string, eng: string) => (en ? eng : pt);
+  const fmt = (n: number) => n.toLocaleString(en ? "en-US" : "pt-BR");
+  const [start, setStart] = useState(1990);
+  const [future, setFuture] = useState(2000);
+  const [seed, setSeed] = useState(42);
+  const [k, setK] = useState(5);
+  const [running, setRunning] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [error, setError] = useState("");
+  const [experiment, setExperiment] = useState<Experiment | null>(null);
+  const rows = experiment?.rows ?? [];
+  const run = async () => {
+    setRunning(true);
+    setError("");
+    setExperiment(null);
+    try {
+      const train = periods.find((p) => p.start === start)!;
+      setProgress(tr("Carregando o grafo pré-teste…", "Loading pre-test graph…"));
+      const graph = await loadDecadeGraph(train);
+      const candidates = discover(graph, buildAdjacency(graph), {
+        mode: "global",
+        randomSeed: seed,
+        sampleNodes: 200,
+        limit: 200,
+      });
+      const top = candidates.slice(0, k);
+      const random = shuffle(candidates.slice(k), seed).slice(0, k);
+      const work = [
+        ...top.map((p) => ({ p, group: "ranking" as const })),
+        ...random.map((p) => ({ p, group: "random" as const })),
+      ];
+      if (!work.length)
+        throw Error(
+          tr(
+            "Nenhum candidato com ponte suficiente neste recorte.",
+            "No candidates with sufficient bridge support in this period.",
+          ),
+        );
+      const exp: Experiment = {
+        start,
+        future,
+        seed,
+        k,
+        revision: archiveCatalog.revision,
+        createdAt: new Date().toISOString(),
+        rows: [],
+      };
+      setExperiment({ ...exp, rows: [] });
+      for (const [i, { p, group }] of work.entries()) {
+        setProgress(tr("Verificando par", "Checking pair") + " " + (i + 1) + "/" + work.length);
+        const a = graph.nodes[p.a]!,
+          b = graph.nodes[p.bridges[0]!]!,
+          c = graph.nodes[p.c]!;
+        const row: TestRow = {
+          group,
+          a: a.label,
+          b: b.label,
+          c: c.label,
+          aId: a.id,
+          bId: b.id,
+          cId: c.id,
+          score: p.priority,
+          ab: null,
+          bc: null,
+          ac: null,
+          future: null,
+          status: "error",
+        };
+        try {
+          const checked = await validateTemporalPair({
+            data: { start, future, a: a.id, b: b.id, c: c.id },
+          });
+          Object.assign(row, {
+            ab: checked.ab,
+            bc: checked.bc,
+            ac: checked.ac,
+            future: checked.future,
+            status: checked.eligible ? "eligible" : "excluded",
+          });
+        } catch {
+          /* report failure; never turn an unavailable result into a negative */
+        }
+        exp.rows.push(row);
+        setExperiment({ ...exp, rows: [...exp.rows] });
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : tr("Falha no teste.", "Test failed."));
+    } finally {
+      setRunning(false);
+      setProgress("");
+    }
+  };
+  const metrics = (group: TestRow["group"]) => {
+    const selected = rows.filter((r) => r.group === group),
+      valid = selected.filter((r) => r.status === "eligible");
+    return {
+      tested: selected.length,
+      valid: valid.length,
+      hits: valid.filter((r) => (r.future ?? 0) > 0).length,
+      excluded: selected.filter((r) => r.status === "excluded").length,
+      errors: selected.filter((r) => r.status === "error").length,
+    };
+  };
+  const download = () => {
+    if (!experiment) return;
+    const data = {
+      ...experiment,
+      method:
+        "Candidate priority vs seeded random sample from remaining top-200 preview candidates; exact training and later-period MeSH pair counts. Training is an interval, not cumulative history. Positive outcome is a later direct co-indexing, not causal confirmation. MeSH assignments use the 2026 baseline grouped by publication year; the study is retrospective and cannot claim historical availability of indexing.",
+      metrics: { ranking: metrics("ranking"), random: metrics("random") },
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "acd-temporal-validation.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const selectClass = "mt-1 block w-full rounded-md border border-input bg-background p-2 text-sm";
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-muted-foreground">AI Connection Discovery · ICML 2027</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{tr("Progresso da pesquisa", "Research progress")}</h1>
-          <p className="mt-2 max-w-3xl text-muted-foreground">{tr("Acompanhamento da expansão do PubMed, da integridade do motor e das próximas etapas experimentais.", "Tracking PubMed expansion, engine integrity, and the upcoming experimental milestones.")}</p>
+    <div className="h-full overflow-auto">
+      <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
+        <header>
+          <h1 className="font-display text-2xl font-semibold">
+            {tr("Validação científica", "Scientific validation")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {tr(
+              "Experimentos temporais reproduzíveis para o artigo · edição auditada PubMed 2026.",
+              "Reproducible temporal experiments for the paper · audited PubMed 2026 release.",
+            )}
+          </p>
+        </header>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            [tr("Registros com ano", "Dated records"), fmt(archiveCatalog.articles)],
+            [
+              tr("Pares MeSH distintos", "Distinct MeSH pairs"),
+              fmt(neighborhoodManifest.nonzeroPairs),
+            ],
+            [tr("Descritores MeSH", "MeSH descriptors"), fmt(decadeManifest.descriptorCount)],
+          ].map(([name, value]) => (
+            <div key={name} className="rounded-xl border bg-card p-4">
+              <p className="text-sm text-muted-foreground">{name}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+            </div>
+          ))}
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm"><Clock className="size-4" />{tr("Snapshot auditado", "Audited snapshot")} · {status.asOf}</span>
-      </header>
-      <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-wrap gap-4 justify-between items-start">
-          <div><p className="text-sm text-muted-foreground">{tr("Corpus de pesquisa · executor Linux", "Research corpus · Linux executor")}</p><h2 className="mt-1 font-display text-4xl font-semibold tabular-nums">{fmt(status.records)}</h2><p className="mt-1 text-sm">{tr("PMIDs únicos", "Unique PMIDs")} · {status.firstYear}–{status.lastYear}</p></div>
-          <span className="flex items-center gap-2 rounded-full border border-emerald-600/40 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4" />{tr("Auditoria aprovada", "Audit passed")}</span>
-        </div>
-        <div className="mt-5 flex justify-between gap-3 text-sm"><span>{tr("Lotes oficiais ingeridos", "Official batches ingested")}</span><strong className="tabular-nums">{fmt(status.baselineBatches)} / {fmt(status.baselineExpected)} · {fmt(pct, 1)}%</strong></div>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={tr("Lotes da baseline", "Baseline batches")} aria-valuemin={0} aria-valuemax={status.baselineExpected} aria-valuenow={status.baselineBatches}><div className="h-full rounded-full bg-primary" style={{width: pct+"%"}} /></div>
-        <p className="mt-3 text-sm text-muted-foreground">{tr("Percentual de lotes, não de artigos. Atualizações diárias ainda não aplicadas.", "Percentage of batches, not articles. Daily updates have not yet been applied.")}</p>
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {metrics.map(({label,value,Icon}) => <div key={label} className="min-w-0 rounded-lg border border-border bg-background/30 p-3 sm:p-4"><Icon className="mb-3 size-5 text-muted-foreground" /><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 break-words text-lg sm:text-2xl font-semibold tabular-nums">{value}</p></div>)}
-        </div>
-      </section>
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-lg font-semibold flex items-center gap-2"><AlertCircle className="size-5 text-muted-foreground" />{tr("Corpus do site versus corpus de pesquisa", "Site corpus vs. research corpus")}</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-border p-4">
-            <p className="text-sm text-muted-foreground">{tr("Amostra incluída nesta publicação", "Sample packaged in this publication")}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{packaged ? fmt(packaged.n_articles) : packageUnavailable ? "—" : tr("Carregando…", "Loading…")}</p>
-            {packaged?.corpus_years && <p className="text-sm text-muted-foreground">{packaged.corpus_years.join("–")}</p>}
+        <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <FlaskConical className="size-5 text-primary" />
+            {tr("Teste de predição temporal A–B–C", "A–B–C temporal prediction test")}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {tr(
+              "O ranking é calculado apenas no recorte anterior. Cada candidato é verificado nas vizinhanças exatas: A–B e B–C com pelo menos 2 artigos e A–C ausente no treino. O teste identifica coindexações A–C no recorte posterior.",
+              "Ranking uses only the earlier period. Exact neighborhoods verify at least 2 papers in A–B and B–C and no A–C edge in training. Testing detects later A–C co-indexing.",
+            )}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-4">
+            <label className="text-sm">
+              {tr("Recorte de treino", "Training period")}
+              <select
+                disabled={running}
+                className={selectClass}
+                value={start}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  setStart(value);
+                  if (future <= value) setFuture(periods.find((p) => p.start > value)!.start);
+                }}
+              >
+                {periods.slice(0, -1).map((p) => (
+                  <option key={p.start} value={p.start}>
+                    {p.start}–{p.end}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              {tr("Recorte de teste", "Test period")}
+              <select
+                disabled={running}
+                className={selectClass}
+                value={future}
+                onChange={(e) => setFuture(Number(e.target.value))}
+              >
+                {periods
+                  .filter((p) => p.start > start)
+                  .map((p) => (
+                    <option key={p.start} value={p.start}>
+                      {p.start}–{p.end}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              {tr("Candidatos por grupo", "Candidates per group")}
+              <select
+                disabled={running}
+                className={selectClass}
+                value={k}
+                onChange={(e) => setK(Number(e.target.value))}
+              >
+                {[3, 5, 10, 20].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              {tr("Semente", "Seed")}
+              <input
+                disabled={running}
+                type="number"
+                className={selectClass}
+                value={seed}
+                onChange={(e) => setSeed(Number(e.target.value) || 0)}
+              />
+            </label>
           </div>
-          <div className="rounded-lg border border-border p-4">
-            <p className="text-sm text-muted-foreground">{tr("Motor externo validado", "Validated external engine")}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{fmt(status.records)}</p>
-            <p className="text-sm text-muted-foreground">{tr("Não incorporado ao site", "Not bundled with the site")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled={running} onClick={() => void run()}>
+              {running ? tr("Executando…", "Running…") : tr("Executar validação", "Run validation")}
+            </Button>
+            {experiment && !running && (
+              <Button variant="outline" onClick={download}>
+                <Download className="size-4" />
+                {tr("Exportar resultados (JSON)", "Export results (JSON)")}
+              </Button>
+            )}
+            {progress && (
+              <span role="status" className="text-sm text-muted-foreground">
+                {progress}
+              </span>
+            )}
           </div>
-        </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tr("O painel mostra resultados versionados, não telemetria ao vivo. O corpus ampliado não está hospedado neste site; sua exploração requer uma API externa conectada. Os números não alteram a base utilizada pelos agentes.", "This panel displays versioned results, not live telemetry. The expanded corpus is not hosted on this site; exploring it requires a connected external API. These numbers do not change the corpus used by the agents.")}</p>
-      </section>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-semibold">{tr("Desempenho operacional", "Operational performance")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{tr("Executor Linux · sem chamadas ao LLM", "Linux executor · no LLM calls")}</p>
-          <dl className="mt-4 divide-y divide-border text-sm">
-            {[["BM25", status.queries.lexical.medianSeconds],["LSA",status.queries.semantic.medianSeconds],[tr("Híbrida","Hybrid"),status.queries.hybrid.medianSeconds],[tr("Atlas (1.200 nós)", "Atlas (1,200 nodes)"),status.graph.seconds]].map(([label,s]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-mono tabular-nums">{fmt(Number(s),2)} s</dd></div>)}
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Pico de RAM do indexador", "Indexer peak RAM")}</dt><dd className="font-mono">{fmt(status.indexPeakRssMiB/1024,2)} GiB</dd></div>
-          </dl>
-          <p className="mt-2 text-sm text-muted-foreground">{tr("Medições de infraestrutura, não evidência de novidade científica. Não foram medidas no MacBook.", "Infrastructure measurements, not evidence of scientific novelty. Not measured on the MacBook.")}</p>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            {tr(
+              "Comparação exploratória: ranking de pontes versus amostra pseudoaleatória dos demais candidatos da prévia do grafo (até 200). Não equivale a um benchmark de todo o espaço de pares, nem testa novidade cumulativa anterior ao treino; coocorrência não demonstra causalidade. Os descritores são os da edição 2026, agrupados por ano de publicação; a disponibilidade histórica da indexação não é garantida.",
+              "Exploratory comparison: bridge ranking vs seeded random draws from remaining graph-preview candidates (up to 200). Not a full pair-space benchmark or a test of cumulative novelty before training; co-occurrence does not demonstrate causality. This retrospective uses the 2026 MeSH assignments grouped by publication year; historical indexing availability is not guaranteed.",
+            )}
+          </p>
         </section>
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-semibold">{tr("Próximo marco: 10 milhões", "Next milestone: 10 million")}</h2>
-          <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">{tr("Aguardando volume com capacidade suficiente", "Awaiting adequate storage volume")}</p>
-          <dl className="mt-4 divide-y divide-border text-sm">
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Próximo lote","Next batch")}</dt><dd className="font-mono">{status.nextBatch}</dd></div>
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Espaço livre medido","Measured free space")}</dt><dd className="font-mono">{gib(status.capacity.observedFreeBytes)}</dd></div>
-            <div className="flex justify-between gap-3 py-3"><dt>{tr("Espaço livre estimado necessário","Estimated free space needed")}</dt><dd className="font-mono">{gib(status.capacity.requiredFreeBytes)}</dd></div>
-          </dl>
-          <p className="mt-2 text-sm text-muted-foreground">{tr("Cenário conservador, incluindo índices antigos, temporários e 15 GiB de reserva; não é uma garantia de espaço máximo.", "Conservative scenario retaining old indices, temporary files, and 15 GiB free reserve; not a guaranteed maximum.")}</p>
-        </section>
-      </div>
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-lg font-semibold">{tr("Planejamento", "Roadmap")}</h2>
-        <ul className="mt-3 grid gap-1 sm:grid-cols-2">
-          {tasks.map(([name,done]) => <li key={name} className="flex items-center gap-3 border-b border-border py-3 text-sm">{done ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" /> : <span className="size-5 shrink-0 rounded-full border border-muted-foreground/50" />}<span className="flex-1">{name}</span><span className="text-xs text-muted-foreground">{done ? tr("Validado","Validated") : tr("Pendente","Pending")}</span></li>)}
-        </ul>
-      </section>
-      <footer className="space-y-3 pb-5 text-sm text-muted-foreground">
-        <p>{tr("Revisão auditada", "Audited revision")}: <code className="break-all">{status.revision}</code></p>
-        <div className="flex flex-wrap gap-4">
-          {[[tr("Relatório de auditoria","Audit report"),"knowledge-engine/five-million-validation-notes.md"],[tr("Diagnóstico de capacidade","Capacity report"),"knowledge-engine/ten-million-capacity-2026-12-18.json"],[tr("Plano de pesquisa","Research roadmap"),"ROADMAP.md"]].map(([label,path]) => <a key={path} className="inline-flex items-center gap-1 text-primary underline underline-offset-4" href={repo+path} target="_blank" rel="noreferrer">{label}<ExternalLink className="size-3.5" /></a>)}
-        </div>
-      </footer>
-    </main>
+        {experiment && (
+          <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5">
+            <h2 className="font-semibold">
+              {tr("Resultados do experimento", "Experiment results")}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["ranking", "random"] as const).map((group) => {
+                const m = metrics(group);
+                return (
+                  <div key={group} className="space-y-2 rounded-lg border p-4">
+                    <p className="text-sm font-medium">
+                      {group === "ranking"
+                        ? tr("Ranking de pontes", "Bridge ranking")
+                        : tr("Amostra aleatória", "Random sample")}
+                    </p>
+                    <p className="text-3xl font-semibold tabular-nums">
+                      {m.valid ? ((100 * m.hits) / m.valid).toFixed(1) + "%" : "—"}
+                    </p>
+                    <div className="h-2 rounded bg-secondary overflow-hidden">
+                      <div
+                        className="h-full bg-primary"
+                        style={{ width: m.valid ? (100 * m.hits) / m.valid + "%" : "0%" }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {m.hits}/{m.valid}{" "}
+                      {tr(
+                        "arestas futuras entre pares elegíveis",
+                        "future edges among eligible pairs",
+                      )}{" "}
+                      · {m.excluded} {tr("excluídos", "excluded")} · {m.errors}{" "}
+                      {tr("falhas", "errors")}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="overflow-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b text-muted-foreground">
+                  <tr>
+                    {[
+                      tr("Grupo", "Group"),
+                      "A — B — C",
+                      tr("Prioridade", "Priority"),
+                      "A–B",
+                      "B–C",
+                      "A–C",
+                      tr("Futuro", "Future"),
+                      tr("Estado", "Status"),
+                    ].map((h) => (
+                      <th key={h} className="p-2">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r, i) => (
+                    <tr key={i} className="border-b">
+                      <td className="p-2">
+                        {r.group === "ranking"
+                          ? tr("Ranking", "Ranking")
+                          : tr("Aleatório", "Random")}
+                      </td>
+                      <td className="p-2">
+                        <Link
+                          className="text-primary hover:underline"
+                          to="/hypotheses"
+                          search={{
+                            source: "decade",
+                            a: r.aId,
+                            b: r.bId,
+                            c: r.cId,
+                            from: experiment.start,
+                            cutoff: periods.find((p) => p.start === experiment.start)?.end,
+                          }}
+                        >
+                          {r.a} · {r.b} · {r.c}
+                        </Link>
+                      </td>
+                      <td className="p-2 tabular-nums">{(r.score * 100).toFixed(2)}</td>
+                      {[r.ab, r.bc, r.ac, r.future].map((n, j) => (
+                        <td key={j} className="p-2 tabular-nums">
+                          {n === null ? "—" : fmt(n)}
+                        </td>
+                      ))}
+                      <td className="p-2">
+                        {r.status === "eligible"
+                          ? tr("Elegível", "Eligible")
+                          : r.status === "excluded"
+                            ? tr("Excluído", "Excluded")
+                            : tr("Indisponível", "Unavailable")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {tr(
+                "Para comparar agentes com e sem grafo, abra um candidato e execute as condições Texto/Grafo com a mesma configuração de IA e exporte os logs de evidência.",
+                "To compare agents with and without graph context, open a candidate, run Text/Graph conditions with identical AI settings and export evidence logs.",
+              )}
+            </p>
+          </section>
+        )}
+        <footer className="flex flex-wrap items-center gap-2 break-all text-xs text-muted-foreground">
+          <Database className="size-4" /> {tr("Revisão do corpus", "Corpus revision")}:{" "}
+          {archiveCatalog.revision} <Clock className="size-4 ml-2" /> PubMed 2026 ·{" "}
+          {archiveCatalog.baselineBatches}/{archiveCatalog.expectedBaselineBatches}
+        </footer>
+      </main>
+    </div>
   );
 }

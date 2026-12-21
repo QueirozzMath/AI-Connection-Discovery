@@ -56,15 +56,17 @@ function mount(name, props) {
     lines = [],
     strokes = [];
   const styles = {};
+  let pathSegments = 0;
   const ctx = new Proxy(
     {},
     {
       get: (_, key) => {
         if (key === "arc") return (...args) => arcs.push(args);
         if (key === "fillText") return (text) => labels.push(text);
-        if (key === "lineTo") return (...args) => lines.push(args);
+        if (key === "beginPath") return () => { pathSegments = 0; };
+        if (key === "lineTo") return (...args) => { lines.push(args); pathSegments++; };
         if (key === "stroke")
-          return () => strokes.push({ color: styles.strokeStyle, alpha: styles.globalAlpha });
+          return () => strokes.push({ color: styles.strokeStyle, alpha: styles.globalAlpha, segments: pathSegments });
         if (key === "clearRect")
           return () => {
             arcs.length = 0;
@@ -287,7 +289,8 @@ test("3D selection colors each direct connection by the neighbor's category", ()
   const map = mount("ScienceMap3D", { selected, showEdges: false });
   const focused = map.strokes.filter((s) => s.alpha === 0.7);
   const edges = graph.edges.filter(([a, b]) => a === selected || b === selected);
-  assert.equal(focused.length, edges.length);
+  assert.equal(focused.reduce((n, s) => n + s.segments, 0), edges.length);
+  assert.ok(focused.length < edges.length);
   const expected = new Set(edges.map(([a, b]) => graph.nodes[a === selected ? b : a].cat));
   assert.ok(expected.has("C") && expected.has("D"));
   assert.ok(focused.some((s) => s.color === "#ff0000"));

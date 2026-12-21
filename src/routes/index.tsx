@@ -1,3 +1,4 @@
+import {PubmedMap} from "@/components/PubmedMap";
 import { t, getLocale } from "@/lib/ui-language";
 import { Localized, useLanguage } from "@/components/LanguageProvider";
 import { ResizeHandle } from "@/components/ResizeHandle";
@@ -5,22 +6,33 @@ import { KeywordPicker } from "@/components/KeywordPicker";
 import { usePanelSizes } from "@/hooks/use-panel-sizes";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { BookOpen, Boxes, Network, Search, Sparkles, Target, Zap } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState, useRef, lazy, type CSSProperties } from "react";
+import { BookOpen, Search, Sparkles, Target, Zap } from "lucide-react";
 
 import { ScienceMap, type MapHighlight } from "@/components/ScienceMap";
 import { useMapLayout } from "@/hooks/use-map-layout";
+import { loadMeshOverview } from "@/lib/mesh-overview";
+import { decadeByStart, loadDecadeGraph, sortedDescriptors } from "@/lib/decade-atlas";
+import { queryDecadeNeighborhood } from "@/lib/investigation/decade-discovery.functions";
+import { loadNeighborhoodBucket, meshBucket, meshNumber } from "@/lib/mesh-neighborhood";
+import { DecadeConnections } from "@/components/DecadeConnections";
+import { meshVocabulary } from "@/lib/bundled-articles";
+import { searchMesh } from "@/lib/mesh-search";
 import {
   categoryCoverage,
   mapSearchIndex,
   selectMapNodes,
   summarizeMap,
 } from "@/lib/map-selection";
+import { archiveCatalog, archivePeriods, loadArchiveGraph } from "@/lib/archive-atlas";
+import { ArchiveConceptBrowser } from "@/components/ArchiveConceptBrowser";
+import { ArchiveArticles } from "@/components/ArchiveArticles";
 import { MapArticles } from "@/components/MapArticles";
 import { mapCatalog, mapPeriodGraph } from "@/lib/map-api.functions";
 import type { MapCatalog, TemporalGraph } from "@/lib/map-api-types";
 import { MapToolbar } from "@/components/MapToolbar";
-import type { MapCommand, MapAction, MapTool } from "@/lib/map-navigation";
+import { createMapPng, downloadMapPng, type MapCommand, type MapAction, type MapTool } from "@/lib/map-navigation";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScienceMap3D } from "@/components/ScienceMap3D";
 import { useTheme } from "@/components/ThemeProvider";
 import { MeshHierarchyExplorer } from "@/components/MeshHierarchyExplorer";
@@ -43,14 +55,10 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const MeshNeighborhoodMap = lazy(() => import("@/components/MeshNeighborhoodMap")
+  .then((module) => ({ default: module.MeshNeighborhoodMap })));
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -65,20 +73,20 @@ export const Route = createFileRoute("/")({
       from?: unknown;
       to?: unknown;
       dataset?: unknown;
+      mesh?: unknown;
     },
   ) => ({
     from: Number.isInteger(Number(search.from)) ? Number(search.from) : undefined,
     to: Number.isInteger(Number(search.to)) ? Number(search.to) : undefined,
-    dataset: search.dataset === "snapshot" ? ("snapshot" as const) : ("annual" as const),
+    mesh: typeof search.mesh === "string" && /^D\d{6,9}$/i.test(search.mesh) ? search.mesh.toUpperCase() : undefined,
+    dataset: "archive" as "archive" | "mesh" | "pubmed" | "snapshot" | "annual",
     op: search.op === "and" ? ("and" as const) : ("or" as const),
     view:
       search.view === "articles"
         ? ("articles" as const)
         : search.view === "3d"
           ? ("3d" as const)
-          : search.view === "hierarchy"
-            ? ("hierarchy" as const)
-            : ("force" as const),
+          : ("force" as const),
     color:
       search.color === "degree"
         ? ("degree" as const)
@@ -122,7 +130,19 @@ export const Route = createFileRoute("/")({
   ),
 });
 
-function MapPage() {
+function MapPage(){
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  if (search.dataset === "mesh") {
+    return <MeshNeighborhoodMap id={search.mesh}
+      onSelect={(id) => void navigate({ search: (previous) => ({ ...previous, mesh: id }) })} />;
+  }
+  return search.dataset === "pubmed"
+    ? <PubmedMap key={`${search.from}:${search.to}:${search.mesh}`} from={search.from} to={search.to} mesh={search.mesh} />
+    : <HistoricalMap />;
+}
+
+function HistoricalMap() {
   const _uiLanguage = useLanguage().language;
 
   const { data: idx } = useSuspenseQuery(indexQuery);
@@ -133,7 +153,11 @@ function MapPage() {
     queryFn: () => mapCatalog(),
     staleTime: 60_000,
   });
-  const catalog = catalogQuery.data ?? null;
+  const liveCatalog = catalogQuery.data ?? null;
+  const archive = search.dataset === "archive" || (!liveCatalog && search.dataset !== "snapshot");
+  // The public map always shows the complete corpus; historical periods remain available for validation.
+  const archivePeriod = archivePeriods[0]!;
+  const catalog = archive ? archiveCatalog : liveCatalog;
   const start = Math.max(
     catalog?.start ?? idx.corpus_years[0],
     Math.min(
@@ -149,19 +173,27 @@ function MapPage() {
     ),
   );
   const annual = !!catalog && search.dataset !== "snapshot";
+  const waitingForEngine = search.dataset === "annual" && catalogQuery.isPending;
+  const actualStart = archive ? archivePeriod.start : start;
+  const actualEnd = archive ? archivePeriod.end : end;
+  const completeOverview = archive && archivePeriod === archivePeriods[0] && archiveCatalog.baselineComplete;
+  const decade = archive && !completeOverview ? decadeByStart(actualStart) : undefined;
   const periodQuery = useQuery({
-    queryKey: ["map-period", catalog?.revision, start, end],
-    queryFn: () => mapPeriodGraph({ data: { start, end } }),
-    enabled: annual,
+    queryKey: ["map-period", completeOverview ? "mesh-overview" : archive ? "archive" : "live", catalog?.revision, actualStart, actualEnd],
+    queryFn: ({ signal }) => completeOverview ? loadMeshOverview(archivePeriod, archiveCatalog, signal)
+      : decade ? loadDecadeGraph(decade, signal)
+        : archive ? loadArchiveGraph(archivePeriod) : mapPeriodGraph({ data: { start: actualStart, end: actualEnd } }),
+    enabled: annual && !waitingForEngine,
     staleTime: Infinity,
     retry: 1,
+    gcTime: 120_000,
   });
   const cutoff =
     search.year != null && idx.cutoffs.includes(search.year) ? search.year : idx.default_cutoff;
   const setCutoff = (year: number) => {
     void navigate({ search: (previous) => ({ ...previous, year }), replace: true });
   };
-  if (catalogQuery.isPending || (annual && periodQuery.isPending))
+  if (waitingForEngine || (annual && periodQuery.isPending))
     return (
       <div role="status" className="p-8 text-muted-foreground">
         <Localized value={" Consultando o período e seus agregados… "} />
@@ -176,17 +208,7 @@ function MapPage() {
         <Button onClick={() => void periodQuery.refetch()}>
           <Localized value={"Tentar novamente"} />
         </Button>
-        <Button
-          variant="secondary"
-          onClick={() =>
-            void navigate({
-              search: (previous) => ({ ...previous, dataset: "snapshot" }),
-              replace: true,
-            })
-          }
-        >
-          <Localized value={" Abrir recortes validados "} />
-        </Button>
+
       </div>
     );
   const props = {
@@ -194,13 +216,15 @@ function MapPage() {
     cutoffs: idx.cutoffs,
     onCutoff: setCutoff,
     catalog,
+    archive,
+    liveAvailable: !!liveCatalog,
     temporal: annual ? periodQuery.data : undefined,
-    start: annual ? start : idx.corpus_years[0],
-    end: annual ? end : cutoff,
+    start: annual ? actualStart : idx.corpus_years[0],
+    end: annual ? actualEnd : cutoff,
   };
   return annual ? (
     <MapForCutoff
-      key={start + ":" + end}
+      key={(archive ? "archive" : "live") + ":" + actualStart + ":" + actualEnd}
       {...props}
       graph={periodQuery.data!}
       candidates={EMPTY_CANDIDATES}
@@ -217,6 +241,8 @@ interface MapViewProps {
   cutoffs: number[];
   onCutoff: (value: number) => void;
   catalog: MapCatalog | null;
+  archive: boolean;
+  liveAvailable: boolean;
   temporal: TemporalGraph | undefined;
   start: number;
   end: number;
@@ -244,6 +270,8 @@ function MapForCutoff({
   cutoffs,
   onCutoff,
   catalog,
+  archive,
+  liveAvailable,
   temporal,
   start,
   end,
@@ -324,11 +352,8 @@ function MapForCutoff({
     setFocusRequest((v) => v + 1);
   };
   const view = search.view;
-  const [last2dView, setLast2dView] = useState<"force" | "hierarchy">(
-    search.view === "hierarchy" ? "hierarchy" : "force",
-  );
+  const last2dView = "force" as const;
   const setView = (view: "force" | "hierarchy" | "3d" | "articles") => {
-    if (view === "force" || view === "hierarchy") setLast2dView(view);
     setTool("navigate");
     setHovered(null);
     void navigate({ search: (previous) => ({ ...previous, view }), replace: true });
@@ -336,16 +361,30 @@ function MapForCutoff({
   const [hovered, setHovered] = useState<number | null>(null);
   const [command, setCommand] = useState<MapCommand>({ action: "fit", sequence: 0 });
   const [tool, setTool] = useState<MapTool>("navigate");
+  const mapRenderRef = useRef<HTMLDivElement>(null);
+  const [png, setPng] = useState<string | null>(null);
+  const [exportError, setExportError] = useState(false);
   const onAction = (action: MapAction) => {
+    if (action === "export") {
+      // Capture within the original click, not in an asynchronous effect.
+      try {
+        const image = createMapPng(mapRenderRef.current?.querySelector("canvas") ?? null, theme === "light" ? "#f1f5f9" : "#0c1420");
+        setPng(image);
+        setExportError(false);
+        downloadMapPng(image);
+      } catch { setExportError(true); }
+      return;
+    }
     setCommand((previous) => ({ action, sequence: previous.sequence + 1 }));
   };
-  const [showEdges, setShowEdges] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [showEdges, setShowEdges] = useState(!graph.meta.expandedOverview);
+  const [autoRotate, setAutoRotate] = useState(!graph.meta.expandedOverview);
   useEffect(() => {
     try {
-      setAutoRotate(localStorage.getItem("discovery-3d-rotation-v1") !== "off");
+      const saved = localStorage.getItem("discovery-3d-rotation-v1");
+      setAutoRotate(saved ? saved === "on" : !graph.meta.expandedOverview);
     } catch {}
-  }, []);
+  }, [graph.meta.expandedOverview]);
   const chooseAutoRotate = (enabled: boolean) => {
     setAutoRotate(enabled);
     try {
@@ -356,7 +395,10 @@ function MapForCutoff({
   const setColorMode = (color: "category" | "degree" | "growth") => {
     void navigate({ search: (previous) => ({ ...previous, color }), replace: true });
   };
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => {
+    const index = graph.nodes.findIndex((node) => node.id === search.mesh);
+    return index < 0 ? null : index;
+  });
   const [highlight, setHighlight] = useState<MapHighlight | null>(null);
   const [mode, setMode] = useState<"global" | "seeded">("global");
   const [randomSeed, setRandomSeed] = useState(42);
@@ -370,12 +412,25 @@ function MapForCutoff({
   );
 
   const searchIndex = useMemo(() => mapSearchIndex(graph), [graph]);
-  const coverage = useMemo(() => categoryCoverage(graph), [graph]);
-  const baseMatches = useMemo(
-    () =>
-      selectMapNodes(graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage),
-    [graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage],
-  );
+  const needsCoverage = search.op === "and" && selectedCategories.length > 0;
+  const coverage = useMemo(() => needsCoverage ? categoryCoverage(graph) : undefined, [graph, needsCoverage]);
+  const vocabulary = useQuery({
+    queryKey: ["mesh-vocabulary"],
+    queryFn: meshVocabulary,
+    enabled: Boolean(graph.meta.expandedOverview && deferredQuery.trim()),
+    staleTime: Infinity,
+  });
+  const baseMatches = useMemo(() => {
+    const direct = selectMapNodes(graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage);
+    if (!graph.meta.expandedOverview || !vocabulary.data || !deferredQuery.trim()) return direct;
+    const ids = new Set(searchMesh(vocabulary.data.descriptors, deferredQuery).map(({ descriptor }) => descriptor[0]));
+    const allowed = selectMapNodes(graph, searchIndex, "", selectedCategories, search.op, coverage);
+    const merged = new Set(direct ?? []);
+    graph.nodes.forEach(({ id }, index) => {
+      if (ids.has(id) && (!allowed || allowed.has(index))) merged.add(index);
+    });
+    return merged;
+  }, [graph, searchIndex, deferredQuery, selectedCategories, search.op, coverage, vocabulary.data]);
   const keywordMatches = useMemo(
     () => selectMapNodes(graph, searchIndex, "", selectedCategories, search.op, coverage),
     [graph, searchIndex, selectedCategories, search.op, coverage],
@@ -390,14 +445,15 @@ function MapForCutoff({
     }
     return new Set([...neighbourhood].filter((i) => !baseMatches || baseMatches.has(i)));
   }, [mode, seeds, baseMatches, graph]);
+  const needsAdjacency = true;
   const adj = useMemo(
     () =>
-      buildAdjacency(
+      !needsAdjacency ? null : buildAdjacency(
         matches
           ? { ...graph, edges: graph.edges.filter(([a, b]) => matches.has(a) && matches.has(b)) }
           : graph,
       ),
-    [graph, matches],
+    [graph, matches, needsAdjacency],
   );
   const activeSeeds = useMemo(
     () => seeds.filter((i) => !matches || matches.has(i)),
@@ -442,14 +498,16 @@ function MapForCutoff({
   );
 
   const runDiscovery = () => {
-    if (temporal) return;
+    if (!adj) return;
     setBusy(true);
     setTimeout(() => {
-      const res = discover(graph, adj, {
+      const discoveryAdj = mode === "seeded" ? buildAdjacency(baseMatches ? {...graph, edges: graph.edges.filter(([a,b]) => baseMatches.has(a) && baseMatches.has(b))} : graph) : adj;
+      const res = discover(graph, discoveryAdj, {
         mode,
-        allowed: matches,
+        allowed: baseMatches,
         ...(mode === "seeded" ? { seeds: activeSeeds } : {}),
         randomSeed,
+        sampleNodes: temporal ? 120 : 600,
         limit: 200,
       });
       setPairs(res);
@@ -461,9 +519,79 @@ function MapForCutoff({
     setPairs(null);
     setHighlight(null);
   }, [mode, cutoff]);
+  useEffect(() => { if (temporal && graph.nodes.length) runDiscovery(); }, []);
 
   const focused = selected ?? hovered;
   const node = focused == null ? null : graph.nodes[focused];
+  const exactPeriod = archive && graph.meta.expandedOverview;
+  const periodKey = start === archiveCatalog.start && end === archiveCatalog.end ? 0 : start;
+  const selectedNode = selected == null ? undefined : graph.nodes[selected];
+  const neighborClient = useQueryClient();
+  const neighborOptions = (target: NonNullable<typeof selectedNode>) => ({
+    queryKey: ["decade-neighbors", start, end, target.id],
+    staleTime: Infinity,
+    gcTime: 300_000,
+    retry: 1,
+    queryFn: async () => {
+      const [rows, vocab] = await Promise.all([
+        queryDecadeNeighborhood({ data: { start: periodKey, id: target.id } }), meshVocabulary(),
+      ]);
+      if (rows.length !== target.deg) throw new Error("Inconsistent exact neighborhood degree");
+      const descriptors = sortedDescriptors(vocab.descriptors);
+      return rows.map(([rank, count]) => {
+        const [id, label] = descriptors[rank]!;
+        return { id, label, count };
+      }).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+    },
+  });
+  const exactNeighbors = useQuery({
+    ...neighborOptions(selectedNode ?? graph.nodes[0] ?? { id: "D000001", deg: 0 } as NonNullable<typeof selectedNode>),
+    enabled: !!exactPeriod && !!selectedNode,
+  });
+  const fastOptions = (id: string) => ({
+    queryKey: ["mesh-fast-row", meshBucket(id)],
+    staleTime: Infinity,
+    gcTime: 300_000,
+    queryFn: ({ signal }: { signal: AbortSignal }) => loadNeighborhoodBucket(meshBucket(id), signal),
+  });
+  const fastNeighbors = useQuery({
+    ...fastOptions(selectedNode?.id ?? "D000001"),
+    enabled: !!selectedNode && !!exactPeriod && periodKey === 0 && !exactNeighbors.data,
+  });
+  useEffect(() => {
+    if (!exactPeriod || hovered == null || hovered === selected) return;
+    const target = graph.nodes[hovered];
+    if (!target) return;
+    const timer = setTimeout(() => {
+      if (periodKey === 0) void neighborClient.prefetchQuery(fastOptions(target.id));
+      void neighborClient.prefetchQuery(neighborOptions(target));
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [hovered, selected, exactPeriod, periodKey, start, end, graph, neighborClient]);
+  const nodeById = useMemo(() => new Map(graph.nodes.map(({ id }, index) => [id, index])), [graph]);
+  const nodeByNumber = useMemo(() => new Map(graph.nodes.map(({ id }, index) => [meshNumber(id), index])), [graph]);
+  const renderGraph = useMemo(() => {
+    if (selected == null || !selectedNode) return displayGraph;
+    const exact = exactNeighbors.data;
+    const partial = fastNeighbors.data?.[String(meshNumber(selectedNode.id))];
+    if (!exact && !partial) return displayGraph;
+    const edges = displayGraph.edges.filter(([a, b]) => a !== selected && b !== selected);
+    const row = new Map<number, number>();
+    if (!exact) for (const [a, b, count] of displayGraph.edges) {
+      if (a === selected) row.set(b, count);
+      if (b === selected) row.set(a, count);
+    }
+    if (exact) for (const { id, count } of exact) {
+      const other = nodeById.get(id);
+      if (other !== undefined) row.set(other, count);
+    }
+    else for (const [id, count] of partial![2]) {
+      const other = nodeByNumber.get(id);
+      if (other !== undefined) row.set(other, count);
+    }
+    for (const [other, count] of row) edges.push([selected, other, count]);
+    return { ...displayGraph, edges };
+  }, [displayGraph, selected, selectedNode, exactNeighbors.data, fastNeighbors.data, nodeById, nodeByNumber]);
   const articleMeshIds = useMemo(
     () =>
       selected != null
@@ -495,8 +623,8 @@ function MapForCutoff({
             <p className="mt-1 text-xs text-muted-foreground">
               <Localized value={num(graph.meta.n_nodes)} />
               <Localized value={" conceitos · "} />
-              <Localized value={num(graph.meta.n_edges)} />
-              <Localized value={" co-ocorrências ·"} />
+              <Localized value={num(graph.meta.exactPeriodEdges ?? graph.meta.n_edges)} />
+              <Localized value={graph.meta.exactPeriodEdges ? " pares com coocorrência no corpus ·" : " co-ocorrências ·"} />
               <Localized value={" "} />
               <Localized value={num(graph.meta.n_articles)} />
               <Localized value={" artigos do PubMed "} />
@@ -516,169 +644,6 @@ function MapForCutoff({
           <button className="text-left text-[11px] text-primary underline" onClick={resetPanels}>
             <Localized value={" Restaurar tamanho dos painéis "} />
           </button>
-
-          <Localized
-            value={
-              catalog && (
-                <div className="space-y-2 text-xs">
-                  <div className="flex gap-2">
-                    <button
-                      aria-pressed={!!temporal}
-                      className="rounded border border-border px-2 py-1 aria-pressed:bg-primary/20"
-                      onClick={() =>
-                        void navigate({
-                          search: (previous) => ({ ...previous, dataset: "annual" }),
-                          replace: true,
-                        })
-                      }
-                    >
-                      <Localized value={" Período anual "} />
-                    </button>
-                    <button
-                      aria-pressed={!temporal}
-                      className="rounded border border-border px-2 py-1 aria-pressed:bg-primary/20"
-                      onClick={() =>
-                        void navigate({
-                          search: (previous) => ({ ...previous, dataset: "snapshot" }),
-                          replace: true,
-                        })
-                      }
-                    >
-                      <Localized value={" Recortes validados "} />
-                    </button>
-                  </div>
-                  <Localized
-                    value={
-                      temporal && (
-                        <>
-                          <label className="block">
-                            <Localized value={" Ano inicial "} />
-                            <input
-                              type="number"
-                              key={start + "start"}
-                              defaultValue={start}
-                              min={catalog.start}
-                              max={end}
-                              className="mt-1 w-full rounded border border-border bg-background p-2"
-                              onBlur={(event) => {
-                                const from = Number(event.currentTarget.value);
-                                if (Number.isInteger(from) && from >= catalog.start && from <= end)
-                                  void navigate({
-                                    search: (previous) => ({ ...previous, from, to: end }),
-                                    replace: true,
-                                  });
-                                else event.currentTarget.value = String(start);
-                              }}
-                            />
-                          </label>
-                          <label className="block">
-                            <Localized value={" Ano final "} />
-                            <input
-                              type="number"
-                              key={end + "end"}
-                              defaultValue={end}
-                              min={start}
-                              max={catalog.end}
-                              className="mt-1 w-full rounded border border-border bg-background p-2"
-                              onBlur={(event) => {
-                                const to = Number(event.currentTarget.value);
-                                if (Number.isInteger(to) && to >= start && to <= catalog.end)
-                                  void navigate({
-                                    search: (previous) => ({ ...previous, from: start, to }),
-                                    replace: true,
-                                  });
-                                else event.currentTarget.value = String(end);
-                              }}
-                            />
-                          </label>
-                          <div className="flex gap-2">
-                            <button
-                              className="underline"
-                              onClick={() =>
-                                void navigate({
-                                  search: (previous) => ({ ...previous, from: end, to: end }),
-                                  replace: true,
-                                })
-                              }
-                            >
-                              <Localized value={" Somente "} />
-                              <Localized value={end} />
-                            </button>
-                            <button
-                              className="underline"
-                              onClick={() =>
-                                void navigate({
-                                  search: (previous) => ({
-                                    ...previous,
-                                    from: catalog.start,
-                                    to: catalog.end,
-                                  }),
-                                  replace: true,
-                                })
-                              }
-                            >
-                              <Localized value={" Todos os anos "} />
-                            </button>
-                          </div>
-                          <p className="text-muted-foreground">
-                            <Localized value={" Corpus importado: "} />
-                            <Localized value={catalog.start} />
-                            <Localized value={"–"} />
-                            <Localized value={catalog.end} />
-                            <Localized value={". Ajustes aplicados ao sair do campo. "} />
-                          </p>
-                        </>
-                      )
-                    }
-                  />
-                </div>
-              )
-            }
-          />
-          <Localized
-            value={
-              !temporal && (
-                <>
-                  <Localized value={" "} />
-                  <div className="flex items-center gap-2">
-                    <Label className="shrink-0 text-xs text-muted-foreground">
-                      <Localized value={"Ano de corte"} />
-                    </Label>
-                    <Select value={String(cutoff)} onValueChange={(v) => onCutoff(Number(v))}>
-                      <SelectTrigger data-tour="cutoff" className="h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <Localized
-                          value={cutoffs.map((y) => (
-                            <SelectItem key={y} value={String(y)} className="text-xs">
-                              <Localized value={y} />
-                            </SelectItem>
-                          ))}
-                        />
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </>
-              )
-            }
-          />
-          <Tabs data-tour="views" value={view} onValueChange={(v) => setView(v as typeof view)}>
-            <TabsList className="grid h-auto w-full grid-cols-[1fr_1.5fr_0.75fr] gap-1">
-              <TabsTrigger value="force" className="min-w-0 gap-1 px-1 text-[11px]">
-                <Network className="size-3 shrink-0" />
-                <Localized value={" Rede "} />
-              </TabsTrigger>
-              <TabsTrigger value="hierarchy" className="min-w-0 gap-1 px-1 text-[11px]">
-                <Target className="size-3 shrink-0" />
-                <Localized value={" Hierarquia "} />
-              </TabsTrigger>
-              <TabsTrigger value="3d" className="min-w-0 gap-1 px-1 text-[11px]">
-                <Boxes className="size-3 shrink-0" />
-                <Localized value={" 3D "} />
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
 
           <div
             className="relative"
@@ -805,14 +770,6 @@ function MapForCutoff({
                 <Localized value={" Mostrar nós não selecionados "} />
               </Label>
             </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={summary.count === 0}
-              onClick={() => setFocusRequest((v) => v + 1)}
-            >
-              <Localized value={" Centralizar resultados "} />
-            </Button>
           </section>
           <div data-tour="display" className="flex flex-wrap items-center gap-3 text-xs">
             <div className="flex items-center gap-2">
@@ -870,7 +827,7 @@ function MapForCutoff({
             <Localized
               value={
                 mode === "global" ? (
-                  <div className={temporal ? "hidden" : "flex items-center gap-2"}>
+                  <div className="flex items-center gap-2">
                     <Label className="shrink-0 text-xs text-muted-foreground">
                       <Localized value={"Semente"} />
                     </Label>
@@ -931,11 +888,11 @@ function MapForCutoff({
 
             <Localized
               value={
-                !temporal && (
+                (
                   <Button
                     size="sm"
                     className="w-full"
-                    disabled={!!temporal || busy || (mode === "seeded" && activeSeeds.length === 0)}
+                    disabled={busy || (mode === "seeded" && activeSeeds.length === 0)}
                     data-tour="infer"
                     onClick={runDiscovery}
                   >
@@ -947,32 +904,20 @@ function MapForCutoff({
             />
           </div>
 
+          {temporal && <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Exploratory ranking from displayed edges; agents check exact period co-occurrences and articles before generation." : "Ranking exploratório das arestas visualizadas. Os agentes verificam as coocorrências exatas do período e os artigos antes de gerar hipóteses."}</p>}
+          {temporal && !pairs && <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Select Infer connections to generate candidates for this period." : "Selecione Inferir conexões para gerar candidatos deste período."}</p>}
           <Localized
             value={
-              temporal && (
-                <p className="text-xs text-muted-foreground">
-                  <Localized
-                    value={
-                      " A busca usa o período atual. Predições e métricas de validação ficam nos recortes validados, pois o modelo não foi treinado para intervalos arbitrários. "
-                    }
-                  />
-                </p>
-              )
-            }
-          />
-          <Localized
-            value={
-              !temporal &&
-              metrics && (
+              (pairs !== null || metrics !== null) && (
                 <>
-                  <div className="grid grid-cols-3 gap-2">
+                  {metrics && <div className="grid grid-cols-3 gap-2">
                     <Stat label={t("AUC")} value={metrics.model.auc.toFixed(3)} />
                     <Stat label={t("Confirmadas")} value={pct(metrics.confirmations.rate, 0)} />
                     <Stat
                       label={t("Lead time")}
                       value={`${metrics.confirmations.median_lead_time ?? "—"} a`}
                     />
-                  </div>
+                  </div>}
 
                   <div className="flex items-center justify-between pt-1">
                     <h2 className="font-display text-sm font-semibold">
@@ -1040,10 +985,10 @@ function MapForCutoff({
                                     <Link
                                       to="/hypotheses"
                                       search={{
-                                        a: graph.nodes[p.a]!.label,
-                                        c: graph.nodes[p.c]!.label,
-                                        cutoff,
-                                        b: p.bridges.map((i) => graph.nodes[i]!.label).join("|"),
+                                        a: archive ? graph.nodes[p.a]!.id : graph.nodes[p.a]!.label,
+                                        c: archive ? graph.nodes[p.c]!.id : graph.nodes[p.c]!.label,
+                                        cutoff: archive ? end : cutoff, from: archive ? periodKey : 0, source: archive ? "decade" : "legacy",
+                                        b: p.bridges.map((i) => archive ? graph.nodes[i]!.id : graph.nodes[i]!.label).join("|"),
                                       }}
                                       className="mt-1 inline-block text-[11px] text-primary underline-offset-2 hover:underline"
                                     >
@@ -1135,13 +1080,14 @@ function MapForCutoff({
 
       <div className="relative min-h-[60vh] min-w-0 flex-1">
         <div
+          ref={mapRenderRef}
           className={view === "articles" ? "absolute inset-x-0 top-0" : "absolute inset-x-0 top-14"}
           style={{ bottom: `${sizes.bottom + 20}px` }}
         >
           <Localized
             value={
               view === "articles" ? (
-                <MeshHierarchyExplorer
+                temporal ? <ArchiveConceptBrowser graph={graph} matches={matches} onSelect={(id) => setSelected(graph.nodes.findIndex(n => n.id === id))} /> : <MeshHierarchyExplorer
                   start={start}
                   end={end}
                   graph={graph}
@@ -1153,7 +1099,7 @@ function MapForCutoff({
                 <ScienceMap3D
                   theme={theme}
                   accent={accent}
-                  graph={displayGraph}
+                  graph={renderGraph}
                   highlight={highlight}
                   matches={matches}
                   showUnselected={showUnselected}
@@ -1172,7 +1118,7 @@ function MapForCutoff({
                 <ScienceMap
                   theme={theme}
                   accent={accent}
-                  graph={displayGraph}
+                  graph={renderGraph}
                   layout={view}
                   highlight={highlight}
                   matches={matches}
@@ -1225,6 +1171,16 @@ function MapForCutoff({
             )
           }
         />
+        <Dialog open={Boolean(png) || exportError} onOpenChange={(open) => { if (!open) { setPng(null); setExportError(false); } }}>
+          <DialogContent className="max-w-4xl">
+            <DialogTitle>{_uiLanguage === "en" ? "Map image" : "Imagem da rede"}</DialogTitle>
+            <DialogDescription>{exportError ? (_uiLanguage === "en" ? "The map is not ready. Wait for it to load and try again." : "O mapa ainda não está pronto. Aguarde e tente novamente.") : (_uiLanguage === "en" ? "Current camera, colors and filters." : "Visualização atual, com a câmera, cores e filtros selecionados.")}</DialogDescription>
+            {png && <>
+              <img src={png} alt={_uiLanguage === "en" ? "Exported map" : "Mapa exportado"} className="max-h-[65vh] w-full rounded-md object-contain" />
+              <a href={png} download="mapa-mesh.png" className="inline-flex w-fit rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{_uiLanguage === "en" ? "Download PNG" : "Baixar PNG"}</a>
+            </>}
+          </DialogContent>
+        </Dialog>
         <Localized
           value={
             view !== "articles" && (
@@ -1288,7 +1244,7 @@ function MapForCutoff({
                           value={
                             colorMode === "degree"
                               ? "Nós: azul → amarelo = menor → maior grau"
-                              : "Nós: laranja → verde = crescimento −1 → +1; cinza = indisponível"
+                              : (_uiLanguage === "en" ? "Nodes: orange → green = log₂ change in share of publications, 2020–2027 vs 2010–2019; gray = no records. Colors saturate at ±1" : "Nós: laranja → verde = variação log₂ da proporção de artigos, 2020–2027 vs 2010–2019; cinza = sem registros. Cores saturadas em ±1")
                           }
                         />
                         <Localized value={" . As cores dos botões identificam categorias. "} />
@@ -1330,6 +1286,16 @@ function MapForCutoff({
           className="h-full w-full space-y-3 overflow-y-auto border-l border-border bg-sidebar p-3"
           aria-label={t("Resumo contextual")}
         >
+          {exactPeriod && selectedNode && <DecadeConnections key={selectedNode.id}
+            id={selectedNode.id} start={start} end={end} rows={exactNeighbors.data}
+            loading={exactNeighbors.isPending} error={exactNeighbors.isError}
+            retry={() => void exactNeighbors.refetch()}
+            focus={(id) => {
+              const index = nodeById.get(id);
+              if (index === undefined) return;
+              if (matches && !matches.has(index)) clearFilters();
+              setSelected(index);
+            }} />}
           <Localized
             value={
               node ? (
@@ -1367,7 +1333,7 @@ function MapForCutoff({
                             <Localized value={" "} />
                             <Localized value={node.tree ? `· ${node.tree}` : ""} />
                             <Localized value={" · "} />
-                            <Localized value={num(node.deg)} />
+                            <Localized value={num(selected != null && exactNeighbors.data ? exactNeighbors.data.length : node.deg)} />
                             <Localized value={" conexões ·"} />
                             <Localized value={" "} />
                             <Localized value={num(node.pubs)} />
@@ -1384,7 +1350,7 @@ function MapForCutoff({
                             </p>
                           )}
                           <p className="mt-1 text-xs text-muted-foreground">
-                            <Localized value={" Crescimento:"} />
+                            <Localized value={_uiLanguage === "en" ? "Growth (log₂ share ratio):" : "Crescimento (log₂ da razão de proporções):"} />
                             <Localized value={" "} />
                             <Localized
                               value={
@@ -1418,12 +1384,12 @@ function MapForCutoff({
                                 <details className="mt-3 text-xs" open>
                                   <summary className="cursor-pointer font-medium">
                                     <Localized value={" Conceitos conectados ("} />
-                                    <Localized value={adj.map[selected]?.size ?? 0} />
+                                    <Localized value={adj?.map[selected]?.size ?? 0} />
                                     <Localized value={") "} />
                                   </summary>
                                   <ul className="mt-2 max-h-48 space-y-1 overflow-auto">
                                     <Localized
-                                      value={[...(adj.map[selected] ?? new Map<number, number>())]
+                                      value={[...(adj?.map[selected] ?? new Map<number, number>())]
                                         .sort((a, b) => b[1] - a[1])
                                         .map(([i, weight]) => (
                                           <li key={graph.nodes[i]!.id}>
@@ -1481,8 +1447,8 @@ function MapForCutoff({
                     <p>
                       <Localized value={num(summary.count)} />
                       <Localized value={" conceitos · "} />
-                      <Localized value={num(summary.edges)} />
-                      <Localized value={" conexões internas "} />
+                      <Localized value={num(!matches ? graph.meta.exactPeriodEdges ?? summary.edges : summary.edges)} />
+                      <Localized value={!matches && graph.meta.exactPeriodEdges!==undefined ? (_uiLanguage==="en"?" distinct co-occurrences":" coocorrências distintas") : " conexões internas " } />
                     </p>
                     <p>
                       <Localized value={num(summary.occurrences)} />
@@ -1491,7 +1457,7 @@ function MapForCutoff({
                     <p className="text-muted-foreground">
                       <Localized
                         value={
-                          " A soma pode contar um artigo em vários conceitos. Conexões referem-se às arestas exportadas. "
+                          !matches && graph.meta.exactPeriodEdges!==undefined ? (_uiLanguage==="en" ? "The total counts all audited pairs; "+num(graph.edges.length)+" edges are rendered for navigation." : "Total de pares auditados; "+num(graph.edges.length)+" arestas disponíveis na visualização.") : " A soma pode contar um artigo em vários conceitos. Conexões referem-se às arestas exportadas. "
                         }
                       />
                     </p>
@@ -1547,7 +1513,7 @@ function MapForCutoff({
           />
           <Localized
             value={
-              temporal && (
+              temporal && !graph.meta.expandedOverview && (
                 <p className="text-[11px] text-muted-foreground">
                   <Localized value={" Mapa limitado aos "} />
                   <Localized value={num(temporal.meta.node_limit)} />
@@ -1567,7 +1533,7 @@ function MapForCutoff({
           />
           <Localized
             value={
-              <MapArticles
+              archive ? <ArchiveArticles key={start+":"+end+":"+(selectedNode?.id ?? "")} start={start} end={end} concepts={selectedNode ? [selectedNode] : []} auditedTotal={selectedNode ? selectedNode.pubs : graph.meta.n_articles} /> : <MapArticles
                 key={start + ":" + end + ":" + articleMeshIds.join(",")}
                 start={start}
                 end={end}

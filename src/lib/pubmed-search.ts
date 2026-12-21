@@ -7,19 +7,28 @@ export interface PubmedSearchInput {
   offset: number;
   from?: number | undefined;
   to?: number | undefined;
+  includeMesh?: boolean | undefined;
+  sort?: "relevance" | "pub_date" | undefined;
 }
 export interface PubmedSearchPage {
   term: string;
   total: number;
   offset: number;
   next: number | null;
-  records: { pmid: string; title: string; journal: string; date: string }[];
+  records: {
+    pmid: string;
+    title: string;
+    journal: string;
+    date: string;
+    mesh?: { id: string; label: string }[];
+  }[];
+  meshStatus?: "available" | "unavailable";
   retrievedAt: string;
 }
 
 export function pubmedTerm({ term, from, to, offset }: PubmedSearchInput): string {
   const trimmed = term.trim();
-  if (!trimmed || trimmed.length > 300) throw new Error("Invalid PubMed search term.");
+  if (!trimmed || trimmed.length > 1600) throw new Error("Invalid PubMed search term.");
   if (
     !Number.isInteger(offset) ||
     offset < 0 ||

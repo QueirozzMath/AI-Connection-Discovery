@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { CheckCircle2, Database, HardDrive, Network, Search, Clock, AlertCircle, ExternalLink } from "lucide-react";
+import status from "@/lib/research-progress.json";
+
+
+type PackagedCorpus = { n_articles: number; corpus_years?: number[] };
+const repo = "https://github.com/QueirozzMath/AI-Connection-Discovery/blob/research/pubmed-scale-5m/research/";
+
+export function EngineProgressPage() {
+  const { language } = useLanguage();
+  const en = language === "en";
+  const tr = (pt: string, english: string) => en ? english : pt;
+  const fmt = (n: number, decimals = 0) => n.toLocaleString(en ? "en-US" : "pt-BR", { maximumFractionDigits: decimals });
+  const gib = (n: number) => fmt(n / 1024 ** 3, 2) + " GiB";
+  const [packaged, setPackaged] = useState<PackagedCorpus | null>(null);
+  const [packageUnavailable, setPackageUnavailable] = useState(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/data/index.json", { signal: abort.signal })
+      .then(r => { if (!r.ok) throw Error("index unavailable"); return r.json(); })
+      .then(d => { if (!Number.isSafeInteger(d.n_articles)) throw Error("invalid count"); setPackaged(d); })
+      .catch(() => { if (!abort.signal.aborted) setPackageUnavailable(true); });
+    return () => abort.abort();
+  }, []);
+  const pct = 100 * status.baselineBatches / status.baselineExpected;
+  const metrics = [
+    { label: tr("Registros únicos", "Unique records"), value: fmt(status.records), Icon: Database },
+    { label: tr("Resumos indexados", "Indexed abstracts"), value: fmt(status.eligible), Icon: Search },
+    { label: tr("Vínculos artigo–MeSH", "Article–MeSH links"), value: fmt(status.meshAssociations), Icon: Network },
+    { label: tr("Armazenamento total", "Total storage"), value: gib(status.diskBytes), Icon: HardDrive }
+  ];
+  const tasks = [
+    [tr("Motor DuckDB + Parquet", "DuckDB + Parquet engine"), true],
+    [tr("Índices lexical, semântico e híbrido", "Lexical, semantic and hybrid indices"), true],
+    [tr("1 milhão de registros", "1 million records"), true],
+    [tr("5 milhões de registros · auditoria", "5 million records · audit"), true],
+    [tr("10 milhões de registros", "10 million records"), false],
+    [tr("Baseline integral e atualizações oficiais", "Full baseline and official updates"), false],
+    [tr("Avaliação científica controlada e revisão humana", "Controlled scientific evaluation and human review"), false],
+    [tr("Backend ampliado acessível publicamente", "Publicly accessible expanded backend"), false],
+  ] as const;
+  return (
+    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-muted-foreground">AI Connection Discovery · ICML 2027</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{tr("Progresso da pesquisa", "Research progress")}</h1>
+          <p className="mt-2 max-w-3xl text-muted-foreground">{tr("Acompanhamento da expansão do PubMed, da integridade do motor e das próximas etapas experimentais.", "Tracking PubMed expansion, engine integrity, and the upcoming experimental milestones.")}</p>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm"><Clock className="size-4" />{tr("Snapshot auditado", "Audited snapshot")} · {status.asOf}</span>
+      </header>
+      <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-wrap gap-4 justify-between items-start">
+          <div><p className="text-sm text-muted-foreground">{tr("Corpus de pesquisa · executor Linux", "Research corpus · Linux executor")}</p><h2 className="mt-1 font-display text-4xl font-semibold tabular-nums">{fmt(status.records)}</h2><p className="mt-1 text-sm">{tr("PMIDs únicos", "Unique PMIDs")} · {status.firstYear}–{status.lastYear}</p></div>
+          <span className="flex items-center gap-2 rounded-full border border-emerald-600/40 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4" />{tr("Auditoria aprovada", "Audit passed")}</span>
+        </div>
+        <div className="mt-5 flex justify-between gap-3 text-sm"><span>{tr("Lotes oficiais ingeridos", "Official batches ingested")}</span><strong className="tabular-nums">{fmt(status.baselineBatches)} / {fmt(status.baselineExpected)} · {fmt(pct, 1)}%</strong></div>
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={tr("Lotes da baseline", "Baseline batches")} aria-valuemin={0} aria-valuemax={status.baselineExpected} aria-valuenow={status.baselineBatches}><div className="h-full rounded-full bg-primary" style={{width: pct+"%"}} /></div>
+        <p className="mt-3 text-sm text-muted-foreground">{tr("Percentual de lotes, não de artigos. Atualizações diárias ainda não aplicadas.", "Percentage of batches, not articles. Daily updates have not yet been applied.")}</p>
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {metrics.map(({label,value,Icon}) => <div key={label} className="min-w-0 rounded-lg border border-border bg-background/30 p-3 sm:p-4"><Icon className="mb-3 size-5 text-muted-foreground" /><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 break-words text-lg sm:text-2xl font-semibold tabular-nums">{value}</p></div>)}
+        </div>
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold flex items-center gap-2"><AlertCircle className="size-5 text-muted-foreground" />{tr("Corpus do site versus corpus de pesquisa", "Site corpus vs. research corpus")}</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-border p-4">
+            <p className="text-sm text-muted-foreground">{tr("Amostra incluída nesta publicação", "Sample packaged in this publication")}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{packaged ? fmt(packaged.n_articles) : packageUnavailable ? "—" : tr("Carregando…", "Loading…")}</p>
+            {packaged?.corpus_years && <p className="text-sm text-muted-foreground">{packaged.corpus_years.join("–")}</p>}
+          </div>
+          <div className="rounded-lg border border-border p-4">
+            <p className="text-sm text-muted-foreground">{tr("Motor externo validado", "Validated external engine")}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{fmt(status.records)}</p>
+            <p className="text-sm text-muted-foreground">{tr("Não incorporado ao site", "Not bundled with the site")}</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tr("O painel mostra resultados versionados, não telemetria ao vivo. O corpus ampliado não está hospedado neste site; sua exploração requer uma API externa conectada. Os números não alteram a base utilizada pelos agentes.", "This panel displays versioned results, not live telemetry. The expanded corpus is not hosted on this site; exploring it requires a connected external API. These numbers do not change the corpus used by the agents.")}</p>
+      </section>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="rounded-xl border border-border bg-card p-5">
+          <h2 className="text-lg font-semibold">{tr("Desempenho operacional", "Operational performance")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{tr("Executor Linux · sem chamadas ao LLM", "Linux executor · no LLM calls")}</p>
+          <dl className="mt-4 divide-y divide-border text-sm">
+            {[["BM25", status.queries.lexical.medianSeconds],["LSA",status.queries.semantic.medianSeconds],[tr("Híbrida","Hybrid"),status.queries.hybrid.medianSeconds],[tr("Atlas (1.200 nós)", "Atlas (1,200 nodes)"),status.graph.seconds]].map(([label,s]) => <div key={label} className="flex items-center justify-between gap-3 py-3"><dt>{label}</dt><dd className="font-mono tabular-nums">{fmt(Number(s),2)} s</dd></div>)}
+            <div className="flex justify-between gap-3 py-3"><dt>{tr("Pico de RAM do indexador", "Indexer peak RAM")}</dt><dd className="font-mono">{fmt(status.indexPeakRssMiB/1024,2)} GiB</dd></div>
+          </dl>
+          <p className="mt-2 text-sm text-muted-foreground">{tr("Medições de infraestrutura, não evidência de novidade científica. Não foram medidas no MacBook.", "Infrastructure measurements, not evidence of scientific novelty. Not measured on the MacBook.")}</p>
+        </section>
+        <section className="rounded-xl border border-border bg-card p-5">
+          <h2 className="text-lg font-semibold">{tr("Próximo marco: 10 milhões", "Next milestone: 10 million")}</h2>
+          <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">{tr("Aguardando volume com capacidade suficiente", "Awaiting adequate storage volume")}</p>
+          <dl className="mt-4 divide-y divide-border text-sm">
+            <div className="flex justify-between gap-3 py-3"><dt>{tr("Próximo lote","Next batch")}</dt><dd className="font-mono">{status.nextBatch}</dd></div>
+            <div className="flex justify-between gap-3 py-3"><dt>{tr("Espaço livre medido","Measured free space")}</dt><dd className="font-mono">{gib(status.capacity.observedFreeBytes)}</dd></div>
+            <div className="flex justify-between gap-3 py-3"><dt>{tr("Espaço livre estimado necessário","Estimated free space needed")}</dt><dd className="font-mono">{gib(status.capacity.requiredFreeBytes)}</dd></div>
+          </dl>
+          <p className="mt-2 text-sm text-muted-foreground">{tr("Cenário conservador, incluindo índices antigos, temporários e 15 GiB de reserva; não é uma garantia de espaço máximo.", "Conservative scenario retaining old indices, temporary files, and 15 GiB free reserve; not a guaranteed maximum.")}</p>
+        </section>
+      </div>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold">{tr("Planejamento", "Roadmap")}</h2>
+        <ul className="mt-3 grid gap-1 sm:grid-cols-2">
+          {tasks.map(([name,done]) => <li key={name} className="flex items-center gap-3 border-b border-border py-3 text-sm">{done ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" /> : <span className="size-5 shrink-0 rounded-full border border-muted-foreground/50" />}<span className="flex-1">{name}</span><span className="text-xs text-muted-foreground">{done ? tr("Validado","Validated") : tr("Pendente","Pending")}</span></li>)}
+        </ul>
+      </section>
+      <footer className="space-y-3 pb-5 text-sm text-muted-foreground">
+        <p>{tr("Revisão auditada", "Audited revision")}: <code className="break-all">{status.revision}</code></p>
+        <div className="flex flex-wrap gap-4">
+          {[[tr("Relatório de auditoria","Audit report"),"knowledge-engine/five-million-validation-notes.md"],[tr("Diagnóstico de capacidade","Capacity report"),"knowledge-engine/ten-million-capacity-2026-12-18.json"],[tr("Plano de pesquisa","Research roadmap"),"ROADMAP.md"]].map(([label,path]) => <a key={path} className="inline-flex items-center gap-1 text-primary underline underline-offset-4" href={repo+path} target="_blank" rel="noreferrer">{label}<ExternalLink className="size-3.5" /></a>)}
+        </div>
+      </footer>
+    </main>
+  );
+}
+
