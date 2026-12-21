@@ -5,11 +5,15 @@ import {
   type AiProvenance,
 } from "./ai-settings";
 const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
+const KILO = "https://ai-gateway.kilo.ai/api/v1";
+const KILO_MODEL = "kilo-auto/free";
+const KILO_STRUCTURED_MODEL = "prime-intellect/intellect-4:free";
+const kiloEnabled = () => process.env["AI_DISABLE_KILO"] !== "1";
 const OR = "https://openrouter.ai/api/v1";
 const FREE_MODEL = "Meta-Llama-3_3-70B-Instruct";
 const MAX_BODY = 1_000_000;
 // OVHcloud anonymous limits are per IP and per model; OpenRouter free-tier
-// account limits are provider-wide. Never retry a rate-limited scope before Retry-After.
+// and Kilo anonymous limits are provider-wide. Never retry a rate-limited scope before Retry-After.
 const freeCooldowns = new Map<string, number>();
 const FREE_ATTEMPTS = 6;
 // A request rejected at the provider quota gate does not consume an inference
@@ -24,7 +28,7 @@ const FREE_PREFERENCE = [
 ];
 let cachedCatalog: { expires: number; models: { id: string; label: string }[] } | undefined;
 const quotaKey = (target: Target) =>
-  target.provider === "openrouter" ? "openrouter" : target.provider + ":" + target.model;
+  ["openrouter", "kilo"].includes(target.provider) ? target.provider : target.provider + ":" + target.model;
 function cooldown(target: Target, retryAfter?: string | null) {
   const parsed = retryAfter && /^\d+$/.test(retryAfter)
     ? Number(retryAfter)
@@ -103,7 +107,7 @@ export function aiConfiguration() {
   return {
     configured: true,
     freeAvailable: true,
-    freeProvider: process.env["OPENROUTER_API_KEY"] ? "OpenRouter / OVHcloud" : "OVHcloud",
+    freeProvider: [kiloEnabled() ? "Kilo AI" : "", "OVHcloud", process.env["OPENROUTER_API_KEY"] ? "OpenRouter" : ""].filter(Boolean).join(" / "),
     freeModel: FREE_MODEL,
     openRouterConfigured: Boolean(process.env["OPENROUTER_API_KEY"]?.trim()),
     customEndpoints: customEndpoints(),
@@ -117,6 +121,9 @@ export async function aiModelCatalog() {
     return { ...base, freeModels: cachedCatalog.models };
   type Model = { id: string; label: string };
   const models: Model[] = [{ id: "ovhcloud:" + FREE_MODEL, label: "Llama 3.3 70B · OVHcloud" }];
+  if (kiloEnabled()) {
+    models.unshift({ id: "kilo:" + KILO_MODEL, label: "Auto Free · Kilo AI" }, { id: "kilo:" + KILO_STRUCTURED_MODEL, label: "Intellect 4 · Kilo AI" });
+  }
   if (base.openRouterConfigured)
     models.push({ id: "openrouter:openrouter/free", label: "OpenRouter · free router" });
   const catalogs = await Promise.allSettled([
@@ -128,13 +135,14 @@ export async function aiModelCatalog() {
           (r) => (r.ok ? r.json() : null),
         )
       : Promise.resolve(null),
+    kiloEnabled() ? fetch(KILO + "/models", { signal: AbortSignal.timeout(5000), redirect: "manual" }).then(r => r.ok ? r.json() : null) : Promise.resolve(null),
   ]);
   for (const [i, item] of catalogs.entries()) {
     if (item.status !== "fulfilled" || !item.value || !Array.isArray(item.value.data)) continue;
     for (const record of item.value.data) {
       if (typeof record?.id !== "string" || !/^[a-zA-Z0-9._:/-]{1,200}$/.test(record.id)) continue;
       if (
-        i === 1 &&
+        i !== 0 &&
         (!record.id.endsWith(":free") ||
           Number(record.pricing?.prompt) !== 0 ||
           Number(record.pricing?.completion) !== 0)
@@ -147,9 +155,10 @@ export async function aiModelCatalog() {
         )
       )
         continue;
-      const id = (i === 0 ? "ovhcloud:" : "openrouter:") + record.id;
+      if (i === 2 && !record.supported_parameters?.includes("response_format")) continue;
+      const id = (i === 0 ? "ovhcloud:" : i === 1 ? "openrouter:" : "kilo:") + record.id;
       if (!models.some((m) => m.id === id))
-        models.push({ id, label: record.id + " · " + (i === 0 ? "OVHcloud" : "OpenRouter") });
+        models.push({ id, label: record.id + " · " + (i === 0 ? "OVHcloud" : i === 1 ? "OpenRouter" : "Kilo AI") });
     }
   }
   const freeModels = models.slice(0, 60);
@@ -173,6 +182,8 @@ function freeTarget(id: string): Target | undefined {
   if (!/^[a-zA-Z0-9._:/-]{1,200}$/.test(model)) return undefined;
   if (provider === "ovhcloud")
     return { provider, model, url: OVH + "/chat/completions", dialect: "chat", free: true };
+  if (provider === "kilo" && kiloEnabled() && (model === "kilo-auto/free" || model.endsWith(":free")))
+    return { provider, model, url: KILO + "/chat/completions", dialect: "chat", free: true };
   const key = process.env["OPENROUTER_API_KEY"]?.trim();
   if (provider === "openrouter" && key && (model === "openrouter/free" || model.endsWith(":free")))
     return { provider, model, key, url: OR + "/chat/completions", dialect: "chat", free: true };
@@ -181,6 +192,7 @@ function freeTarget(id: string): Target | undefined {
 function rankFree(target: Target) {
   const rank = FREE_PREFERENCE.findIndex(model => model.toLowerCase() === target.model.toLowerCase());
   if (rank >= 0) return rank;
+  if (target.provider === "kilo") return target.model === KILO_MODEL ? -2 : -1;
   if (target.provider === "openrouter") return 0;
   const size = Number(target.model.match(/(\d+(?:\.\d+)?)B(?:-|$)/i)?.[1] ?? 0);
   return 100 - Math.min(99, size / 10);
@@ -197,6 +209,9 @@ async function fallbackTargets(): Promise<Target[]> {
   return list.map(m => freeTarget(m.id)).filter((t): t is Target => Boolean(t))
     .sort((a, b) => rankFree(a) - rankFree(b) || a.model.localeCompare(b.model));
 }
+function providerFallbacks(): Target[] {
+  return kiloEnabled() ? [freeTarget("kilo:" + KILO_MODEL)!] : [];
+}
 function targets(settings: AiSettings, key?: string): Target[] {
   if (settings.mode === "free") {
     // Personal credentials and model names are deliberately ignored in this mode.
@@ -204,9 +219,10 @@ function targets(settings: AiSettings, key?: string): Target[] {
     if (settings.freeModel) {
       const preferred = freeTarget(settings.freeModel);
       if (!preferred) throw new AiError("model", "Modelo gratuito não disponível nesta configuração.");
-      return [preferred];
+      return [preferred, ...(providerFallbacks().filter(t => t.provider !== preferred.provider))];
     }
     return [
+      ...providerFallbacks(),
       ...(routerKey
         ? [
             {
@@ -297,13 +313,13 @@ function request(target: Target, system: string, prompt: string, schema?: Record
     body = {
       model: target.model,
       messages,
-      stream: target.free,
-      response_format: schema
+      stream: target.free && target.provider !== "kilo",
+      ...((target.provider === "kilo" && target.model === KILO_MODEL) ? {} : { response_format: schema && target.provider !== "kilo"
         ? {
             type: "json_schema",
             json_schema: { name: "scientific_hypothesis", strict: true, schema },
           }
-        : { type: "json_object" },
+        : { type: "json_object" } }),
       ...(target.provider === "openai"
         ? { max_completion_tokens: target.reasoningEffort ? 24576 : 8192 }
         : { max_tokens: 8192 }),
@@ -492,7 +508,7 @@ async function executeAiJson(
       try {
         const response = await fetch(target.url, {
           method: "POST",
-          ...request(target, system, prompt, schema),
+          ...request(target, validationFailure ? system + "\nA resposta anterior falhou na validação. Revise cuidadosamente todos os campos, IDs, citações literais e requisitos de evidência. Retorne somente o JSON solicitado." : system, prompt, schema),
           signal: controller.signal,
           redirect: "manual",
         });
@@ -523,7 +539,7 @@ async function executeAiJson(
           throw new AiError("scientific_validation", error instanceof Error ? error.message : "Resposta científica inválida.");
         }
       }
-      // OpenRouter's router reports the actual serving model, rather than its routing alias.
+      // OpenRouter and Kilo routers may report the actual serving model rather than their alias.
       const model =
         typeof payload.model === "string" && /^[\w.\/:\-]{1,200}$/.test(payload.model)
           ? payload.model
@@ -577,9 +593,9 @@ async function executeAiJson(
         if (["model", "request", "credentials", "credits"].includes(last.code))
           unavailableModels.set(target.provider + ":" + target.model, Date.now() + 5 * 60_000);
         if (last.code === "quota" && available(target)) cooldown(target);
-        // Switch only between documented independent scopes; a shared OpenRouter quota
+        // Switch only between documented independent scopes; a shared provider quota
         // blocks all its models. Keep the same evidence and never select a paid model.
-        if (["credentials", "credits"].includes(last.code) && target.provider === "openrouter")
+        if (["credentials", "credits"].includes(last.code) && ["openrouter", "kilo"].includes(target.provider))
           cooldown(target);
         continue;
       }
