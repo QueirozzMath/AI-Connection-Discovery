@@ -60,8 +60,8 @@ export function DecadeConnections({
         <p className="text-xs text-muted-foreground">
           {fmt(rows.length)}{" "}
           {tr(
-            "descritores com coocorrência. Todas as conexões são destacadas, respeitando os filtros ativos.",
-            "co-indexed descriptors. Every connection is highlighted, subject to active filters.",
+            "descritores com coocorrência. Até 160 ligações são desenhadas; a lista e a inferência continuam completas.",
+            "co-indexed descriptors. Up to 160 edges are drawn; the list and inference remain complete.",
           )}
         </p>
       )}

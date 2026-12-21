@@ -6,18 +6,17 @@ import { Button } from "@/components/ui/button";
 import { archiveCatalog } from "@/lib/archive-atlas";
 import { auditedPeriods, decadeManifest, loadDecadeGraph } from "@/lib/decade-atlas";
 import { neighborhoodManifest } from "@/lib/mesh-neighborhood";
-import { buildAdjacency, discover } from "@/lib/discovery";
-import { validateTemporalPair } from "@/lib/investigation/decade-discovery.functions";
+import { discoverOpenPaths, validateTemporalPair } from "@/lib/investigation/decade-discovery.functions";
 import { Database, FlaskConical, Download, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/progress")({
   head: () => ({ meta: [{ title: "Validação científica | AI Connection Discovery" }] }),
-  validateSearch: (search: Record<string, unknown>) => ({ view: search['view'] === "engine" ? "engine" as const : undefined }),
+  validateSearch: (search: Record<string, unknown>) => ({ view: search["view"] === "engine" ? "engine" as const : undefined }),
   component: () => Route.useSearch().view === "engine" ? <EngineProgressPage /> : <ValidationPage />,
   ssr: false,
 });
 type TestRow = {
-  group: "ranking" | "random";
+  group: "ranking" | "random" | "visual";
   a: string;
   b: string;
   c: string;
@@ -39,6 +38,10 @@ type Experiment = {
   revision: string;
   createdAt: string;
   rows: TestRow[];
+  anchors: string[];
+  fullCandidates: number;
+  visualCandidates: number;
+  falseNovel: number;
 };
 const periods = auditedPeriods.filter((p) => p.edges > 0);
 function shuffle<T>(items: T[], seed: number) {
@@ -72,18 +75,25 @@ function ValidationPage() {
       const train = periods.find((p) => p.start === start)!;
       setProgress(tr("Carregando o grafo pré-teste…", "Loading pre-test graph…"));
       const graph = await loadDecadeGraph(train);
-      const candidates = discover(graph, buildAdjacency(graph), {
-        mode: "global",
-        randomSeed: seed,
-        sampleNodes: 200,
-        limit: 200,
-      });
-      const top = candidates.slice(0, k);
-      const random = shuffle(candidates.slice(k), seed).slice(0, k);
-      const work = [
-        ...top.map((p) => ({ p, group: "ranking" as const })),
-        ...random.map((p) => ({ p, group: "random" as const })),
+      const anchors=shuffle(graph.nodes.filter(n=>n.deg>0),seed).slice(0,3);
+      const sampled:Awaited<ReturnType<typeof discoverOpenPaths>>[]=[];
+      for(const [i,anchor] of anchors.entries()){
+        setProgress(tr("Consultando a rede completa: semente ","Querying full network: seed ")+(i+1)+"/"+anchors.length);
+        sampled.push(await discoverOpenPaths({data:{start,a:anchor.id,frontierOffset:Math.abs(seed)%12}}));
+      }
+      const dedup=(paths:typeof sampled[number]["paths"])=>{
+        const seen=new Set<string>();
+        return [...paths].sort((x,y)=>y.score-x.score||x.ids.join("|").localeCompare(y.ids.join("|"))).filter(p=>{
+          const key=[p.ids[0],p.ids[2]].sort().join("|");if(seen.has(key))return false;seen.add(key);return true;
+        });
+      };
+      const candidates=dedup(sampled.flatMap(r=>r.paths)), visual=dedup(sampled.flatMap(r=>r.visualPaths));
+      const work=[
+        ...candidates.slice(0,k).map(p=>({p,group:"ranking" as const})),
+        ...shuffle(candidates.slice(k),seed).slice(0,k).map(p=>({p,group:"random" as const})),
+        ...visual.slice(0,k).map(p=>({p,group:"visual" as const})),
       ];
+      const byId=new Map(graph.nodes.map(n=>[n.id,n]));
       if (!work.length)
         throw Error(
           tr(
@@ -98,14 +108,13 @@ function ValidationPage() {
         k,
         revision: archiveCatalog.revision,
         createdAt: new Date().toISOString(),
-        rows: [],
+        rows: [], anchors:anchors.map(n=>n.id), fullCandidates:sampled.reduce((n,r)=>n+r.candidateCount,0), visualCandidates:sampled.reduce((n,r)=>n+r.visualCandidateCount,0), falseNovel:sampled.reduce((n,r)=>n+r.falseNovelCount,0),
       };
       setExperiment({ ...exp, rows: [] });
       for (const [i, { p, group }] of work.entries()) {
         setProgress(tr("Verificando par", "Checking pair") + " " + (i + 1) + "/" + work.length);
-        const a = graph.nodes[p.a]!,
-          b = graph.nodes[p.bridges[0]!]!,
-          c = graph.nodes[p.c]!;
+        const [a,b,c]=p.ids.map(id=>byId.get(id));
+        if(!a||!b||!c)throw Error("Descriptor missing from audited period");
         const row: TestRow = {
           group,
           a: a.label,
@@ -114,7 +123,7 @@ function ValidationPage() {
           aId: a.id,
           bId: b.id,
           cId: c.id,
-          score: p.priority,
+          score: p.score,
           ab: null,
           bc: null,
           ac: null,
@@ -161,8 +170,8 @@ function ValidationPage() {
     const data = {
       ...experiment,
       method:
-        "Candidate priority vs seeded random sample from remaining top-200 preview candidates; exact training and later-period MeSH pair counts. Training is an interval, not cumulative history. Positive outcome is a later direct co-indexing, not causal confirmation. MeSH assignments use the 2026 baseline grouped by publication year; the study is retrospective and cannot claim historical availability of indexing.",
-      metrics: { ranking: metrics("ranking"), random: metrics("random") },
+        "Three deterministic seeds, two exact frontier rows per seed; ranking and random among complete-row candidates vs top-160 per-row ablation with same frontiers. Exact training and later-period MeSH pair counts; reduced false novelties are excluded. Bounded search, not exhaustive. Training is an interval, not cumulative history. Positive outcome is a later direct co-indexing, not causal confirmation. MeSH assignments use the 2026 baseline grouped by publication year; the study is retrospective and cannot claim historical availability of indexing.",
+      metrics: { ranking: metrics("ranking"), random: metrics("random"), visual: metrics("visual") },
     };
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
@@ -298,8 +307,8 @@ function ValidationPage() {
           )}
           <p className="text-xs text-muted-foreground">
             {tr(
-              "Comparação exploratória: ranking de pontes versus amostra pseudoaleatória dos demais candidatos da prévia do grafo (até 200). Não equivale a um benchmark de todo o espaço de pares, nem testa novidade cumulativa anterior ao treino; coocorrência não demonstra causalidade. Os descritores são os da edição 2026, agrupados por ano de publicação; a disponibilidade histórica da indexação não é garantida.",
-              "Exploratory comparison: bridge ranking vs seeded random draws from remaining graph-preview candidates (up to 200). Not a full pair-space benchmark or a test of cumulative novelty before training; co-occurrence does not demonstrate causality. This retrospective uses the 2026 MeSH assignments grouped by publication year; historical indexing availability is not guaranteed.",
+              "Comparação exploratória: mesmas três sementes e duas fronteiras por semente; ranking completo, amostra pseudoaleatória e ablação de 160 vizinhos por linha. Não equivale a um benchmark de todo o espaço de pares, nem testa novidade cumulativa anterior ao treino; coocorrência não demonstra causalidade. Os descritores são os da edição 2026, agrupados por ano de publicação; a disponibilidade histórica da indexação não é garantida.",
+              "Exploratory comparison: the same three seeds and two frontiers per seed; full-row ranking, seeded random sample and 160-neighbor ablation. Not a full pair-space benchmark or a test of cumulative novelty before training; co-occurrence does not demonstrate causality. This retrospective uses the 2026 MeSH assignments grouped by publication year; historical indexing availability is not guaranteed.",
             )}
           </p>
         </section>
@@ -308,15 +317,16 @@ function ValidationPage() {
             <h2 className="font-semibold">
               {tr("Resultados do experimento", "Experiment results")}
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(["ranking", "random"] as const).map((group) => {
+            <p className="text-sm text-muted-foreground">{tr("Candidatos nas fronteiras completas","Full-frontier candidates")}: {fmt(experiment.fullCandidates)} · {tr("Reduzidos","Reduced")}: {fmt(experiment.visualCandidates)} · {tr("Falsas novidades na redução","False novelties in reduction")}: {fmt(experiment.falseNovel)}</p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(["ranking", "random","visual"] as const).map((group) => {
                 const m = metrics(group);
                 return (
                   <div key={group} className="space-y-2 rounded-lg border p-4">
                     <p className="text-sm font-medium">
                       {group === "ranking"
                         ? tr("Ranking de pontes", "Bridge ranking")
-                        : tr("Amostra aleatória", "Random sample")}
+                        : group==="visual" ? tr("Redução visual · 160","Visual reduction · 160") : tr("Amostra aleatória", "Random sample")}
                     </p>
                     <p className="text-3xl font-semibold tabular-nums">
                       {m.valid ? ((100 * m.hits) / m.valid).toFixed(1) + "%" : "—"}
@@ -366,7 +376,7 @@ function ValidationPage() {
                       <td className="p-2">
                         {r.group === "ranking"
                           ? tr("Ranking", "Ranking")
-                          : tr("Aleatório", "Random")}
+                          : r.group==="visual" ? tr("Visual","Visual") : tr("Aleatório", "Random")}
                       </td>
                       <td className="p-2">
                         <Link

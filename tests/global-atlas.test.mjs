@@ -93,10 +93,13 @@ test("global growth uses exact observed frequencies and normalizes unequal perio
   assert.ok(scores.some(x=>x<0) && scores.some(x=>x>0));
 });
 
-test("global map displays all exact neighbors instead of truncating a selected row", () => {
+test("global map fetches all exact neighbors and caps only the render graph", () => {
   const source = readFileSync(new URL("../src/routes/index.tsx", import.meta.url), "utf8");
   assert.match(source, /rows\.length !== target\.deg/);
   assert.match(source, /for \(const \{ id, count \} of exact\)/);
   assert.doesNotMatch(source, /exactNeighbors\.data\.slice/);
+  assert.match(source, /topVisual\(\[\.\.\.row\]/);
+  assert.match(source, /topVisual\(displayGraph.edges.filter/);
+  assert.match(source, /await discoverOpenPaths/);
   assert.match(source, /prefetchQuery\(neighborOptions\(target\)\)/);
 });

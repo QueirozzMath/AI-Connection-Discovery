@@ -10,9 +10,10 @@ import {
   type PeriodSummary,
 } from "../decade-atlas.ts";
 import { archiveCatalog } from "../archive-atlas.ts";
+import { bridgeAblation, enumerateClosed, enumerateOpen, rankFrontier, topVisual } from "./full-graph.ts";
 import type { Plan } from "./core.ts";
 
-export type DecadePathRef = { start: number; revision: string; path: [string, string, string] };
+export type DecadePathRef = { start: number; revision: string; path: string[] };
 
 type Dictionary = { revision: string; descriptors: [id: string, label: string][] };
 let dictionaryCache: Dictionary | undefined;
@@ -119,36 +120,64 @@ async function openPeriod(start: number, a: string, c: string) {
   return { info, counts, left, right, term };
 }
 
-export async function discoverDecade(start: number, a: string, c: string) {
-  const { info, counts, left, right, term } = await openPeriod(start, a, c);
-  const [nA, nC] = info.endpointCounts;
-  const bridges = left
-    .flatMap(([rank, ab]) => {
-      const bc = right.get(rank);
-      if (ab < 2 || !bc || bc < 2) return [];
-      const nB = counts.get(rank)!;
-      const relevance = Math.min(ab / Math.sqrt(nA! * nB), bc / Math.sqrt(nC! * nB));
-      const specificity = Math.log(info.records / nB);
-      const reliability = -Math.expm1(-Math.min(ab, bc) / 4);
-      return [{ ...term(rank), ab, bc, score: relevance * specificity * reliability }];
-    })
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        Math.min(b.ab, b.bc) - Math.min(a.ab, a.bc) ||
-        a.id.localeCompare(b.id),
-    );
-  return { ...info, bridgeCount: bridges.length, bridges: bridges.slice(0, 12) };
+export async function discoverDecade(start: number, a: string, c: string, maxEdges=2, frontierOffset=0, preferredBridge?:string) {
+  const { info, counts, left, right, term } = await openPeriod(start,a,c);
+  const vocab=await dictionary();
+  const ar=vocab.descriptors.findIndex(([id])=>id===a), cr=vocab.descriptors.findIndex(([id])=>id===c);
+  const rows=new Map([[ar,left],[cr,[...right]]]);
+  const excluded=new Set([ar,cr]);
+  const l=maxEdges>2?rankFrontier(left,ar,counts,info.records,excluded).slice(frontierOffset,frontierOffset+1):[];
+  const r=maxEdges>2?rankFrontier([...right],cr,counts,info.records,excluded).slice(frontierOffset,frontierOffset+1):[];
+  const frontier=[...new Set([...l,...r])];
+  if(frontier.length){
+    const data=await exactPeriod(start,frontier);
+    for(const [rank,row] of data.rows)rows.set(rank,row);
+  }
+  const paths=enumerateClosed(ar,cr,rows,counts,info.records,l,r,maxEdges);
+  const ablation=bridgeAblation(ar,cr,rows,counts,info.records);
+  const short=paths.filter(p=>p.ranks.length===3), limit=maxEdges===2?40:20;
+  const preferred=preferredBridge?short.find(p=>term(p.ranks[1]!).id===preferredBridge):undefined;
+  const chosen=short.slice(0,limit);
+  if(preferred&&!chosen.includes(preferred))chosen[chosen.length-1]=preferred;
+  return {...info, bridgeCount:ablation.full, pathCount:paths.length, frontierCount:frontier.length,
+    maxEdges, frontierOffset, ablation,
+    paths:[...chosen,...paths.filter(p=>p.ranks.length===4).slice(0,maxEdges===3?20:10),...paths.filter(p=>p.ranks.length===5).slice(0,10)].map(p=>({id:p.ranks.map(rank=>term(rank).id).join("|"),nodes:p.ranks.map(term),supports:p.supports,score:p.score})),
+  };
+}
+
+export async function discoverOpenDecade(start:number,a:string,frontierOffset=0) {
+  const vocab=await dictionary();const ar=vocab.descriptors.findIndex(([id])=>id===a);
+  if(ar<0)throw new Error("Unknown descriptor");
+  const base=await exactPeriod(start,[ar]), row=base.rows.get(ar)!;
+  const frontier=rankFrontier(row,ar,base.counts,base.records,new Set([ar])).slice(frontierOffset,frontierOffset+2);
+  if(!frontier.length)return {paths:[],visualPaths:[],candidateCount:0,visualCandidateCount:0,frontierCount:0,falseNovelCount:0};
+  const expanded=await exactPeriod(start,frontier);
+  expanded.rows.set(ar,row);
+  const paths=enumerateOpen(ar,expanded.rows,base.counts,base.records,frontier);
+  const reduced=new Map([...expanded.rows].map(([rank,items])=>[rank,topVisual(items,x=>x[1],x=>x[0])]));
+  const reducedFrontier=frontier.filter(rank=>reduced.get(ar)!.some(([n])=>n===rank));
+  const visualPaths=enumerateOpen(ar,reduced,base.counts,base.records,reducedFrontier);
+  const direct=new Set(row.map(([rank])=>rank));
+  const serialize=(p:typeof paths[number])=>({...p,ids:p.ranks.map(rank=>vocab.descriptors[rank]![0])});
+  return {candidateCount:paths.length,visualCandidateCount:visualPaths.length,frontierCount:frontier.length,
+    falseNovelCount:visualPaths.filter(p=>direct.has(p.ranks[2]!)).length,
+    paths:paths.slice(0,80).map(serialize),visualPaths:visualPaths.slice(0,80).map(serialize)};
 }
 
 export async function validateDecadePath(ref: DecadePathRef) {
-  if (ref.revision !== decadeManifest.revision) throw new Error("Atlas revision has changed");
-  const [a, b, c] = ref.path;
-  const { info, counts, left, right, term } = await openPeriod(ref.start, a, c);
-  const match = left.find(([rank]) => right.has(rank) && term(rank).id === b);
-  if (!match || !counts.get(match[0])) throw new Error("No observed bridge for this period");
-  const plan: Plan = { nodes: [info.from, term(match[0]), info.to], arms: [[], []] };
-  return { ...info, plan, path: ref.path, supports: [match[1], right.get(match[0])!] };
+  if(ref.revision!==decadeManifest.revision)throw new Error("Atlas revision has changed");
+  if(ref.path.length<3||ref.path.length>5||new Set(ref.path).size!==ref.path.length)throw new Error("Invalid path");
+  const vocab=await dictionary();
+  const ranks=ref.path.map(id=>vocab.descriptors.findIndex(([d])=>d===id));
+  if(ranks.some(r=>r<0))throw new Error("Unknown descriptor");
+  // Every edge is checked against exact rows; include last endpoint to check A–C.
+  const summary=await exactPeriod(ref.start,ranks.slice(0,-1));
+  const supports=ranks.slice(1).map((r,i)=>new Map(summary.rows.get(ranks[i]!)!).get(r)??0);
+  if(supports.some(w=>w<2))throw new Error("Path lacks two co-indexed records per arm");
+  const nodes=ranks.map(r=>({id:vocab.descriptors[r]![0],label:vocab.descriptors[r]![1],aliases:[]}));
+  const plan:Plan={nodes,arms:supports.map(()=>[])};
+  const {start,end,revision,records}=summary;
+  return {start,end,revision,records,from:nodes[0]!,to:nodes.at(-1)!,directCooccurrence:new Map(summary.rows.get(ranks[0]!)!).get(ranks.at(-1)!)??0,plan,path:ref.path,supports};
 }
 
 /** Temporal test: observed training bridge, no training-period direct edge,
