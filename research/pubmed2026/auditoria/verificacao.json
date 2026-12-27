@@ -1,0 +1,96 @@
+{
+  "sha256": {
+    "extract.cpp": "37b80aca18fe9acfba710e06de18e6ea093c26be69946951aa0a5e1a3983b74a",
+    "resolve.cpp": "d86eb84862fe5a0895189adc5780f763f895a4680b0d776c180b4fedaa756b72",
+    "vocab.tsv": "d5d58ee41cb67f22b8a8af0f0d3ccc6193c65cdd7a67093b30125084c6562a14"
+  },
+  "batches": {
+    "1": {
+      "md5": "fb7c05737f47f7e07245f0c064c6e00a",
+      "binary_sha256": "7446855dec2a88673f0783ac5b37a4817e5405b7a5a70b72672e6142f4489c76",
+      "archived_matches": true,
+      "n_xml": 30000,
+      "n_cpp": 30000,
+      "books": 0,
+      "deletes": 0,
+      "review": 1392,
+      "retracted": 1,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    },
+    "1000": {
+      "md5": "b1ff0163f9c754ba33737b853677d450",
+      "binary_sha256": "ab092c6fc2672b67c21be4bb9544a8c343adf1f5056fb763dfa234efdcbf38af",
+      "archived_matches": null,
+      "n_xml": 30000,
+      "n_cpp": 30000,
+      "books": 0,
+      "deletes": 0,
+      "review": 2731,
+      "retracted": 53,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    },
+    "1335": {
+      "md5": "35b5eddf88f6772fc99fc00cfec173c9",
+      "binary_sha256": "e90d8df99c36ed45df474db67f3f188178ee8c39dde6aeeac945bfffe9fd0a30",
+      "archived_matches": null,
+      "n_xml": 14297,
+      "n_cpp": 14297,
+      "books": 0,
+      "deletes": 19,
+      "review": 1568,
+      "retracted": 44,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    },
+    "1779": {
+      "md5": "00480e3124ac4178a041b4e179898635",
+      "binary_sha256": "ae0e8265a1382e0edf57e93cd01717ffbec5c828b1f5e16d89936cd38a9dd949",
+      "archived_matches": null,
+      "n_xml": 5196,
+      "n_cpp": 5196,
+      "books": 0,
+      "deletes": 7,
+      "review": 700,
+      "retracted": 1,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    }
+  },
+  "resolution": {
+    "summary": "events replacements deletes live books mesh retracted bad_dates unknown_terms late_terms retained terms\n79493 0 26 79467 0 61597 71 341 0 61613 61176 609898\n",
+    "replacements_xml": 0,
+    "effective_deletes_xml": 0,
+    "active_xml": 79467,
+    "expected": 61176,
+    "actual": 61176,
+    "missing_or_changed": 0,
+    "extra_or_changed": 0,
+    "terms": 609898,
+    "examples": [
+      [],
+      []
+    ]
+  }
+}

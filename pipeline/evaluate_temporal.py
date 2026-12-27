@@ -2,7 +2,7 @@
 """Rolling, fixed-horizon evaluation of new MeSH co-indexing in the shipped sample.
 
 Run from the repository root with thread counts capped, see research/EVALUATION.md.
-No network, post-cutoff model inputs, biomedical hypotheses or external services.
+No network or external services. Current annotations are not historical snapshots.
 """
 import argparse
 import gzip
@@ -49,24 +49,68 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def load(corpus, vocabulary):
+def event_year(row, clock):
+    """Two retrospective sensitivity analyses, neither a historical snapshot."""
+    publication = row["year"]
+    if type(publication) is not int or not 1800 <= publication <= 2100:
+        raise ValueError("Invalid publication year")
+    if clock == "publication":
+        return publication
+    if clock not in ("index", "revision"):
+        raise ValueError("Unknown temporal basis")
+    dates = row.get("chronology")
+    if not isinstance(dates, dict):
+        raise ValueError("Missing chronology. Use a fresh ingestion, not legacy JSONL.")
+    required = ["pubmed", "completed", "medline"]
+    if clock == "revision":
+        required.append("revised")
+    if any(type(dates.get(k)) is not int or not 1800 <= dates[k] <= 2100 for k in required):
+        return None
+    return max([publication] + [dates[k] for k in required])
+
+
+def check_coverage(years, cutoffs, horizon):
+    # A necessary check only. Presence cannot establish full annual coverage.
+    need = {t + j for t in cutoffs for j in range(-7, horizon + 1)}
+    missing = sorted(need - set(years))
+    if missing:
+        raise ValueError(f"Missing growth or follow-up years: {missing}")
+
+
+def load(corpus, vocabulary, clock="publication", audit=None, matched=False):
     years, doc_terms, seen, names, earliest = [], [], set(), {}, {}
     with gzip.open(corpus, "rt") as stream:
         for line in stream:
             row = json.loads(line)
+            row["pmid"] = str(row["pmid"]).strip()
+            if not row["pmid"].isascii() or not row["pmid"].isdigit() or int(row["pmid"]) <= 0:
+                raise ValueError("Invalid PMID")
+            row["pmid"] = str(int(row["pmid"]))
             if row["pmid"] in seen:
                 raise ValueError(f"Duplicate PMID {row['pmid']}; resolve revisions before evaluation.")
             seen.add(row["pmid"])
+            year = event_year(row, clock)
+            if year is None or (matched and event_year(row, "revision") is None):
+                continue
             terms = {ui: name for ui, name, _ in row["mesh"] if ui.startswith("D")}
-            years.append(row["year"])
+            years.append(year)
             doc_terms.append(sorted(terms))
             for ui, name in terms.items():
-                if ui not in earliest or row["year"] < earliest[ui]:
-                    earliest[ui] = row["year"]
+                if ui not in earliest or year < earliest[ui]:
+                    earliest[ui] = year
                     names[ui] = name
+    if audit is not None:
+        audit.update(input_pmids=len(seen), excluded_missing_dates=len(seen)-len(years),
+                     clock=clock, historical_snapshot=False,
+                     matched=matched, uses_current_branches=(clock=="publication" and not matched))
+    if not years:
+        raise ValueError("No records with valid timestamps")
     with gzip.open(vocabulary, "rt") as stream:
         vocab = json.load(stream)
     branches = {r[0]: r[2][0][0] for r in vocab["descriptors"] if r[2]}
+    if matched or clock != "publication":
+        # Avoid using future branch assignments in the specificity heuristic.
+        branches = {}
     uis = sorted(names)
     lookup = {ui: i for i, ui in enumerate(uis)}
     cols = [lookup[ui] for terms in doc_terms for ui in terms]
@@ -324,15 +368,23 @@ def main():
     parser.add_argument("--output",type=Path,default=Path("research/results/temporal.json"))
     parser.add_argument("--sample",type=int,default=80000)
     parser.add_argument("--seed",type=int,default=17)
+    parser.add_argument("--clock", choices=("publication", "index", "revision"),
+                        default="publication", help="Retrospective event year for both features and labels")
+    parser.add_argument("--matched", action="store_true",
+                        help="Keep complete cases and disable current branch filters under all clocks")
     args = parser.parse_args()
+    if (args.matched or args.clock != "publication") and args.output.resolve() == Path("research/results/temporal.json").resolve():
+        parser.error("Specify a separate --output for the sensitivity analysis")
     if args.sample < 1000:
         parser.error("--sample must be at least 1,000")
     with threadpool_limits(limits=2):
-        data = load(args.corpus,args.vocabulary)
+        audit = {}
+        data = load(args.corpus,args.vocabulary,args.clock,audit,args.matched)
         years = data[0]
         years_used = sorted({t+j for t in TEST_CUTOFFS for j in (-8,-4,0)})
+        check_coverage(years,years_used,HORIZON)
         cohorts = {}
-        result = {"corpus_sha256":digest(args.corpus), "vocabulary_sha256":digest(args.vocabulary),
+        result = {"temporal_audit":audit, "corpus_sha256":digest(args.corpus), "vocabulary_sha256":digest(args.vocabulary),
                   "articles":len(years), "years":[int(years.min()),int(years.max())],
                   "mesh_edition":data[3], "features":FEATURES, "horizon":HORIZON,
                   "seed":args.seed, "sample_per_origin":args.sample, "min_prior_articles":12,

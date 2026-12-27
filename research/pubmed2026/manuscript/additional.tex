@@ -1,0 +1,23 @@
+\section{Testing a correction for path timing}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{windows.pdf}
+\caption{Effect of the path correction across 2026 releases. Each point is the change in MAP relative to H, with a paired 95\% bootstrap interval over queries. The longer window uses more queries.}
+\label{fig:windows}
+\end{figure}
+Across seven origins, $S_{1/2}$ raised first-event MAP from 0.12779 to 0.13016. The paired difference was positive in all seven, with intervals above zero in five. At the final origin, the gain was 0.00163 with a 95\% interval of $[-0.00093,0.00345]$. Precision at 20 moved from 0.3221 to 0.3235. The quarter power gave higher first-event precision at 20 (0.3243) and marginally higher repeated-event MAP (0.07384 versus 0.07381). Reversing the sign reduced first-event MAP to 0.12195. The ratio alone performed poorly (0.01880), consistent with high ratios arising on paths with little absolute support.
+\input{versions}
+\input{models}
+\section{What do successful predictions lead to?}
+\paragraph{Field-normalized citations.}
+We compared top-20 hits unique to each method at the 2009, 2013 and 2017 origins. For each confirmed pair we identified the first eligible non-review paper by availability year and then PMID, requiring publication after the cutoff. Within query and origin we matched distinct papers on publication year and descriptor count within three. We retained research articles with a consistent year and a Relative Citation Ratio (RCR) in NIH iCite \citep{hutchins2016}. We averaged differences of $\log(1+\mathrm{RCR})$ within query descriptor across origins and bootstrapped those descriptors 5,000 times.
+
+For $S_{1/2}$ versus H, only 116 matched pairs across 101 query descriptors remained. The difference was 0.117 ($[-0.033,0.268]$). Against RA the estimate was 0.0385 ($[-0.0068,0.0850]$, 1,008 matches). Against W4 it was 0.0235 ($[-0.0229,0.0698]$, 1,045 matches). W4 versus Adamic--Adar gave 0.0261 ($[-0.0246,0.0799]$, 781 matches). These comparisons condition on closure and disagreement between lists. The same paper may support different pairs. Neither the impact of an individual connection nor a causal benefit can be inferred from the citation count of the paper.
+
+\paragraph{Beyond one A--B--C path.}
+Consider the graph on the $n$ retained terms of a paper, connecting only pairs that were eligible immediately before publication. For $n\ge4$ and at least two such links, let $m$ count links and $d_i$ be term degrees in this graph. Define
+\[
+ T=\frac{\sum_i\binom{d_i}{2}}{\binom{m}{2}}-\frac{4}{n+1}.
+\]
+The first term is the chance that two different new links share a topic. Under uniform sampling of $m$ edges without replacement, a given edge has $2(n-2)$ adjacent edges among $\binom{n}{2}-1$ alternatives, giving the second term. This simple null ignores history-dependent feasibility. We therefore compare the same statistic in real matched articles.
+
+Among 147 evaluable Lasker cases in 49 groups, mean excess concentration was 0.410 versus 0.435 in controls. The difference was $-0.026$ ($[-0.077,0.023]$). Matching both term and link counts left 52 cases and a difference of $0.004$ ($[-0.104,0.100]$). The Nobel estimate across 19 cases was $0.033$ ($[-0.027,0.116]$). These data do not support a general rule that recognized work distributes its new links more widely.

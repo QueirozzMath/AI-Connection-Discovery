@@ -23,11 +23,12 @@ O mapa carrega frequências e uma seleção de arestas para cada período. Ao se
 **Artigos → PubMed completo** consulta o índice remoto do NCBI por termo e período. Os visitantes podem pesquisar fora da amostra de 105.051 artigos usada no mapa. O espelho Parquet opcional armazena os metadados de cada lote com ZSTD. As consultas ao índice remoto funcionam independentemente desse espelho.
 
 ### Pesquisa e resultados
-[Análise para o ICML 2027, comparação com trabalhos anteriores e nova ablação de pontes](research/ICML_DECISION.md)
 
-O teste retrospectivo avaliou 80 mil pares em cada um dos cortes 2006, 2010, 2014 e 2018, com quatro anos de acompanhamento. Restringir as pontes reteve aproximadamente 6% dos candidatos e 42–49% das futuras coocorrências. Essa restrição reduziu a precisão média frente a Resource Allocation nos quatro cortes. O estudo mede a formação de ligações bibliográficas. A avaliação cega dos pareceres por pesquisadores segue em aberto.
+[Estudo de recência das pontes](research/pubmed2026/README.md) · [Manuscrito em inglês](research/pubmed2026/manuscript/main.pdf) · [Fontes LaTeX](research/pubmed2026/manuscript/main.tex) · [Experimentos](research/pubmed2026/REPRODUZIR.md)
 
-[Artigo em português](research/icml2027/manuscript_pt.pdf) · [Artigo em inglês](research/icml2027/manuscript.pdf) · [Fonte LaTeX](research/icml2027/main_en.tex) · [Pacote Overleaf](research/icml2027/overleaf.zip) · [Resultados completos em CSV](research/icml2027/results_all.csv) · [Métodos, baselines e reprodução](research/EVALUATION.md) · [Resultados por corte](research/results/temporal.json)
+O estudo processou a distribuição do PubMed de 2026 e reteve 33.862.858 artigos. Em sete cortes, uma correção que compara cada caminho com a atividade esperada de seus descritores elevou a MAP de 0,12779 para 0,13016. A vantagem variou com o horizonte. A validação por citações não estabeleceu influência científica maior. O mapa interativo mantém sua amostra própria e os escores experimentais não alteram o ranking em produção.
+
+O [benchmark anterior](research/EVALUATION.md) e os [manuscritos históricos](research/icml2027/) documentam a versão amostral. Seus números não fundamentam as conclusões do estudo com o PubMed completo.
 
 ## O que a plataforma oferece
 

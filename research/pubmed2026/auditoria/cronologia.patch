@@ -1,0 +1,259 @@
+diff --git a/pipeline/evaluate_temporal.py b/pipeline/evaluate_temporal.py
+index 5f301a1..62ca463 100644
+--- a/pipeline/evaluate_temporal.py
++++ b/pipeline/evaluate_temporal.py
+@@ -2,7 +2,7 @@
+ """Rolling, fixed-horizon evaluation of new MeSH co-indexing in the shipped sample.
+ 
+ Run from the repository root with thread counts capped, see research/EVALUATION.md.
+-No network, post-cutoff model inputs, biomedical hypotheses or external services.
++No network or external services. Current annotations are not historical snapshots.
+ """
+ import argparse
+ import gzip
+@@ -49,24 +49,68 @@ def digest(path):
+         return hashlib.file_digest(stream, "sha256").hexdigest()
+ 
+ 
+-def load(corpus, vocabulary):
++def event_year(row, clock):
++    """Two retrospective sensitivity analyses, neither a historical snapshot."""
++    publication = row["year"]
++    if type(publication) is not int or not 1800 <= publication <= 2100:
++        raise ValueError("Invalid publication year")
++    if clock == "publication":
++        return publication
++    if clock not in ("index", "revision"):
++        raise ValueError("Unknown temporal basis")
++    dates = row.get("chronology")
++    if not isinstance(dates, dict):
++        raise ValueError("Missing chronology. Use a fresh ingestion, not legacy JSONL.")
++    required = ["pubmed", "completed", "medline"]
++    if clock == "revision":
++        required.append("revised")
++    if any(type(dates.get(k)) is not int or not 1800 <= dates[k] <= 2100 for k in required):
++        return None
++    return max([publication] + [dates[k] for k in required])
++
++
++def check_coverage(years, cutoffs, horizon):
++    # A necessary check only. Presence cannot establish full annual coverage.
++    need = {t + j for t in cutoffs for j in range(-7, horizon + 1)}
++    missing = sorted(need - set(years))
++    if missing:
++        raise ValueError(f"Missing growth or follow-up years: {missing}")
++
++
++def load(corpus, vocabulary, clock="publication", audit=None, matched=False):
+     years, doc_terms, seen, names, earliest = [], [], set(), {}, {}
+     with gzip.open(corpus, "rt") as stream:
+         for line in stream:
+             row = json.loads(line)
++            row["pmid"] = str(row["pmid"]).strip()
++            if not row["pmid"].isascii() or not row["pmid"].isdigit() or int(row["pmid"]) <= 0:
++                raise ValueError("Invalid PMID")
++            row["pmid"] = str(int(row["pmid"]))
+             if row["pmid"] in seen:
+                 raise ValueError(f"Duplicate PMID {row['pmid']}; resolve revisions before evaluation.")
+             seen.add(row["pmid"])
++            year = event_year(row, clock)
++            if year is None or (matched and event_year(row, "revision") is None):
++                continue
+             terms = {ui: name for ui, name, _ in row["mesh"] if ui.startswith("D")}
+-            years.append(row["year"])
++            years.append(year)
+             doc_terms.append(sorted(terms))
+             for ui, name in terms.items():
+-                if ui not in earliest or row["year"] < earliest[ui]:
+-                    earliest[ui] = row["year"]
++                if ui not in earliest or year < earliest[ui]:
++                    earliest[ui] = year
+                     names[ui] = name
++    if audit is not None:
++        audit.update(input_pmids=len(seen), excluded_missing_dates=len(seen)-len(years),
++                     clock=clock, historical_snapshot=False,
++                     matched=matched, uses_current_branches=(clock=="publication" and not matched))
++    if not years:
++        raise ValueError("No records with valid timestamps")
+     with gzip.open(vocabulary, "rt") as stream:
+         vocab = json.load(stream)
+     branches = {r[0]: r[2][0][0] for r in vocab["descriptors"] if r[2]}
++    if matched or clock != "publication":
++        # Avoid using future branch assignments in the specificity heuristic.
++        branches = {}
+     uis = sorted(names)
+     lookup = {ui: i for i, ui in enumerate(uis)}
+     cols = [lookup[ui] for terms in doc_terms for ui in terms]
+@@ -324,15 +368,23 @@ def main():
+     parser.add_argument("--output",type=Path,default=Path("research/results/temporal.json"))
+     parser.add_argument("--sample",type=int,default=80000)
+     parser.add_argument("--seed",type=int,default=17)
++    parser.add_argument("--clock", choices=("publication", "index", "revision"),
++                        default="publication", help="Retrospective event year for both features and labels")
++    parser.add_argument("--matched", action="store_true",
++                        help="Keep complete cases and disable current branch filters under all clocks")
+     args = parser.parse_args()
++    if (args.matched or args.clock != "publication") and args.output.resolve() == Path("research/results/temporal.json").resolve():
++        parser.error("Specify a separate --output for the sensitivity analysis")
+     if args.sample < 1000:
+         parser.error("--sample must be at least 1,000")
+     with threadpool_limits(limits=2):
+-        data = load(args.corpus,args.vocabulary)
++        audit = {}
++        data = load(args.corpus,args.vocabulary,args.clock,audit,args.matched)
+         years = data[0]
+         years_used = sorted({t+j for t in TEST_CUTOFFS for j in (-8,-4,0)})
++        check_coverage(years,years_used,HORIZON)
+         cohorts = {}
+-        result = {"corpus_sha256":digest(args.corpus), "vocabulary_sha256":digest(args.vocabulary),
++        result = {"temporal_audit":audit, "corpus_sha256":digest(args.corpus), "vocabulary_sha256":digest(args.vocabulary),
+                   "articles":len(years), "years":[int(years.min()),int(years.max())],
+                   "mesh_edition":data[3], "features":FEATURES, "horizon":HORIZON,
+                   "seed":args.seed, "sample_per_origin":args.sample, "min_prior_articles":12,
+diff --git a/pipeline/pubmed_ingest.py b/pipeline/pubmed_ingest.py
+index 2286c12..b9e321c 100644
+--- a/pipeline/pubmed_ingest.py
++++ b/pipeline/pubmed_ingest.py
+@@ -17,6 +17,7 @@ import gzip
+ import json
+ import os
+ import random
++import re
+ import sys
+ import time
+ import urllib.parse
+@@ -95,19 +96,30 @@ def esearch(term: str, retmax: int) -> list[str]:
+ 
+ 
+ def _year(article: ET.Element) -> int | None:
+-    for xp in (
+-        ".//Article/Journal/JournalIssue/PubDate/Year",
+-        ".//Article/Journal/JournalIssue/PubDate/MedlineDate",
+-        ".//DateCompleted/Year",
+-    ):
+-        el = article.find(xp)
+-        if el is not None and el.text:
+-            digits = "".join(ch for ch in el.text[:4] if ch.isdigit())
+-            if len(digits) == 4:
+-                return int(digits)
++    # Match the bulk importer. Completion is not a publication date.
++    base = "MedlineCitation/Article/Journal/JournalIssue/PubDate/"
++    for field in ("Year", "MedlineDate"):
++        match = re.search(r"\b([0-9]{4})\b", article.findtext(base + field) or "")
++        if match and 1800 <= int(match[1]) <= 2100:
++            return int(match[1])
+     return None
+ 
+ 
++def chronology(article: ET.Element) -> dict:
++    """Keep annual metadata distinct. Unknown values never imply early availability."""
++    def annual(path):
++        fields = [(node.text or "").strip() for node in article.findall(path + "/Year")]
++        if not fields or any(not re.fullmatch(r"[0-9]{4}", f) or not 1800 <= int(f) <= 2100
++                             for f in fields):
++            return None
++        return max(map(int, fields))
++    history = "PubmedData/History/PubMedPubDate"
++    return {"completed": annual("MedlineCitation/DateCompleted"),
++            "revised": annual("MedlineCitation/DateRevised"),
++            "pubmed": annual(history + "[@PubStatus='pubmed']"),
++            "medline": annual(history + "[@PubStatus='medline']")}
++
++
+ def efetch_records(pmids: list[str]) -> list[dict]:
+     raw = _get("efetch.fcgi", {"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"})
+     try:
+@@ -134,6 +146,7 @@ def efetch_records(pmids: list[str]) -> list[dict]:
+             {
+                 "pmid": pmid_el.text,
+                 "year": year,
++                "chronology": chronology(art),
+                 "title": ("".join(title_el.itertext())[:300] if title_el is not None else ""),
+                 "mesh": mesh,
+             }
+diff --git a/tests/test_temporal_chronology.py b/tests/test_temporal_chronology.py
+new file mode 100644
+index 0000000..7507a1a
+--- /dev/null
++++ b/tests/test_temporal_chronology.py
+@@ -0,0 +1,80 @@
++"""Synthetic tests. No network, local corpus, or model is required."""
++import gzip
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++from xml.etree import ElementTree as ET
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
++import pubmed_ingest as source
++import evaluate_temporal as benchmark
++
++
++XML = """<PubmedArticle><MedlineCitation><PMID>8</PMID>
++<DateCompleted><Year>2004</Year></DateCompleted><DateRevised><Year>2010</Year></DateRevised>
++<Article><Journal><JournalIssue><PubDate><MedlineDate>Spring 2001</MedlineDate></PubDate>
++</JournalIssue></Journal></Article>
++<MeshHeadingList><MeshHeading><DescriptorName UI="D1">Topic</DescriptorName>
++</MeshHeading></MeshHeadingList></MedlineCitation><PubmedData><History>
++<PubMedPubDate PubStatus="pubmed"><Year>2002</Year></PubMedPubDate>
++<PubMedPubDate PubStatus="medline"><Year>2005</Year></PubMedPubDate>
++</History></PubmedData></PubmedArticle>"""
++
++
++class ChronologyTests(unittest.TestCase):
++    def setUp(self):
++        with patch.object(source, "_get", return_value=XML):
++            self.record, = source.efetch_records(["8"])
++
++    def load(self, records, *args, **kwargs):
++        with tempfile.TemporaryDirectory() as folder:
++            path = Path(folder)
++            with gzip.open(path / "rows.gz", "wt") as out:
++                for row in records:
++                    out.write(json.dumps(row) + "\n")
++            with gzip.open(path / "v.gz", "wt") as out:
++                json.dump({"version": "test", "descriptors": [["D1", "Topic", ["Z01"]]]}, out)
++            return benchmark.load(path / "rows.gz", path / "v.gz", *args, **kwargs)
++
++    def test_completion_is_never_publication(self):
++        self.assertIsNone(source._year(ET.fromstring(XML.replace("Spring 2001", "unknown"))))
++        self.assertEqual(self.record["year"], 2001)
++
++    def test_clock_delays_eligibility(self):
++        for clock, target in [("publication", 2001), ("index", 2005), ("revision", 2010)]:
++            years, matrix, allowed, _ = self.load([self.record], clock, matched=True)
++            self.assertEqual(years.tolist(), [target])
++            self.assertEqual(matrix[years <= 2003].nnz, int(clock == "publication"))
++            self.assertTrue(allowed[0])
++        self.assertFalse(self.load([self.record])[2][0])
++
++    def test_missing_dates_audited(self):
++        other = dict(self.record, pmid="9", chronology=dict(self.record["chronology"], revised=None))
++        for clock in ("publication", "index", "revision"):
++            audit = {}
++            self.load([self.record, other], clock, audit, matched=True)
++            self.assertEqual(audit["excluded_missing_dates"], 1)
++            self.assertFalse(audit["historical_snapshot"])
++        self.assertEqual(len(self.load([self.record, other], "index")[0]), 2)
++
++    def test_legacy_is_rejected(self):
++        self.record.pop("chronology")
++        with self.assertRaisesRegex(ValueError, "Missing chronology"):
++            self.load([self.record], "index")
++
++    def test_duplicate_pmid_rejected_before_exclusions(self):
++        with self.assertRaisesRegex(ValueError, "Duplicate PMID"):
++            self.load([dict(self.record, chronology={}), dict(self.record, pmid=8)], "index")
++
++    def test_prepublication_cannot_advance_clock(self):
++        self.assertEqual(benchmark.event_year(dict(self.record, year=2012), "revision"), 2012)
++
++    def test_missing_followup_or_growth_blocks(self):
++        complete = set(range(1993, 2005))
++        benchmark.check_coverage(complete, [2000], 4)
++        for gap in (1993, 2000, 2003, 2004):
++            with self.assertRaisesRegex(ValueError, str(gap)):
++                benchmark.check_coverage(complete - {gap}, [2000], 4)

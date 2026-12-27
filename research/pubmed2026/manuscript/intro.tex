@@ -1,0 +1,15 @@
+\section{Which clock is ticking?}
+Suppose a scientist studying topic A can investigate just one of two leads, C or D. Neither topic has appeared in a paper with A. Both share the same intermediate topic B. They have the same number of papers, neighbors and recent activity. A standard A--B--C search leaves the scientist with a tie.
+
+Figure~\ref{fig:toy} shows what this tie can hide. Interest in C has shifted toward B, the topic connecting it to the query. Interest in D has shifted toward E. Looking only at how active C and D have become cannot reveal where their activity went.
+\begin{figure*}[t]
+\centering\includegraphics[width=.95\textwidth]{toy.pdf}
+\caption{\textbf{Same topics, different timing.} Each edge has 12 historical papers. Numbers show decayed weights. Every node has identical total weight in the two panels. The matched control gives each destination the two-step score $6\times6/18=2$. In the observed network B carries more recent weight toward C, yielding $6\times9/18=3$ versus $6\times3/18=1$ toward D. No direct edge joins A to either candidate.}
+\label{fig:toy}
+\end{figure*}
+
+This example suggests a test. Start with a graph of historical co-indexings. Redistribute recent activity so each topic keeps its observed total and every historical connection remains available. How much accuracy survives when the model only knows which topics are active, how frequently they were linked in the past and which pairs still lack a link?
+
+We study this question in 33.86 million PubMed articles with Medical Subject Headings (MeSH). We construct a strength-matched comparator for two-step retrieval and a correction based on the ratio between observed and matched paths. We separate three outcomes. First, can a ranked list anticipate a new co-indexing? Second, will the pairing recur? Third, if the connection appears in print, does its first observed paper receive more citations relative to its field?
+
+A high-ranked pair can enter the literature quickly and still have modest influence. A recommender trained on routine scientific activity might prioritize conventional combinations. We therefore ask a complementary question using award bibliographies. Do selected papers contain unusually distributed combinations of previously unconnected topics? We use these article-level patterns only for retrospective analysis.

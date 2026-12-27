@@ -1,0 +1,12 @@
+\subsection{From a control to a ranking rule}
+Write $W=F(M)$ and $U=F(Q)$. We examine the family
+\[
+ S_\gamma(i,j)= H_{ij}\left(\frac{W_{ij}}{U_{ij}}\right)^\gamma .
+\]
+The denominator is positive for every eligible pair because $Q$ has the same support as $M$. For a bridge $b$, set $a_b=Q_{ib}Q_{bj}/\max(1,s_b)$ and $z_{ib}=M_{ib}/Q_{ib}$. Direct substitution gives
+\[
+ \frac{W_{ij}}{U_{ij}}=\sum_b\frac{a_b}{\sum_c a_c}\,z_{ib}z_{bj}.
+\]
+Each path contributes according to its baseline support and the joint excess of its two arms. If every observed edge is a multiplicative rescaling of its endpoints, $M=Q$ by uniqueness and the score reduces to H. In the example the two ratios are $1.5$ and $0.5$. At $\gamma=1/2$ the score ratio between the tied candidates becomes $\sqrt{3}$.
+
+We fixed $1/2$ as a damped correction for the extension and explored $-1/2,0,1/4,1$ as sensitivity checks. The idea arose after seeing the original W4 and Q comparisons. The seven retrospective cohorts are development evidence. We separately test the fixed rule on changes across release files.

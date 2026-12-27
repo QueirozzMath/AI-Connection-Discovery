@@ -1,0 +1,688 @@
+referencia	status	candidatos	similaridade	fonte	ano
+1	sem_match			https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	1992
+2	incluido	10458611	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	1999
+3	incluido	10973318	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2000
+4	incluido	30523329	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2018
+5	incluido	35994639	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2022
+6	incluido	37188663	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2023
+7	ambiguo	9527442,9491897		https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	1998
+8	incluido	10481909	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	1999
+9	incluido	12797957	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2003
+10	sem_match			https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2004
+11	incluido	26267383	1.0	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2015
+12	incluido	28507129	0.9885057471264368	https://laskerfoundation.org/winners/orexin-a-brain-peptide-that-maintains-wakefulness/	2017
+13	incluido	23023498	1.0	https://laskerfoundation.org/winners/bispecific-antibody-for-treating-hemophilia-a/	2012
+14	incluido	23468998	1.0	https://laskerfoundation.org/winners/bispecific-antibody-for-treating-hemophilia-a/	2013
+15	sem_match			https://laskerfoundation.org/winners/bispecific-antibody-for-treating-hemophilia-a/	2014
+16	incluido	25274508	1.0	https://laskerfoundation.org/winners/bispecific-antibody-for-treating-hemophilia-a/	2014
+17	incluido	28451690	1.0	https://laskerfoundation.org/winners/bispecific-antibody-for-treating-hemophilia-a/	2017
+18	incluido	8001116	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	1994
+19	incluido	17082456	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2006
+20	incluido	17693259	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2007
+21	incluido	19680228	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2009
+22	incluido	20304795	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2010
+23	incluido	26705895	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2016
+24	incluido	34193851	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2021
+25	incluido	22579281	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2012
+26	incluido	25081482	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2014
+27	incluido	26544936	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2015
+28	incluido	28942918	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2017
+29	incluido	33593918	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2021
+30	incluido	35771920	1.0	https://laskerfoundation.org/winners/structures-and-functions-of-low-complexity-domains/	2022
+31	incluido	1699126	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1990
+32	incluido	1712984	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1991
+33	incluido	1718606	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1991
+34	incluido	1382316	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1992
+35	incluido	1380673	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1992
+36	incluido	7686820	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1993
+37	incluido	8534797	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1995
+38	incluido	9195864	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1997
+39	sem_mesh	10461154	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1999
+40	incluido	12690956	0.9797979797979798	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	2002
+41	incluido	16550174	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	2006
+42	incluido	9889144	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1998
+43	sem_mesh	10461154	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	1999
+44	duplicado	16550174	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	2006
+45	incluido	16443646	0.9494949494949495	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	2006
+46	incluido	19846789	1.0	https://laskerfoundation.org/winners/combined-triple-drug-therapy-for-cystic-fibrosis/	2009
+47	incluido	23258413	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2013
+48	incluido	23258412	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2013
+49	incluido	23929945	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2013
+50	incluido	23989956	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2013
+51	incluido	26371324	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2015
+52	incluido	30846571	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2019
+53	incluido	36848932	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2023
+54	incluido	38181755	1.0	https://laskerfoundation.org/winners/cgas-enzyme-that-senses-self-and-foreign-dna/	2024
+55	incluido	7043459	1.0	https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	1982
+56	incluido	3528148	1.0	https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	1986
+57	incluido	3543057	1.0	https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	1987
+58	incluido	1478791	1.0	https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	1992
+59	sem_match			https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	1992
+60	incluido	10794683	1.0	https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	2000
+61	incluido	17975905	1.0	https://laskerfoundation.org/winners/glp-1-based-therapy-for-obesity/	2007
+62	incluido	31602685	1.0	https://laskerfoundation.org/winners/alphafold-a-technology-for-predicting-protein-structures/	2019
+63	incluido	31942072	1.0	https://laskerfoundation.org/winners/alphafold-a-technology-for-predicting-protein-structures/	2020
+64	incluido	34293799	1.0	https://laskerfoundation.org/winners/alphafold-a-technology-for-predicting-protein-structures/	2021
+65	incluido	34599769	1.0	https://laskerfoundation.org/winners/alphafold-a-technology-for-predicting-protein-structures/	2021
+66	incluido	34265844	1.0	https://laskerfoundation.org/winners/alphafold-a-technology-for-predicting-protein-structures/	2021
+67	incluido	1957169	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	1991
+68	sem_mesh	19829430	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	1993
+69	incluido	7887846	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	1995
+70	incluido	9197265	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	1997
+71	incluido	22418228	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	2012
+72	incluido	25897021	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	2015
+73	incluido	29224686	1.0	https://laskerfoundation.org/winners/optical-coherence-tomography/	2018
+74	sem_match			https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	2006
+75	incluido	16523221	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	2006
+76	incluido	33111311	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	2020
+77	incluido	32916028	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	2020
+78	sem_match			https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1963
+79	incluido	6243753	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1980
+80	incluido	7442811	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1980
+81	incluido	7121582	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1982
+82	falha_efetch	6304531	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1983
+83	incluido	6319026	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1984
+84	incluido	6488319	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1984
+85	incluido	8106172	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1993
+86	incluido	8261512	0.968421052631579	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1993
+87	incluido	7910522	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	1994
+88	incluido	12045106	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	2002
+89	incluido	22939620	1.0	https://laskerfoundation.org/winners/50-year-career-of-discovery-mentorship-and-leadership/	2012
+90	incluido	4203032	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1973
+91	incluido	4361679	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1973
+92	falha_efetch	6325925	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1984
+93	incluido	2412224	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1985
+94	incluido	2420006	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1986
+95	incluido	3487386	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1986
+96	incluido	3028640	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1987
+97	incluido	8970741	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1996
+98	incluido	12297042	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	2002
+99	incluido	6788846	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1981
+100	incluido	6196430	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1983
+101	sem_match			https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1984
+102	sem_match			https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1987
+103	incluido	3277059	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1988
+104	incluido	2497351	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1989
+105	incluido	1974032	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1990
+106	incluido	1710173	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	1991
+107	incluido	17201681	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	2007
+108	incluido	34854380	1.0	https://laskerfoundation.org/winners/integrins-mediators-of-cell-matrix-cell-adhesion/	2021
+109	incluido	9274585	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	1997
+110	incluido	9529358	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	1998
+111	incluido	17664418	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2007
+112	incluido	17715994	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2007
+113	incluido	18838674	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2008
+114	sem_match			https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2008
+115	incluido	21148127	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2010
+116	incluido	21224326	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2011
+117	incluido	21755002	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2011
+118	incluido	33848430	1.0	https://laskerfoundation.org/winners/noninvasive-prenatal-testing-using-fetal-dna/	2021
+119	incluido	4940442	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	1971
+120	incluido	4517939	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	1973
+121	incluido	8380643	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	1993
+122	incluido	10827943	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2000
+123	incluido	12089443	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2002
+124	incluido	14615590	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2003
+125	incluido	22266941	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2012
+126	incluido	24674867	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2014
+127	incluido	16116447	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2005
+128	incluido	17410168	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2007
+129	incluido	17873414	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2007
+130	incluido	19299587	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2009
+131	incluido	26699459	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2016
+132	incluido	30948440	1.0	https://laskerfoundation.org/winners/light-sensitive-microbial-proteins-optogenetics/	2019
+133	incluido	11821398	0.9694656488549618	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2002
+134	incluido	16111635	1.0	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2005
+135	incluido	18797453	1.0	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2008
+136	incluido	21890902	1.0	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2011
+137	incluido	22334017	1.0	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2012
+138	incluido	26264835	1.0	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2015
+139	incluido	28151488	1.0	https://laskerfoundation.org/winners/modified-mrna-vaccines/	2017
+140	sem_match			https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	1970
+141	incluido	4545077	1.0	https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	1974
+142	sem_match			https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	1980
+143	incluido	3091258	1.0	https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	1986
+144	sem_match			https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	2009
+145	incluido	28086098	0.9811320754716981	https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	2017
+146	incluido	2598259	1.0	https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	1989
+147	incluido	15055595	1.0	https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	2004
+148	incluido	30379594	1.0	https://laskerfoundation.org/winners/fundamental-discoveries-academic-leadership-public-advocacy/	2019
+149	incluido	14276257	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1965
+150	sem_match			https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1970
+151	incluido	4106608	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1971
+152	incluido	4546257	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1974
+153	incluido	15241406	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	2004
+154	incluido	25656707	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	2015
+155	incluido	14474038	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1961
+156	sem_match			https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1962
+157	sem_match			https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1962
+158	incluido	5691985	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	1968
+159	incluido	21617694	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	2011
+160	incluido	30565320	1.0	https://laskerfoundation.org/winners/b-and-t-cells-the-organizing-principle-of-the-adaptive-immune-system/	2019
+161	incluido	2999974	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1985
+162	incluido	2890160	0.981651376146789	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1987
+163	sem_match			https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1987
+164	incluido	2899323	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1988
+165	incluido	2470152	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1989
+166	incluido	2566907	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1989
+167	incluido	1679763	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1991
+168	incluido	1350088	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1992
+169	incluido	9704716	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	1998
+170	incluido	11248153	1.0	https://laskerfoundation.org/winners/herceptin-a-targeted-antibody-therapy-for-breast-cancer/	2001
+171	incluido	8601308	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1996
+172	incluido	8805705	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1996
+173	incluido	8980232	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1996
+174	incluido	9499399	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1998
+175	incluido	10949293	0.971830985915493	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	2000
+176	sem_match			https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	2013
+177	incluido	24614311	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	2014
+178	incluido	3048701	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1988
+179	incluido	2849508	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1988
+180	incluido	2201024	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1990
+181	incluido	2044150	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1991
+182	incluido	7867066	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	1995
+183	incluido	15186774	1.0	https://laskerfoundation.org/winners/histone-modifications-and-gene-expression/	2004
+184	incluido	508486	0.9883720930232558	https://laskerfoundation.org/winners/discovery-and-development-of-propofol-a-widely-used-anesthetic/	1979
+185	incluido	7452689	1.0	https://laskerfoundation.org/winners/discovery-and-development-of-propofol-a-widely-used-anesthetic/	1980
+186	incluido	6775650	1.0	https://laskerfoundation.org/winners/discovery-and-development-of-propofol-a-widely-used-anesthetic/	1980
+187	incluido	6202310	1.0	https://laskerfoundation.org/winners/discovery-and-development-of-propofol-a-widely-used-anesthetic/	1984
+188	incluido	3877284	1.0	https://laskerfoundation.org/winners/discovery-and-development-of-propofol-a-widely-used-anesthetic/	1985
+189	sem_match			https://laskerfoundation.org/winners/discovery-and-development-of-propofol-a-widely-used-anesthetic/	1995
+190	incluido	1107998	1.0	https://laskerfoundation.org/winners/leadership-in-rna-biology-and-in-scientific-mentorship/	1975
+191	incluido	316537	1.0	https://laskerfoundation.org/winners/leadership-in-rna-biology-and-in-scientific-mentorship/	1979
+192	sem_match			https://laskerfoundation.org/winners/leadership-in-rna-biology-and-in-scientific-mentorship/	1980
+193	incluido	6190573	1.0	https://laskerfoundation.org/winners/leadership-in-rna-biology-and-in-scientific-mentorship/	1983
+194	incluido	8319909	1.0	https://laskerfoundation.org/winners/leadership-in-rna-biology-and-in-scientific-mentorship/	1993
+195	incluido	20558719	1.0	https://laskerfoundation.org/winners/leadership-in-rna-biology-and-in-scientific-mentorship/	2010
+196	incluido	1715094	1.0	https://laskerfoundation.org/winners/nutrient-activated-tor-proteins-that-regulate-cell-growth/	1991
+197	incluido	8387896	1.0	https://laskerfoundation.org/winners/nutrient-activated-tor-proteins-that-regulate-cell-growth/	1993
+198	incluido	8741837	1.0	https://laskerfoundation.org/winners/nutrient-activated-tor-proteins-that-regulate-cell-growth/	1996
+199	incluido	10604478	1.0	https://laskerfoundation.org/winners/nutrient-activated-tor-proteins-that-regulate-cell-growth/	1999
+200	incluido	12408816	1.0	https://laskerfoundation.org/winners/nutrient-activated-tor-proteins-that-regulate-cell-growth/	2002
+201	incluido	27634743	1.0	https://laskerfoundation.org/winners/nutrient-activated-tor-proteins-that-regulate-cell-growth/	2016
+202	incluido	1334560	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	1992
+203	incluido	8230414	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	1993
+204	incluido	7745754	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	1995
+205	incluido	11181775	0.9578947368421052	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	2001
+206	incluido	15051381	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	2004
+207	sem_match			https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	2011
+208	duplicado	1334560	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	1992
+209	duplicado	8230414	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	1993
+210	duplicado	7745754	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	1995
+211	duplicado	11181775	0.9578947368421052	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	2001
+212	duplicado	15051381	1.0	https://laskerfoundation.org/winners/hpv-vaccines-for-cancer-prevention/	2004
+213	incluido	8855223	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1996
+214	incluido	10878807	0.9603960396039604	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2000
+215	sobreposicao_nobel	11292862	0.9425287356321839	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2001
+216	incluido	12351678	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2002
+217	incluido	18498744	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2008
+218	incluido	8460154	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1993
+219	sobreposicao_nobel	10353251	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1999
+220	sobreposicao_nobel	11292861	0.9456521739130435	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2001
+221	sem_match			https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2001
+222	sem_match			https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	2006
+223	sem_match			https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1991
+224	incluido	1448077	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1992
+225	incluido	7836384	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1995
+226	sobreposicao_nobel	7539918	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1995
+227	incluido	8756616	1.0	https://laskerfoundation.org/winners/oxygen-sensing-an-essential-process-for-survival/	1996
+228	incluido	10390360	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	1999
+229	incluido	10859368	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2000
+230	incluido	11312331	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2001
+231	incluido	15951748	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2005
+232	incluido	16651538	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2006
+233	incluido	7679746	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	1993
+234	incluido	8648666	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	1996
+235	incluido	9228008	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	1997
+236	incluido	11110665	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2000
+237	incluido	15947137	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2005
+238	incluido	20845908	0.9896907216494846	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2010
+239	sem_match			https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2010
+240	incluido	23885998	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2013
+241	incluido	24792751	1.0	https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2014
+242	sem_match			https://laskerfoundation.org/winners/hepatitis-c-replicon-system-and-drug-development/	2015
+243	incluido	1061070	1.0	https://laskerfoundation.org/winners/discoveries-in-dna-replication-and-leadership-in-science-and-education/	1975
+244	incluido	6244895	1.0	https://laskerfoundation.org/winners/discoveries-in-dna-replication-and-leadership-in-science-and-education/	1980
+245	incluido	6597749	1.0	https://laskerfoundation.org/winners/discoveries-in-dna-replication-and-leadership-in-science-and-education/	1984
+246	incluido	3986906	1.0	https://laskerfoundation.org/winners/discoveries-in-dna-replication-and-leadership-in-science-and-education/	1985
+247	sem_match			https://laskerfoundation.org/winners/discoveries-in-dna-replication-and-leadership-in-science-and-education/	1991
+248	incluido	2685561	0.9696969696969697	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1989
+249	incluido	8261511	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1993
+250	incluido	8553072	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1996
+251	sem_match			https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1997
+252	incluido	9836640	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1998
+253	incluido	12791985	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	2003
+254	incluido	18082599	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	2007
+255	incluido	17247241	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1947
+256	incluido	5341236	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1967
+257	incluido	4894425	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1969
+258	incluido	4600265	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1974
+259	incluido	795416	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1976
+260	incluido	1883877	1.0	https://laskerfoundation.org/winners/discoveries-concerning-the-dna-damage-response/	1991
+261	sobreposicao_nobel	8596936	1.0	https://laskerfoundation.org/winners/unleashing-the-immune-system-to-combat-cancer/	1996
+262	incluido	10430624	1.0	https://laskerfoundation.org/winners/unleashing-the-immune-system-to-combat-cancer/	1999
+263	sem_match			https://laskerfoundation.org/winners/unleashing-the-immune-system-to-combat-cancer/	2006
+264	incluido	20160101	1.0	https://laskerfoundation.org/winners/unleashing-the-immune-system-to-combat-cancer/	2010
+265	incluido	23772560	1.0	https://laskerfoundation.org/winners/unleashing-the-immune-system-to-combat-cancer/	2013
+266	incluido	25860605	1.0	https://laskerfoundation.org/winners/unleashing-the-immune-system-to-combat-cancer/	2015
+267	incluido	8358794	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1993
+268	incluido	9077435	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1996
+269	incluido	9348528	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1997
+270	incluido	10564271	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1999
+271	incluido	11779464	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	2001
+272	incluido	21150130	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	2011
+273	incluido	8513503	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1993
+274	incluido	8898193	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1996
+275	incluido	9323131	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1997
+276	incluido	10357823	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	1999
+277	incluido	19079236	1.0	https://laskerfoundation.org/winners/unfolded-protein-response/	2009
+278	incluido	3329873	1.0	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1987
+279	incluido	1671433	1.0	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1991
+280	incluido	7815888	0.9868421052631579	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1995
+281	sem_match			https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1998
+282	sem_match			https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	2003
+283	incluido	19005196	1.0	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	2008
+284	incluido	3085570	1.0	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1986
+285	sem_match			https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1987
+286	incluido	1695404	1.0	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1990
+287	incluido	2402638	1.0	https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1990
+288	sem_match			https://laskerfoundation.org/winners/deep-brain-stimulation-for-parkinsons-disease/	1994
+289	incluido	1090005	1.0	https://laskerfoundation.org/winners/breast-cancer-genetics-and-human-rights/	1975
+290	incluido	2270482	1.0	https://laskerfoundation.org/winners/breast-cancer-genetics-and-human-rights/	1990
+291	incluido	1842570	1.0	https://laskerfoundation.org/winners/breast-cancer-genetics-and-human-rights/	1991
+292	incluido	1303263	1.0	https://laskerfoundation.org/winners/breast-cancer-genetics-and-human-rights/	1992
+293	incluido	7894493	1.0	https://laskerfoundation.org/winners/breast-cancer-genetics-and-human-rights/	1994
+294	incluido	3380805	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1988
+295	incluido	1321498	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1992
+296	incluido	8221884	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1993
+297	incluido	8108733	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1994
+298	incluido	9390521	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1997
+299	incluido	10219238	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1999
+300	incluido	2333096	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1990
+301	incluido	1589771	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1992
+302	incluido	7553862	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	1995
+303	incluido	11242035	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	2001
+304	incluido	16352718	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	2005
+305	incluido	16990140	1.0	https://laskerfoundation.org/winners/regulated-neurotransmitter-release/	2006
+306	incluido	429901	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1979
+307	incluido	3318305	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1987
+308	incluido	8207139	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1994
+309	incluido	6893930	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1980
+310	incluido	6895542	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1981
+311	incluido	6223552	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1983
+312	incluido	1857418	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1991
+313	incluido	8263821	1.0	https://laskerfoundation.org/winners/modern-cochlear-implant/	1993
+314	falha_efetch	6682486	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1983
+315	incluido	3926325	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1985
+316	incluido	2416467	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1985
+317	incluido	3123999	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1988
+318	incluido	8469975	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1993
+319	falha_efetch	6682486	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1983
+320	falha_efetch	3925346	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1985
+321	falha_efetch	2956522	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1987
+322	incluido	8139653	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1994
+323	sem_match			https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	2006
+324	incluido	2578887	0.9883720930232558	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1985
+325	duplicado	3926325	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1985
+326	incluido	2530455	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1989
+327	incluido	8606779	1.0	https://laskerfoundation.org/winners/motor-proteins-that-contract-muscles-and-enable-cell-movements/	1996
+328	incluido	13807024	1.0	https://laskerfoundation.org/winners/liver-transplantation/	1960
+329	ambiguo	4873829,4881063		https://laskerfoundation.org/winners/liver-transplantation/	1968
+330	incluido	4894426	1.0	https://laskerfoundation.org/winners/liver-transplantation/	1969
+331	sem_match			https://laskerfoundation.org/winners/liver-transplantation/	1982
+332	sem_match			https://laskerfoundation.org/winners/liver-transplantation/	1989
+333	incluido	18786224	1.0	https://laskerfoundation.org/winners/liver-transplantation/	2008
+334	incluido	4877589	1.0	https://laskerfoundation.org/winners/liver-transplantation/	1968
+335	sem_match			https://laskerfoundation.org/winners/liver-transplantation/	1971
+336	incluido	6749635	1.0	https://laskerfoundation.org/winners/liver-transplantation/	1982
+337	incluido	6390206	1.0	https://laskerfoundation.org/winners/liver-transplantation/	1984
+338	incluido	2478846	1.0	https://laskerfoundation.org/winners/liver-transplantation/	1989
+339	incluido	4867987	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1968
+340	incluido	5289255	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1971
+341	incluido	4720307	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1973
+342	incluido	7357599	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1980
+343	incluido	7001457	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1980
+344	incluido	17449026	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	2007
+345	incluido	61066	0.9402985074626866	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1976
+346	incluido	719759	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1978
+347	incluido	6088074	1.0	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1984
+348	sem_match			https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1994
+349	incluido	8548797	0.948051948051948	https://laskerfoundation.org/winners/fundamental-biomolecular-techniques/	1995
+350	incluido	2645524	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1989
+351	incluido	2528694	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1989
+352	incluido	1349157	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1992
+353	incluido	1361169	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1992
+354	incluido	8022479	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1994
+355	incluido	21776078	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	2011
+356	duplicado	2645524	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1989
+357	duplicado	2528694	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1989
+358	incluido	7935790	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1994
+359	incluido	7935796	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1994
+360	incluido	9285593	1.0	https://laskerfoundation.org/winners/chaperone-assisted-protein-folding/	1997
+361	sem_match			https://laskerfoundation.org/winners/artemisinin-therapy-for-malaria/	1981
+362	sem_match			https://laskerfoundation.org/winners/artemisinin-therapy-for-malaria/	1981
+363	sem_match			https://laskerfoundation.org/winners/artemisinin-therapy-for-malaria/	1982
+364	sem_match			https://laskerfoundation.org/winners/artemisinin-therapy-for-malaria/	1985
+365	sem_match			https://laskerfoundation.org/winners/artemisinin-therapy-for-malaria/	1987
+366	incluido	5918576	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1966
+367	incluido	4907142	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1967
+368	incluido	5346292	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1969
+369	sem_match			https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1970
+370	incluido	4767369	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1973
+371	incluido	350680	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1978
+372	incluido	1797227	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1991
+373	incluido	7984236	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1994
+374	incluido	7624777	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1995
+375	incluido	8628397	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	1996
+376	incluido	11283374	1.0	https://laskerfoundation.org/winners/leptin-a-hormone-that-regulates-appetite-and-body-weight/	2001
+377	incluido	2735925	1.0	https://laskerfoundation.org/winners/anti-vegf-therapy-for-wet-macular-degeneration/	1989
+378	incluido	2479986	1.0	https://laskerfoundation.org/winners/anti-vegf-therapy-for-wet-macular-degeneration/	1989
+379	incluido	7683111	1.0	https://laskerfoundation.org/winners/anti-vegf-therapy-for-wet-macular-degeneration/	1993
+380	sem_match			https://laskerfoundation.org/winners/anti-vegf-therapy-for-wet-macular-degeneration/	1997
+381	incluido	17031284	1.0	https://laskerfoundation.org/winners/anti-vegf-therapy-for-wet-macular-degeneration/	2006
+382	incluido	5870556	1.0	https://laskerfoundation.org/winners/dissecting-genetic-blood-diseases-and-clinical-care-for-thalassemic-patients/	1965
+383	incluido	4583496	1.0	https://laskerfoundation.org/winners/dissecting-genetic-blood-diseases-and-clinical-care-for-thalassemic-patients/	1973
+384	sem_match			https://laskerfoundation.org/winners/dissecting-genetic-blood-diseases-and-clinical-care-for-thalassemic-patients/	1974
+385	sem_match			https://laskerfoundation.org/winners/dissecting-genetic-blood-diseases-and-clinical-care-for-thalassemic-patients/	1994
+386	incluido	14576421	1.0	https://laskerfoundation.org/winners/dissecting-genetic-blood-diseases-and-clinical-care-for-thalassemic-patients/	2003
+387	incluido	13566187	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	1958
+388	sobreposicao_nobel	13951335	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	1962
+389	incluido	5967799	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	1966
+390	incluido	1102625	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	1975
+391	incluido	12821779	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2003
+392	incluido	16704337	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2006
+393	sobreposicao_nobel	16904174	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2006
+394	incluido	17554338	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2007
+395	incluido	18035408	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2007
+396	incluido	18059259	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2008
+397	incluido	18276851	1.0	https://laskerfoundation.org/winners/nuclear-reprogramming-converting-specialized-cells-into-early-stem-cells/	2008
+398	incluido	8083188	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	1994
+399	incluido	8616716	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	1996
+400	incluido	11287972	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2001
+401	incluido	11287973	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2001
+402	incluido	12181401	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2002
+403	incluido	17151364	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2006
+404	incluido	8548747	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	1996
+405	duplicado	8616716	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	1996
+406	sem_match			https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	1997
+407	incluido	9446752	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	1997
+408	duplicado	11287972	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2001
+409	incluido	15036939	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2004
+410	duplicado	11287972	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2001
+411	incluido	11423618	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2001
+412	incluido	11986204	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2002
+413	incluido	12204532	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2002
+414	incluido	15256671	1.0	https://laskerfoundation.org/winners/molecularly-targeted-treatments-for-chronic-myeloid-leukemia/	2004
+415	incluido	2702689	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1989
+416	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1993
+417	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1997
+418	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1999
+419	incluido	11679672	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2001
+420	incluido	15055592	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2004
+421	incluido	9822616	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1998
+422	incluido	10850496	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2000
+423	incluido	10542148	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1999
+424	incluido	12198169	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2002
+425	incluido	18610513	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1997
+426	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2006
+427	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1989
+428	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1991
+429	sobreposicao_nobel	8252622	1.0	https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	1993
+430	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2000
+431	sem_match			https://laskerfoundation.org/winners/tiny-rnas-that-regulate-gene-function/	2000
+432	sem_match			https://laskerfoundation.org/winners/statins-for-lowering-ldl-and-decreasing-heart-attacks/	1976
+433	incluido	1010803	1.0	https://laskerfoundation.org/winners/statins-for-lowering-ldl-and-decreasing-heart-attacks/	1976
+434	incluido	908337	1.0	https://laskerfoundation.org/winners/statins-for-lowering-ldl-and-decreasing-heart-attacks/	1977
+435	incluido	223590	1.0	https://laskerfoundation.org/winners/statins-for-lowering-ldl-and-decreasing-heart-attacks/	1979
+436	sem_match			https://laskerfoundation.org/winners/statins-for-lowering-ldl-and-decreasing-heart-attacks/	1980
+437	incluido	5335751	1.0	https://laskerfoundation.org/winners/founder-of-molecular-microbial-pathogenesis/	1966
+438	incluido	322140	1.0	https://laskerfoundation.org/winners/founder-of-molecular-microbial-pathogenesis/	1977
+439	incluido	399324	1.0	https://laskerfoundation.org/winners/founder-of-molecular-microbial-pathogenesis/	1979
+440	falha_efetch	2995819	1.0	https://laskerfoundation.org/winners/founder-of-molecular-microbial-pathogenesis/	1985
+441	incluido	9302299	1.0	https://laskerfoundation.org/winners/founder-of-molecular-microbial-pathogenesis/	1997
+442	sem_match			https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1973
+443	sem_match			https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1980
+444	sem_match			https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1985
+445	incluido	3871837	1.0	https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1985
+446	incluido	2373994	1.0	https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1990
+447	incluido	7914836	1.0	https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1994
+448	incluido	9521319	1.0	https://laskerfoundation.org/winners/dendritic-cells-and-the-immune-response/	1998
+449	sem_match			https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1965
+450	incluido	5344189	1.0	https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1969
+451	incluido	2673110	1.0	https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1989
+452	sem_match			https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1974
+453	sem_match			https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1983
+454	sem_match			https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1990
+455	sem_match			https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1960
+456	incluido	13916362	1.0	https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1961
+457	incluido	13916361	1.0	https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1961
+458	sem_match			https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1965
+459	incluido	4819612	1.0	https://laskerfoundation.org/winners/prosthetic-aortic-and-mitral-valves/	1974
+460	incluido	642006	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1978
+461	sobreposicao_nobel	3907856	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1985
+462	sem_match			https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1987
+463	incluido	1689810	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1990
+464	sem_match			https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1995
+465	sem_match			https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	2001
+466	sobreposicao_nobel	3907856	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1985
+467	incluido	3319189	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1987
+468	sem_match			https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1987
+469	incluido	1438199	0.9491525423728814	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1992
+470	incluido	8434010	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1993
+471	incluido	10089885	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1999
+472	incluido	6286143	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1982
+473	falha_efetch	6350893	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1983
+474	incluido	6383193	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1984
+475	falha_efetch	6330571	1.0	https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1984
+476	sem_match			https://laskerfoundation.org/winners/telomerase-and-its-implications-for-aging-and-cancer/	1984
+477	sem_match			https://laskerfoundation.org/winners/development-of-cognitive-therapy-theory-and-practice/	1963
+478	incluido	14159256	1.0	https://laskerfoundation.org/winners/development-of-cognitive-therapy-theory-and-practice/	1964
+479	incluido	3883938	1.0	https://laskerfoundation.org/winners/development-of-cognitive-therapy-theory-and-practice/	1985
+480	sem_match			https://laskerfoundation.org/winners/development-of-cognitive-therapy-theory-and-practice/	1988
+481	incluido	16143727	1.0	https://laskerfoundation.org/winners/development-of-cognitive-therapy-theory-and-practice/	2005
+482	incluido	16077050	1.0	https://laskerfoundation.org/winners/development-of-cognitive-therapy-theory-and-practice/	2005
+483	incluido	14010299	1.0	https://laskerfoundation.org/winners/founder-of-modern-cell-biology/	1963
+484	incluido	5248812	1.0	https://laskerfoundation.org/winners/founder-of-modern-cell-biology/	1968
+485	incluido	4895535	1.0	https://laskerfoundation.org/winners/founder-of-modern-cell-biology/	1969
+486	incluido	5462793	1.0	https://laskerfoundation.org/winners/founder-of-modern-cell-biology/	1970
+487	duplicado	642006	1.0	https://laskerfoundation.org/winners/founder-of-modern-cell-biology/	1978
+488	incluido	13858509	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1960
+489	incluido	13776896	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1961
+490	incluido	13970094	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1963
+491	incluido	14086156	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1963
+492	incluido	14104600	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1964
+493	incluido	14149394	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1964
+494	incluido	5317869	1.0	https://laskerfoundation.org/winners/stem-cells-and-their-dual-properties-self-renewal-and-differentiation/	1965
+495	sem_match			https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1985
+496	sem_match			https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1985
+497	falha_efetch	4058586	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1985
+498	incluido	2406022	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1990
+499	incluido	1961248	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1991
+500	incluido	8100396	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1993
+501	incluido	1195397	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1975
+502	sem_match			https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1977
+503	ambiguo	6891612,7140369		https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1982
+504	incluido	1380482	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1992
+505	incluido	9691078	1.0	https://laskerfoundation.org/winners/southern-blotting-and-dna-fingerprinting/	1998
+506	sem_match			https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1986
+507	falha_efetch	2825025	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1987
+508	falha_efetch	3025750	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1987
+509	incluido	1310259	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1992
+510	sem_match			https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1995
+511	incluido	8801176	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1996
+512	incluido	2867473	0.9726027397260274	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1985
+513	falha_efetch	2825036	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1987
+514	incluido	2159111	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1990
+515	sem_match			https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1992
+516	incluido	1310260	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1992
+517	incluido	8521508	1.0	https://laskerfoundation.org/winners/nuclear-hormone-receptors-for-regulating-genes/	1995
+518	sem_match			https://laskerfoundation.org/winners/phacoemulsification-for-outpatient-cataract-surgery/	1967
+519	sem_match			https://laskerfoundation.org/winners/phacoemulsification-for-outpatient-cataract-surgery/	1969
+520	incluido	8071012	1.0	https://laskerfoundation.org/winners/phacoemulsification-for-outpatient-cataract-surgery/	1994
+521	sem_match			https://laskerfoundation.org/winners/phacoemulsification-for-outpatient-cataract-surgery/	2000
+522	sem_mesh	16590059	1.0	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1957
+523	sem_match			https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1958
+524	incluido	20446365	1.0	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1961
+525	incluido	13769766	0.984375	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1961
+526	incluido	4868368	1.0	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1968
+527	incluido	1069303	1.0	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1976
+528	falha_efetch	6717598	1.0	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1984
+529	incluido	7973702	1.0	https://laskerfoundation.org/winners/public-policy-of-chemical-and-biological-weapons/	1994
+530	incluido	5344598	1.0	https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1969
+531	incluido	264693	1.0	https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1977
+532	sem_match			https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1979
+533	incluido	6153931	1.0	https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1980
+534	incluido	7440580	1.0	https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1980
+535	incluido	1889091	1.0	https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1991
+536	incluido	1423591	1.0	https://laskerfoundation.org/winners/protein-machinery-for-transcribing-genes/	1992
+537	incluido	2569055	1.0	https://laskerfoundation.org/winners/anti-tnf-for-treating-rheumatoid-arthritis/	1989
+538	incluido	1930331	1.0	https://laskerfoundation.org/winners/anti-tnf-for-treating-rheumatoid-arthritis/	1991
+539	incluido	1409699	1.0	https://laskerfoundation.org/winners/anti-tnf-for-treating-rheumatoid-arthritis/	1992
+540	incluido	7934491	0.975609756097561	https://laskerfoundation.org/winners/anti-tnf-for-treating-rheumatoid-arthritis/	1994
+541	incluido	9751087	1.0	https://laskerfoundation.org/winners/anti-tnf-for-treating-rheumatoid-arthritis/	1998
+542	incluido	6253996	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1980
+543	incluido	3186695	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1988
+544	incluido	1680566	0.9705882352941176	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1991
+545	sem_match			https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1993
+546	incluido	9529252	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1998
+547	incluido	11001046	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	2000
+548	incluido	377286	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1979
+549	incluido	6996832	0.9696969696969697	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1980
+550	incluido	3305520	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1987
+551	incluido	3293799	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1988
+552	incluido	8004676	1.0	https://laskerfoundation.org/winners/membrane-fusion-and-organelle-formation/	1994
+553	incluido	6256082	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1980
+554	incluido	6298598	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1982
+555	incluido	3002636	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1986
+556	incluido	2822260	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1987
+557	sem_match			https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1988
+558	incluido	8134827	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1994
+559	sem_match			https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1995
+560	incluido	13276348	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1955
+561	incluido	13989613	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1962
+562	sem_match			https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1980
+563	falha_efetch	2995814	0.9651162790697675	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1985
+564	sem_match			https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1987
+565	duplicado	13276348	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1955
+566	duplicado	13989613	1.0	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1962
+567	sem_match			https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1980
+568	falha_efetch	2995814	0.9651162790697675	https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1985
+569	sem_match			https://laskerfoundation.org/winners/knockout-mice-as-models-for-human-disease/	1987
+570	sem_match			https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1978
+571	incluido	6990414	0.9912280701754386	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1980
+572	incluido	6277904	0.9818181818181818	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1982
+573	incluido	6305978	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1983
+574	incluido	6327059	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1984
+575	incluido	6327060	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1984
+576	falha_efetch	3033511	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1987
+577	sem_match			https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1988
+578	sem_match			https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1978
+579	duplicado	6990414	0.9912280701754386	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1980
+580	duplicado	6277904	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1982
+581	duplicado	6305978	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1983
+582	incluido	6324208	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1984
+583	incluido	3017957	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1986
+584	incluido	2842333	0.943089430894309	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1988
+585	sem_match			https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1984
+586	duplicado	6327060	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1984
+587	sem_match			https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1986
+588	falha_efetch	3306404	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1987
+589	incluido	2538246	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1989
+590	sem_match			https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1989
+591	incluido	2538753	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1989
+592	incluido	2165217	1.0	https://laskerfoundation.org/winners/ubiquitin-system-for-regulated-protein-degradation/	1990
+593	incluido	14239025	1.0	https://laskerfoundation.org/winners/hepatitis-c-virus-and-its-detection-in-blood-for-transfusions/	1965
+594	sem_match			https://laskerfoundation.org/winners/hepatitis-c-virus-and-its-detection-in-blood-for-transfusions/	1972
+595	incluido	2509915	1.0	https://laskerfoundation.org/winners/hepatitis-c-virus-and-its-detection-in-blood-for-transfusions/	1989
+596	sem_match			https://laskerfoundation.org/winners/hepatitis-c-virus-and-its-detection-in-blood-for-transfusions/	1990
+597	incluido	8637513	1.0	https://laskerfoundation.org/winners/hepatitis-c-virus-and-its-detection-in-blood-for-transfusions/	1996
+598	incluido	10764648	1.0	https://laskerfoundation.org/winners/hepatitis-c-virus-and-its-detection-in-blood-for-transfusions/	2000
+599	duplicado	20446365	1.0	https://laskerfoundation.org/winners/genetic-code-c-elegans-and-recombinant-dna/	1961
+600	incluido	13882203	1.0	https://laskerfoundation.org/winners/genetic-code-c-elegans-and-recombinant-dna/	1961
+601	incluido	5320272	1.0	https://laskerfoundation.org/winners/genetic-code-c-elegans-and-recombinant-dna/	1965
+602	incluido	4366476	1.0	https://laskerfoundation.org/winners/genetic-code-c-elegans-and-recombinant-dna/	1974
+603	incluido	5112659	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1971
+604	sem_match			https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1972
+605	incluido	4755846	0.9726027397260274	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1973
+606	incluido	4700900	0.953125	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1973
+607	incluido	591912	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1977
+608	incluido	6265962	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1981
+609	incluido	6033586	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1967
+610	incluido	5315827	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1971
+611	incluido	300786	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1977
+612	incluido	6247422	0.9523809523809523	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1980
+613	falha_efetch	2413367	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1985
+614	incluido	8637576	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1996
+615	sem_match			https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1991
+616	incluido	1279807	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1992
+617	incluido	7522344	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1994
+618	incluido	7716527	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1995
+619	incluido	9525859	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1998
+620	incluido	9525854	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1998
+621	duplicado	5112659	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1971
+622	sem_match			https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1972
+623	duplicado	4755846	0.9726027397260274	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1973
+624	duplicado	4700900	0.953125	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1973
+625	duplicado	591912	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1977
+626	duplicado	6033586	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1967
+627	duplicado	5315827	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1971
+628	duplicado	300786	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1977
+629	duplicado	6247422	0.9523809523809523	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1980
+630	falha_efetch	2413367	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1985
+631	sem_match			https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1991
+632	duplicado	1279807	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1992
+633	duplicado	7522344	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1994
+634	duplicado	7716527	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1995
+635	duplicado	9525859	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1998
+636	duplicado	9525854	1.0	https://laskerfoundation.org/winners/function-and-structure-of-ion-channels/	1998
+637	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1973
+638	incluido	191908	1.0	https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1977
+639	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1978
+640	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1979
+641	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1980
+642	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1965
+643	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1968
+644	incluido	5410106	0.953125	https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1970
+645	incluido	4334402	1.0	https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1971
+646	duplicado	191908	1.0	https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1977
+647	sem_match			https://laskerfoundation.org/winners/ace-inhibitors-for-treating-hypertension/	1979
+648	incluido	16695568	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1948
+649	incluido	14833874	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1951
+650	sem_match			https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1959
+651	falha_efetch	13312020	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1955
+652	sem_match			https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1961
+653	incluido	8192547	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1994
+654	duplicado	16695568	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1948
+655	duplicado	14833874	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1951
+656	sem_match			https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1959
+657	falha_efetch	13312020	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1955
+658	sem_match			https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1961
+659	duplicado	8192547	1.0	https://laskerfoundation.org/winners/pioneered-biological-molecular-psychiatry/	1994
+660	incluido	7671311	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1995
+661	incluido	7997877	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1994
+662	incluido	7926756	0.9883720930232558	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1994
+663	incluido	8514150	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1993
+664	incluido	1423612	0.975609756097561	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1992
+665	incluido	5271168	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1970
+666	incluido	5583339	0.94	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1967
+667	incluido	5106340	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1971
+668	sem_match			https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1975
+669	incluido	1083070	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1976
+670	incluido	6601299	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1983
+671	incluido	6427039	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1984
+672	incluido	1165770	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1975
+673	incluido	7262540	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1980
+674	sem_match			https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1982
+675	incluido	3955656	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1986
+676	falha_efetch	3553962	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1987
+677	incluido	2406029	1.0	https://laskerfoundation.org/winners/key-regulators-of-the-cell-division-cycle/	1990
+678	sem_match			https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1973
+679	incluido	1054491	1.0	https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1975
+680	sem_match			https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1977
+681	incluido	8361504	1.0	https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1993
+682	incluido	9226152	1.0	https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1997
+683	sem_match			https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1973
+684	duplicado	1054491	1.0	https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1975
+685	sem_match			https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1977
+686	duplicado	8361504	1.0	https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1993
+687	duplicado	9226152	1.0	https://laskerfoundation.org/winners/tumor-suppressor-genes-as-a-cause-of-cancer/	1997

@@ -1,0 +1,4 @@
+years 32965787
+edges 93314396
+balanced 18 6.49397e-06
+../full/years 33862858

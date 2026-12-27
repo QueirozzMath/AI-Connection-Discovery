@@ -1,0 +1,7 @@
+\subsection{Freezing an earlier database release}
+A paper published before the cutoff can acquire new indexing later. We therefore repeated the task using only records in the January 2026 baseline for training the graph. Only after scoring did we use updates through December 26 to check for links. This comparison reconstructs two versions of the same release year. The 1997--2021 cohorts still rely on present annotations and estimated availability. We did not obtain the corresponding independent annual archives.
+
+The frozen graph used 32,965,787 papers. We evaluated 13,795,253 directed candidates over 512 queries. Of these, 17,139 links appeared in the final version, with 454 queries having positives. MAP increased from 0.03371 for H to 0.03739 for $S_{1/2}$, a difference of 0.00368 with a paired 95\% interval of $[0.00061,0.00721]$. The adjusted score gained on 333 of the 454 queries. Precision at 20 rose from 0.0440 to 0.0454, with an interval for the difference including zero.
+
+We then required a PMID absent from the baseline, publication year 2026 and no Review flag. This removes links attributable solely to reindexing existing papers. There were 13,304 positives in 439 queries. The MAP difference was 0.00315 ($[0.00024,0.00624]$). The release comparison shares records with the development corpus, uses the same vocabulary and was performed after method development.
+\input{quarters}
