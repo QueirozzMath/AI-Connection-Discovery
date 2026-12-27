@@ -1,0 +1,18 @@
+\subsection{A comparison with temporal graph encoders}
+\begin{table}[t]
+\caption{Ranking in 2021 with four years of follow-up. We report means over three neural training seeds. All rows use the same candidate lists.}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}\toprule
+Method & First MAP & P@20 & Repeat MAP\\\midrule
+EdgeBank & .0051 & .0043 & .0006\\
+TGAT & .0342 & .0840 & .0294\\
+GraphMixer & .0355 & .0907 & .0324\\
+RA & .0372 & .0822 & .0168\\
+H & .0568 & .1252 & .0483\\
+$S_{1/2}$ & .0584 & .1281 & .0513\\
+Boosting with H and W4 & .0673 & .1436 & .0562\\\bottomrule
+\end{tabular}
+\end{table}
+We adapted TGAT \citep{xu2020} and GraphMixer \citep{cong2023} to the annual task. We used the most recent 20 projected neighbor events per node. Each event encodes neighbor category, article size and review status. Node features include category, volume, recency and counts over eight recent years. A single TGAT layer uses two attention heads. GraphMixer uses two mixing blocks. We trained on 2017 with 500 balanced batches of 256 examples, Adam at 0.002 and seeds 42--44. The first-event score ranks both outcomes. The unlimited-memory EdgeBank indicator \citep{poursafaei2022} ties all candidates by construction.
+
+GraphMixer slightly trailed RA in first-event MAP but exceeded it in precision at 20 and repeated-event MAP. First-event MAP standard deviations across training seeds were 0.0010 for GraphMixer and 0.0013 for TGAT. The full-history heuristics have access to many more historical events than the encoders. Annual timestamps, arbitrary within-year ordering, limited model capacity and a single test origin prevent a general claim of superiority over temporal graph learning.

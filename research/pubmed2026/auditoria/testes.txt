@@ -1,0 +1,17 @@
+test_filter_and_ties (test_temporal_benchmark.BridgeAuditTest.test_filter_and_ties) ... ok
+test_delong_preserves_ties_and_pairing (test_temporal_benchmark.TemporalBenchmarkTests.test_delong_preserves_ties_and_pairing) ... ok
+test_enclosure_marks_endpoints_bridge_and_padding (test_temporal_benchmark.TemporalBenchmarkTests.test_enclosure_marks_endpoints_bridge_and_padding) ... ok
+test_source_of_truth_precedes_labels (test_temporal_benchmark.TemporalBenchmarkTests.test_source_of_truth_precedes_labels) ... ok
+test_translation_embedding_handles_universal_neighbor (test_temporal_benchmark.TemporalBenchmarkTests.test_translation_embedding_handles_universal_neighbor) ... ok
+test_clock_delays_eligibility (test_temporal_chronology.ChronologyTests.test_clock_delays_eligibility) ... ok
+test_completion_is_never_publication (test_temporal_chronology.ChronologyTests.test_completion_is_never_publication) ... ok
+test_duplicate_pmid_rejected_before_exclusions (test_temporal_chronology.ChronologyTests.test_duplicate_pmid_rejected_before_exclusions) ... ok
+test_legacy_is_rejected (test_temporal_chronology.ChronologyTests.test_legacy_is_rejected) ... ok
+test_missing_dates_audited (test_temporal_chronology.ChronologyTests.test_missing_dates_audited) ... ok
+test_missing_followup_or_growth_blocks (test_temporal_chronology.ChronologyTests.test_missing_followup_or_growth_blocks) ... ok
+test_prepublication_cannot_advance_clock (test_temporal_chronology.ChronologyTests.test_prepublication_cannot_advance_clock) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.049s
+
+OK

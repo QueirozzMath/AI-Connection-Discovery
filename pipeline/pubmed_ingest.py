@@ -17,6 +17,7 @@ import gzip
 import json
 import os
 import random
+import re
 import sys
 import time
 import urllib.parse
@@ -95,17 +96,28 @@ def esearch(term: str, retmax: int) -> list[str]:
 
 
 def _year(article: ET.Element) -> int | None:
-    for xp in (
-        ".//Article/Journal/JournalIssue/PubDate/Year",
-        ".//Article/Journal/JournalIssue/PubDate/MedlineDate",
-        ".//DateCompleted/Year",
-    ):
-        el = article.find(xp)
-        if el is not None and el.text:
-            digits = "".join(ch for ch in el.text[:4] if ch.isdigit())
-            if len(digits) == 4:
-                return int(digits)
+    # Match the bulk importer. Completion is not a publication date.
+    base = "MedlineCitation/Article/Journal/JournalIssue/PubDate/"
+    for field in ("Year", "MedlineDate"):
+        match = re.search(r"\b([0-9]{4})\b", article.findtext(base + field) or "")
+        if match and 1800 <= int(match[1]) <= 2100:
+            return int(match[1])
     return None
+
+
+def chronology(article: ET.Element) -> dict:
+    """Keep annual metadata distinct. Unknown values never imply early availability."""
+    def annual(path):
+        fields = [(node.text or "").strip() for node in article.findall(path + "/Year")]
+        if not fields or any(not re.fullmatch(r"[0-9]{4}", f) or not 1800 <= int(f) <= 2100
+                             for f in fields):
+            return None
+        return max(map(int, fields))
+    history = "PubmedData/History/PubMedPubDate"
+    return {"completed": annual("MedlineCitation/DateCompleted"),
+            "revised": annual("MedlineCitation/DateRevised"),
+            "pubmed": annual(history + "[@PubStatus='pubmed']"),
+            "medline": annual(history + "[@PubStatus='medline']")}
 
 
 def efetch_records(pmids: list[str]) -> list[dict]:
@@ -134,6 +146,7 @@ def efetch_records(pmids: list[str]) -> list[dict]:
             {
                 "pmid": pmid_el.text,
                 "year": year,
+                "chronology": chronology(art),
                 "title": ("".join(title_el.itertext())[:300] if title_el is not None else ""),
                 "mesh": mesh,
             }

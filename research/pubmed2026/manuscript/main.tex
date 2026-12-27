@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs,amsmath,amssymb,amsthm,hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2027}
+\newtheorem{proposition}{Proposition}
+\icmltitlerunning{Do the Ages of Individual Bridges Matter?}
+\begin{document}
+\twocolumn[
+\icmltitle{Do the Ages of Individual Bridges Matter?\\
+A Strength-Matched Test for Literature-Based Discovery}
+\begin{icmlauthorlist}
+\icmlauthor{Research draft}{draft}
+\end{icmlauthorlist}
+\icmlaffiliation{draft}{Working manuscript for discussion}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+Two concepts may acquire their first shared publication because both attract renewed interest or because the articles connecting them through intermediaries are unusually recent. We separate these explanations by projecting historical co-indexing counts onto the strength sequence of a time-decayed graph. This yields a path-level comparator that retains exact structural zeros. We evaluate retrieval across seven chronological origins and separately examine publications selected by award committees. \input{abstract-results}
+\end{abstract}
+\input{intro}
+\input{related_work}
+\section{A counterfactual for edge timing}
+For each cutoff $t$, retain terms observed in at least 12 distinct articles. Write $N_{ij}$ for the number of articles containing both terms and set $N_{ii}=0$. Each paper of availability year $y$ contributes $2^{(y-t)/4}$ to $M_{ij}$ for each distinct pair it contains. The same weight averaged over all papers containing $i$ gives $r_i$. The weight of a paper does not depend on how many terms it carries. Consequently strength counts incidence with other retained terms, which differs from document frequency.
+
+Let $E=\{(i,j):i<j, N_{ij}>0\}$. We seek a symmetric matrix with the same edge support as $N$ and the same row sums $s$ as $M$. Minimize
+\begin{equation}
+\sum_{(i,j)\in E}
+\left[X_{ij}\log\frac{X_{ij}}{N_{ij}}-X_{ij}+N_{ij}\right]
+\label{eq:projection}
+\end{equation}
+over $X\geq 0$ with $X\mathbf 1=s$ and zeros off the support. This is a standard information projection. We use it as a comparator for time-weighted retrieval.
+
+\begin{proposition}
+On non-isolated nodes, the unique minimizing matrix $Q$ has entries $Q_{ij}=N_{ij}d_i d_j$ with positive factors $d$. For any even cycle in the support, the ratio of the products on alternate edges is identical in $Q$ and $N$.
+\end{proposition}
+\begin{proof}
+$M$ is strictly positive on the support and feasible. The constraints bound every entry. Strict convexity gives uniqueness of the matrix. A boundary minimizer would admit a direction toward $M$ with negative infinite one-sided derivative. At the interior solution, the Lagrange equations give $\log(Q_{ij}/N_{ij})=u_i+u_j$. Set $d_i=\exp(u_i)$. Each factor occurs once on each side of the alternating ratio, so the factors cancel. Bipartite components can admit several equivalent choices of factors.
+\end{proof}
+
+We iterate $d_i\leftarrow d_i\sqrt{s_i/(d_i(Nd)_i)}$ simultaneously from $d_i=\sqrt{s_i/(N\mathbf1)_i}$. We check convergence numerically at every cutoff and abort if the maximum relative row error remains above $10^{-5}$ after 250 iterations. For $F(B)=B D_{\max(1,B\mathbf1)}^{-1} B$, compare $F(M)$ to $F(Q)$ and $F(N)$. The two time-adjusted scores use the same intermediary denominators up to numerical tolerance. Without the floor, $F(M)\mathbf 1=F(Q)\mathbf 1=s$. The projection deliberately permits fractional edge weights inconsistent with individual articles. It controls first-order margins without reproducing document-level dependencies. It does not identify a causal effect of timing.
+\input{residual}
+\section{Evaluation}
+\paragraph{Data.}
+We reconstructed the current PubMed distribution from the 2026 baseline and updates through 26 December 2026. We checked the published MD5 of each compressed file and resolved events in file order, including replacement and deletion. \input{coverage}
+We assign records to the maximum of issue year, MEDLINE history year and completion year, requiring a valid issue year and at least one indexing clock. We omit descriptors introduced after the assigned year. Annotations are from the current record. Historical searches could have returned different records and descriptors.
+
+\paragraph{Query task.}
+At each of seven cutoffs from 1997 through 2021 in four-year steps, draw 512 distinct source descriptors uniformly without replacement from the active nodes. For each source, enumerate all other active descriptors with zero prior co-indexings and at least one common neighbor supported by two distinct PMIDs per arm. The arms are disjoint by absence of a direct edge. Computation of unrestricted proximity scores includes other common neighbors. No future labels enter eligibility. The first outcome records any co-indexing over the following four calendar years. The second requires co-indexing in two distinct follow-up years by papers without the exact Review publication type. Multiple observations may share teams or evidence.
+
+\paragraph{Metrics.}
+We average tie-aware average precision across queries with positives and report precision among the first 20 destinations across nonempty lists. We break ranking ties for the latter with a seeded permutation. Paired bootstrap intervals resample source queries within cutoff 4,000 times. They describe variability over queries conditional on this database. They exclude uncertainty from database revisions and shared target papers. We treat each chronological contrast as exploratory.
+
+\paragraph{Supervised check.}
+We train histogram gradient boosting on every tenth destination within each query in the preceding cohort, ordered by vocabulary index. The baseline includes common neighbors, Adamic--Adar, RA, destination frequency, mean recency, decayed volume, binary cosine, support-filtered RA, $F(Q)$ and $F(N)$. A second model adds $F(M)$. Both train for 60 iterations with 15 leaves, learning rate 0.09 and $\ell_2$ penalty 1 on the first outcome. The systematic training subset may reflect vocabulary order. Evaluation includes all eligible destinations per sampled query.
+
+\paragraph{Award bibliographies.}
+We screened 687 references from 66 Lasker Foundation pages. We linked 487 distinct articles using title similarity, lead surname and year with a second PubMed metadata check. We excluded known Nobel overlap. For papers since 1985, we drew up to ten controls from a pool of up to 300 per journal ISSN and year, requiring descriptor count within two, excluding reviews and retractions. Controls required abstracts and may be reused. A smaller Nobel cohort uses separately retrieved controls from the same journal and year. Its pairing rule differs, so we report the cohorts separately.
+
+We reconstruct neighborhoods at the end of the year before publication, ignoring terms introduced later. For each article we calculate the eligible fraction among available term pairs and the median RA among eligible pairs. For medians, articles without eligible pairs contribute missing values. We average control measurements within case and then aggregate paired differences. We resample award groups 10,000 times. Bibliographies include supporting and follow-up work. They provide a selected set of articles associated with recognition.
+\section{Results}
+\input{results}
+\input{additional}
+\section{Limitations}
+Our evaluation captures indexing behavior, including changes in the size and composition of MEDLINE. A first observed connection may have been discussed in earlier unindexed literature. Excluding terms that were introduced late cannot recover historical annotation versions. Sampling source queries leaves uncertainty for rare fields. The award study is vulnerable to incomplete reference linkage, selection by committee, reused controls, language and publication venue. Analyses share a corpus and are exploratory. Prospective evaluation would require frozen releases and independent assessment of the scientific contribution of each connection. A system optimized for retrieval could concentrate attention on popular topics. Candidate relationships require expert verification before any scientific or clinical use.
+\section*{Impact Statement}
+Ranking by recent activity could divert attention from neglected topics or amplify uneven indexing across languages and fields. Citation differences can reflect access to resources. The scores cannot justify clinical decisions.
+\section*{AI Disclosure Statement}
+OpenAI Codex and multiple AI agents were used for hypothesis generation, mathematical derivations, experimental design, data collection, software implementation, testing, statistical analysis, literature synthesis, figures and substantial manuscript drafting. The predictive scores and bibliometric outcomes were computed by the supplied programs. No generative model assigned relevance labels to candidates.
+\bibliography{references}
+\bibliographystyle{icml2027}
+\input{appendix}
+\end{document}

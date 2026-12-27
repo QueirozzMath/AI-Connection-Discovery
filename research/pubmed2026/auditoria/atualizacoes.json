@@ -1,0 +1,78 @@
+{
+  "sha256": {
+    "extract.cpp": "37b80aca18fe9acfba710e06de18e6ea093c26be69946951aa0a5e1a3983b74a",
+    "resolve.cpp": "d86eb84862fe5a0895189adc5780f763f895a4680b0d776c180b4fedaa756b72",
+    "vocab.tsv": "d5d58ee41cb67f22b8a8af0f0d3ccc6193c65cdd7a67093b30125084c6562a14"
+  },
+  "batches": {
+    "1335": {
+      "md5": "35b5eddf88f6772fc99fc00cfec173c9",
+      "binary_sha256": "e90d8df99c36ed45df474db67f3f188178ee8c39dde6aeeac945bfffe9fd0a30",
+      "archived_matches": null,
+      "n_xml": 14297,
+      "n_cpp": 14297,
+      "books": 0,
+      "deletes": 19,
+      "review": 1568,
+      "retracted": 44,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    },
+    "1336": {
+      "md5": "3dbbd5eb5e547dbefbb59dcf26a2a4cb",
+      "binary_sha256": "a95ead62769cb05a6bcfcd800d2f5e0c7030cf75ea58940aca545f7bf5c86572",
+      "archived_matches": null,
+      "n_xml": 24396,
+      "n_cpp": 24396,
+      "books": 0,
+      "deletes": 6,
+      "review": 3340,
+      "retracted": 21,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    },
+    "1337": {
+      "md5": "96fd7da9ddbfd98a4ea1f9fa35fe3aa3",
+      "binary_sha256": "ff0c92e5b104aa1307b0185375e9ffd439f84ce1cc342f8fc52a4c82504f691f",
+      "archived_matches": null,
+      "n_xml": 7682,
+      "n_cpp": 7682,
+      "books": 0,
+      "deletes": 4,
+      "review": 820,
+      "retracted": 0,
+      "missing_or_changed": 0,
+      "extra_or_changed": 0,
+      "ordered": true,
+      "examples": [
+        [],
+        []
+      ]
+    }
+  },
+  "resolution": {
+    "summary": "events replacements deletes live books mesh retracted bad_dates unknown_terms late_terms retained terms\n46375 5107 29 41239 0 16922 57 0 0 73 16865 180217\n",
+    "replacements_xml": 5107,
+    "effective_deletes_xml": 0,
+    "active_xml": 41239,
+    "expected": 16865,
+    "actual": 16865,
+    "missing_or_changed": 0,
+    "extra_or_changed": 0,
+    "terms": 180217,
+    "examples": [
+      [],
+      []
+    ]
+  }
+}

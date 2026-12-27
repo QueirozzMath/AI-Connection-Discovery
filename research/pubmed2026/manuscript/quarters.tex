@@ -1,0 +1,15 @@
+\paragraph{Does the gain survive a shorter horizon?}
+We also reconstructed the states of the distribution through April 30, July 30 and October 30 by applying the corresponding update prefixes in order. Each short comparison draws 128 queries from its starting graph. The January comparison uses the first 128 of the original 512. The unit of time decay remains one year. These overlapping tests share the 2026 release cycle and do not establish replication across independent years.
+
+\begin{table}[t]
+\caption{Changes between actual 2026 releases. The query column counts lists with at least one new link.}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}\toprule
+Window & Queries & New links & H & $S_{1/2}$\\\midrule
+Jan--Apr &90&899&.02411&.02338\\
+Apr--Jul &104&1,427&.01406&.01277\\
+Jul--Oct &92&1,090&.02209&.03016\\
+Jan--Dec &454&17,139&.03371&.03739\\\bottomrule
+\end{tabular}
+\end{table}
+All three short-window MAP intervals include zero. The gain in hits among the first 100 was positive in each window, but the interval included zero in the second. Over the longer January--December period, the adjusted score retrieved 90 more hits across 512 lists at this budget. We cannot infer an optimal stopping time from these results.

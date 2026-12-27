@@ -1,0 +1,25 @@
+\input{table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{effect.pdf}
+\caption{Paired changes in mean average precision with 95\% query-bootstrap intervals. H adjusts binary RA for endpoint recency. W4 uses the actual temporal projection and Q denotes the score on its strength-matched comparator. GB adds W4 to the supervised baseline. Points at the same year use identical candidate lists.}
+\label{fig:results}
+\end{figure*}
+
+We obtained 3,584 query instances with 74,377,288 directed candidate evaluations. Of these, 1,070,665 closed within four years and 146,300 appeared in at least two distinct years outside the Review type. Queries with at least one positive numbered 3,537 and 3,266 respectively. The same destination or pair can occur in several lists. We average metrics equally over origins, giving the same weight to early and late cohorts.
+
+\paragraph{Recency at the endpoints.}
+Table~\ref{tab:first} uses W0 for $F(N)$, Q for $F(Q)$ and W4 for $F(M)$. H increased first-event MAP from 0.1041 to 0.1278 relative to RA. All seven paired intervals excluded zero (Figure~\ref{fig:results}). Mean precision at 20 rose from 0.2677 to 0.3221. For repeated co-indexing, MAP rose from 0.0469 to 0.0726. Decayed destination volume alone gave 0.0648 on the first endpoint. H outperformed W4 on first-event MAP at every cutoff. A model that directly weights paths is therefore not automatically a better ranking rule.
+
+\paragraph{How much of the temporal gain survives matching?}
+First-event MAP averaged 0.09924 for W0, 0.12186 for Q and 0.12378 for W4. Define the recovered fraction as the ratio of mean differences,
+\[
+\rho=\frac{\overline{\mathrm{MAP}(F(Q))-\mathrm{MAP}(F(N))}}
+{\overline{\mathrm{MAP}(F(M))-\mathrm{MAP}(F(N))}} .
+\]
+We obtained $\rho=0.922$ for first and $0.920$ for repeated co-indexing. This descriptive ratio depends on the metric and the chosen baseline. It is not a decomposition of explained variance. Across individual origins, the first-event ratio ranged from 0.812 to 0.975. The actual projection exceeded Q in all seven first-event cohorts, with intervals above zero in four. For repeated co-indexing the difference had mixed signs and only three intervals were above zero. The maximum relative strength mismatch was below $10^{-5}$ for every fitted projection.
+
+\paragraph{Incremental prediction.}
+Adding W4 to boosted trees trained on the preceding cohort raised first-event MAP from 0.1410 to 0.1456 over six origins. All six query-bootstrap intervals for the difference were above zero. Precision at 20 increased from 0.3443 to 0.3507. Repeated-event MAP increased from 0.0946 to 0.0984, with three of six intervals above zero. \input{strong-result}
+The latest origin presents a particularly sparse target, with 55,983 first events among 13,355,990 candidates. Absolute scores fall for every principal model. Changes in indexing practice and accumulated graph saturation are plausible explanations that require a separate analysis.
+\input{awards}
