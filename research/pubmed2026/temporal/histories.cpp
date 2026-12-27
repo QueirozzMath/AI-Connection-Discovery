@@ -14,7 +14,7 @@ int main(){
  U a=x[j];++countY[a][y-1965];
  for(int k=0;k<n;k++)if(k!=j)hist[a][ptr[a]++%K]={x[k],U(y),n,U(x[-2]&1)};
  }}
- if(y==2017||y==2021){
+ if(y>=1997&&(y-1997)%4==0){
  ofstream out("history"+to_string(y),ios::binary);
  out.write((char*)countY,sizeof countY);
  for(int a=0;a<N;a++)for(int j=0;j<K;j++)out.write((char*)&hist[a][(ptr[a]+j)%K],sizeof(Event));

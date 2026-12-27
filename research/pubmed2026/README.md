@@ -37,3 +37,9 @@ python impact_residual/avaliar.py
 ```
 
 A replicação histórica requer os lotes individuais em full/data além de full/years. O script imprime o diretório temporário de saída. Para as redes neurais veja [ambiente e execução](temporal/README.md). O [protocolo de impacto](impacto/README.md) também se aplica a impact_residual, com S½ no lugar de W4. Uma nova consulta ao iCite pode alterar os valores. Para conferir os resultados publicados sem baixar dados, rode apenas compare.py, motif.py e os dois avaliar.py nos respectivos diretórios ou compile o artigo com bash build.sh em manuscript.
+
+## Extensão para o ICML 2027
+
+O [teste de seis variantes](alternativa/README.md) favoreceu multiplicar S½ pela raiz de 1 + p, onde p mede a fração do peso de RA com suporte repetido em ambos os braços. A MAP passou de 0,13016 para 0,13134. O [intervalo simultâneo](alternativa/simultaneous.csv) para o ganho vai de 0,00077 a 0,00159. A comparação continua exploratória.
+
+A [avaliação temporal em seis cortes](temporal/rolling.csv) amplia os testes de TGAT e GraphMixer. A [revisão de originalidade](novidade/segunda.md) demonstra a relação com Residual2Vec. A [auditoria de versões antigas](historico/arquivos.md) documenta as restrições de acesso. O [protocolo prospectivo](prospectivo/README.md) e as [listas congeladas](prospectivo/predictions.csv) fixam o teste de 2027. Os desfechos e a revisão de especialistas permanecem pendentes.

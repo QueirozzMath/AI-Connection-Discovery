@@ -17,3 +17,45 @@ We used the \href{https://laskerfoundation.org/winners/}{Lasker Foundation bibli
 
 \paragraph{Scope.}
 Results concern two tasks with different units of analysis. The prospective-style evaluation ranks individual candidate destinations. The recognition analysis aggregates pairs inside papers already observed. A valid follow-up study would pre-register the matching rule, use historical releases and ask blinded reviewers to identify the pair central to each scientific contribution before scoring it. Independent uptake would require author or institutional disambiguation.
+
+\subsection{Reproducing the support comparison}
+For query $i$ and destination $j$, let $B$ denote all common neighbors. Compute
+\[
+p=\frac{\sum_{b\in B}\mathbf{1}\{N_{ib},N_{bj}\geq 2\}/d_b}
+{\sum_{b\in B}1/d_b},
+\]
+where $d_b$ is binary degree. Eligibility ensures a positive denominator. The activity-only and volume-only alternatives multiply S by $r_j^{1/4}$ and by the eighth root of the sum of article weights at $j$, respectively.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Adjustment to S & MAP & P@20\\
+\midrule
+None & .13016 & .32348\\
+Activity & .13014 & .32882\\
+Volume & .11741 & .29220\\
+Support multiplier & .13134 & .32570\\
+Shrinkage and support with activity & .13092 & .33050\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fixed review budget changes the choice of model. A reviewer reading twenty proposals could prefer the activity-adjusted variant even though its MAP was slightly lower than that of the support multiplier alone.
+
+\subsection{Rolling first-link MAP}
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Origin & GraphMixer & TGAT & H & S\\
+\midrule
+2001 & .09029 & .09194 & .15842 & .16027\\
+2005 & .08691 & .09000 & .14981 & .15327\\
+2009 & .08396 & .08657 & .13641 & .13913\\
+2013 & .07309 & .07449 & .11692 & .11979\\
+2017 & .06703 & .06742 & .10508 & .10843\\
+2021 & .03550 & .03379 & .05677 & .05840\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row uses a new training cohort. Scores refer to annual graphs with no ordering information within a year beyond file order.
