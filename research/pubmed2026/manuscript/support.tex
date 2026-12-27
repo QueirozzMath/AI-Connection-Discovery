@@ -1,0 +1,8 @@
+\subsection{How many paths have support on both sides?}
+One paper can supply many neighbors. To distinguish paths with repeated evidence, let $p$ be the fraction of RA coming from bridges with at least two PMIDs on each arm. A candidate may qualify through a single such bridge yet have small $p$. We tested six variants of $S=S_{1/2}$ with $R=W/U$ and $L=H\sqrt{(R+1-p)/(2-p)}$. The variants included $L$, $L\sqrt{1+p}$, the latter times $r_j^{1/4}$, activity and volume adjustments to $S$, and
+\[
+ S_{\rm count}= S\sqrt{1+p}.
+\]
+The last rule gave the highest first-link MAP among these six. It raised mean MAP from 0.13016 to 0.13134 and precision at 20 from 0.3235 to 0.3257. All seven MAP contrasts were positive. Dropping any one origin left a gain between 0.00112 and 0.00124.
+
+We centered paired differences within each origin, weighted each origin equally and summed influence contributions by query descriptor across years. With 3,340 clusters, the normal sandwich interval for the gain was $[0.00077,0.00159]$ after Bonferroni adjustment for six first-link MAP contrasts at family level 0.05. This excludes earlier model searches and cannot account for shared papers across distinct queries. Repeated PMIDs on each arm need not correspond to independent teams.

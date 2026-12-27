@@ -52,3 +52,7 @@ OPENBLAS_NUM_THREADS=1 python verificar.py
 A opção --resume em repeated.py pula execuções com sumário já gravado. O código de agregação verifica a igualdade das quatro referências em todas as sementes. Os desvios-padrão são amostrais entre treinos e não estimam incerteza sobre anos futuros. Em paired.csv, o contraste é MAP de H menos a média da MAP do concorrente. A reamostragem usa 5.000 sorteios de consultas com reposição após tirar a média das sementes por consulta. Intervalos percentis de 95% são diagnósticos condicionais ao corte e às sementes. Artigos e descritores compartilhados podem gerar dependências entre consultas.
 
 A repetição de GraphMixer 42 com determinismo estrito produziu tensores de parâmetros idênticos aos do treino original. O teste está em deterministic_check.py e seu registro em determinism.log.
+
+## Reavaliação em seis cortes
+
+Recompile histories.cpp e execute histories conforme acima. Execute python rolling.py tg e python rolling.py gm nesta pasta e depois python combine.py. Os CSV por consulta permitem repetir a última etapa sem treinamento. A semente 42 é fixa. Cada treino usa o corte quatro anos antes do teste. A média simples das MAP de primeira ligação entre 2001 e 2021 foi 0,07280 para GraphMixer, 0,07403 para TGAT, 0,12057 para H e 0,12322 para S½. O corte de 2021 repete a primeira semente. Os intervalos em rolling.csv reamostram consultas em cada corte, com treinamento fixo.

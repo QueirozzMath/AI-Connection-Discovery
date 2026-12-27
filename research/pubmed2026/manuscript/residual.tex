@@ -10,3 +10,6 @@ The denominator is positive for every eligible pair because $Q$ has the same sup
 Each path contributes according to its baseline support and the joint excess of its two arms. If every observed edge is a multiplicative rescaling of its endpoints, $M=Q$ by uniqueness and the score reduces to H. In the example the two ratios are $1.5$ and $0.5$. At $\gamma=1/2$ the score ratio between the tied candidates becomes $\sqrt{3}$.
 
 We fixed $1/2$ as a damped correction for the extension and explored $-1/2,0,1/4,1$ as sensitivity checks. The idea arose after seeing the original W4 and Q comparisons. The seven retrospective cohorts are development evidence. We separately test the fixed rule on changes across release files.
+
+\paragraph{Relation to residual context models.}
+Residual2Vec contrasts observed and reference walk probabilities in log space \citep{kojaku2021residual}. Let $D$ have diagonal $\max(1,s_i)$ and put $P_X=D^{-1}X$ for $X\in\{M,Q\}$. Since $F(X)=DP_X^2$, the common row multiplier cancels. Thus $\log(W_{ij}/U_{ij})$ is precisely a two-step log context ratio with this reference. Rows below unit strength can be completed with an absorbing state. Our specific choices are the historical reference with recent margins and direct adjustment of H without learning an embedding.

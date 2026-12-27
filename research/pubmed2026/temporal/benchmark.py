@@ -40,9 +40,9 @@ def groups(t):
  m=np.memmap('../full/fold%d.bin'%t,'f','r').reshape(-1,16)
  z=np.r_[0,np.flatnonzero(np.diff(m[:,0]))+1,len(m)]
  return sorted([m[i:j] for i,j in zip(z,z[1:])],key=lambda x:x[0,0])
-def train(seed=42,architecture=GraphMixer,prefix=""):
- h=history(2017,architecture.__name__=="TGAT")
- p,n=[np.concatenate([q[q[:,2]==label,:2] for q in groups(2017)]).astype('i') for label in [1,0]]
+def train(seed=42,architecture=GraphMixer,prefix="",origin=2017):
+ h=history(origin,architecture.__name__=="TGAT")
+ p,n=[np.concatenate([q[q[:,2]==label,:2] for q in groups(origin)]).astype('i') for label in [1,0]]
  print('train',len(p),len(n),flush=True)
  T.manual_seed(seed);rng=np.random.default_rng(seed);T.use_deterministic_algorithms(True)
  model=architecture();optim=T.optim.Adam(model.parameters(),lr=.002)
@@ -56,14 +56,14 @@ def train(seed=42,architecture=GraphMixer,prefix=""):
  T.save(model.state_dict(),prefix+'weights.pt')
  return model.eval()
 @T.no_grad()
-def test(model,prefix=""):
- h=history(2021,type(model).__name__=="TGAT")
+def test(model,prefix="",origin=2021):
+ h=history(origin,type(model).__name__=="TGAT")
  z=T.cat([model.encode(h,x) for x in T.arange(N).split(512)])
  rows=[]
- for q in groups(2021):
+ for q in groups(origin):
   a=int(q[0,0]);n=len(q)
   s=model.merge(T.cat([z[a].expand(n,-1),z[T.tensor(q[:,1].astype('i'))]],1)).flatten().numpy()
-  perm=np.random.default_rng(743+2021+a).permutation(n)
+  perm=np.random.default_rng(743+origin+a).permutation(n)
   for name,v in [(type(model).__name__,s),('EdgeBank',np.zeros(n)),('RA',q[:,6]),('H',q[:,7]),('W4',q[:,8])]:
    ids=perm[np.argsort(-v[perm],kind='stable')]
    ends=np.r_[np.flatnonzero(np.diff(v[ids])),n-1]
