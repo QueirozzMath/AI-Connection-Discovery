@@ -91,7 +91,9 @@ As contagens podem ser conferidas em [index.json](public/data/index.json) e [cor
 
 ## Modelos de IA
 
-A escolha do provedor é aplicada à geração de hipóteses, à verificação na literatura e à tradução dos relatórios.
+Em **Agentes**, espere a confirmação das evidências e clique em **Gerar hipótese**. O modo **Gratuito → Automático** pede diretamente o relatório. Quando as tentativas gratuitas se esgotam, apresenta uma hipótese bibliométrica identificada como sem IA. Para obter essa previsão imediatamente, selecione **Bibliométrica**. Ela estima uma relação de indexação a testar com novos artigos e não estabelece mecanismo biológico. A recuperação de evidências ainda depende do PubMed.
+
+Para obter um parecer de IA sem pagar por chamada, também é possível executar o servidor da aplicação com Ollama local. Consulte o [guia de configuração e diagnóstico](AI_PROVIDERS.md). A opção de rascunho pede uma chamada adicional de IA. A verificação posterior e a investigação experimental dependem de IA e têm cotas próprias.
 
 | Modo                         | Configuração                                             | Observações                                                                                                                                         |
 | ---------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -151,6 +153,7 @@ Crie um arquivo `.env.local` apenas quando precisar configurar os recursos opcio
 | Variável              | Finalidade                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------- |
 | `AI_DISABLE_KILO`    | Defina `1` para desativar o roteador anônimo Kilo AI. Padrão: habilitado. |
+| `AI_OLLAMA_MODEL` | Modelo Ollama instalado junto ao servidor, por exemplo `qwen3:8b`. |
 | `OPENROUTER_API_KEY`  | Credencial da plataforma para habilitar o roteador de modelos gratuitos.                 |
 | `AI_CUSTOM_ENDPOINTS` | Lista de endereços base HTTPS autorizados para modelos próprios, separados por vírgulas. |
 | `MAP_API_URL`         | Endereço do serviço Python de dados, quando hospedado separadamente.                     |

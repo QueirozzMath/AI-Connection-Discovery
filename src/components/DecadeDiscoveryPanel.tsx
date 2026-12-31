@@ -286,10 +286,10 @@ function AuditedReport({
             </Button>
           </div>
         </section>
-        <AiSettingsPanel configuration={cfg.data} />
+        <AiSettingsPanel hypothesis configuration={cfg.data} />
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
-            disabled={!ready || !canGenerate || generate.isPending || evidence.isFetching}
+            disabled={!ready || !canGenerate || generate.isPending || verify.isPending || evidence.isFetching}
             onClick={() => generate.mutate()}
           >
             {generate.isPending ? (
@@ -304,11 +304,11 @@ function AuditedReport({
                 : tr("Gerar hipótese", "Generate hypothesis")}
           </Button>
           {saved.report &&
-            saved.report.decision !== "reject" &&
+            saved.report.decision !== "reject" && !saved.report.bibliometric &&
             result.end < new Date().getFullYear() && (
               <Button
                 variant="secondary"
-                disabled={!ready || verify.isPending}
+                disabled={!ready || verify.isPending || generate.isPending}
                 onClick={() => verify.mutate()}
               >
                 <SearchCheck className="size-4" />{" "}
@@ -740,7 +740,7 @@ export function DecadeDiscoveryPanel({
                     </Button>
                   </div>
                 </section>
-                <AiSettingsPanel configuration={config.data} />
+                <AiSettingsPanel hypothesis configuration={config.data} />
                 <Button className="mt-4" disabled>
                   <BrainCircuit className="size-4" />
                   {tr("Gerar hipótese", "Generate hypothesis")}

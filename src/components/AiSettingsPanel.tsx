@@ -8,15 +8,14 @@ import type { AiSettings } from "@/lib/ai-settings";
 const providerModels: Record<AiSettings["provider"], { id: string; label: string }[]> = {
   openai: [
     { id: "gpt-5.2", label: "GPT-5.2" },
-    { id: "gpt-5-mini", label: "GPT-5 mini" },
-    { id: "gpt-4.1", label: "GPT-4.1" },
+    { id: "gpt-5.4-mini", label: "GPT-5.4 mini" },
   ],
   gemini: [
-    { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
-    { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
+    { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite" },
+    { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
   ],
   anthropic: [
-    { id: "claude-sonnet-4-5", label: "Claude Sonnet 4.5" },
+    { id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6" },
     { id: "claude-haiku-4-5", label: "Claude Haiku 4.5" },
   ],
   openrouter: [
@@ -33,7 +32,9 @@ const keyLinks = {
 };
 export function AiSettingsPanel({
   configuration,
+  hypothesis = false,
 }: {
+  hypothesis?: boolean;
   configuration?:
     | {
         freeProvider: string;
@@ -63,9 +64,8 @@ export function AiSettingsPanel({
   const models = providerModels[ai.provider];
   const readyReason =
     ai.mode === "personal" && ai.provider === "openai" && /^gpt-5(?:[.-]|$)/.test(ai.model);
+  const local = hypothesis && ai.mode === "free" && ai.generation === "bibliometric";
   const freeModels = configuration?.freeModels ?? [
-    { id: "kilo:prime-intellect/intellect-4:free", label: "Intellect 4 · Kilo AI" },
-    { id: "kilo:kilo-auto/free", label: "Auto Free · Kilo AI" },
     { id: "ovhcloud:Meta-Llama-3_3-70B-Instruct", label: "Llama 3.3 70B · OVHcloud" },
   ];
   return (
@@ -90,6 +90,8 @@ export function AiSettingsPanel({
               setManual(false);
               change({
                 mode,
+                generation: mode === "free" ? "auto" : "direct",
+                freeModel: undefined,
                 model: mode === "personal" ? models[0]!.id : "",
                 baseUrl: "",
                 reasoningEffort: undefined,
@@ -122,13 +124,30 @@ export function AiSettingsPanel({
       {ai.mode === "free" ? (
         <>
           <label className="block text-sm font-medium">
-            {tr("Modelo gratuito", "Free model")}
+            {hypothesis
+              ? tr("Geração gratuita", "Free generation")
+              : tr("Modelo gratuito", "Free model")}
             <select
               className={selectClass}
-              value={ai.freeModel ?? ""}
-              onChange={(e) => change({ freeModel: e.target.value || undefined })}
+              value={local ? "bibliometric" : (ai.freeModel ?? "")}
+              onChange={(e) => {
+                const choice = e.target.value;
+                change({
+                  freeModel: choice && choice !== "bibliometric" ? choice : undefined,
+                  generation:
+                    choice === "bibliometric" ? "bibliometric" : choice ? "direct" : "auto",
+                });
+              }}
             >
               <option value="">{tr("Automático · recomendado", "Automatic · recommended")}</option>
+              {hypothesis && (
+                <option value="bibliometric">
+                  {tr(
+                    "Bibliométrica · sem IA e sem cota de modelo",
+                    "Bibliometric · no AI or model quota",
+                  )}
+                </option>
+              )}
               {freeModels.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.label}
@@ -137,10 +156,31 @@ export function AiSettingsPanel({
             </select>
           </label>
           <p className="text-xs text-muted-foreground">
-            {tr(
-              "A IA tenta o modelo escolhido primeiro. Se ele estiver indisponível ou atingir a cota, alterna entre Kilo AI, OVHcloud e OpenRouter (quando configurado). Nunca aciona modelos pagos. O provedor pode processar ou armazenar os dados enviados; não inclua informações confidenciais. O modelo utilizado aparece no resultado.",
-              "The selected model is tried first. If unavailable or rate-limited, it switches between Kilo AI, OVHcloud and OpenRouter (when configured). No paid models are used. Providers may process or store submitted data; do not include confidential information. The serving model appears in the result.",
-            )}{" "}
+            {local
+              ? tr(
+                  "Gera uma previsão de coindexação a partir dos resumos do PubMed, sem enviar o dossiê a uma IA. A investigação experimental usa IA separadamente.",
+                  "Predicts co-indexing from PubMed abstracts without sending the dossier to AI. Experimental investigation uses AI separately.",
+                )
+              : ai.freeModel === "ollama:local"
+                ? tr(
+                    "A IA roda no servidor da aplicação. O dossiê fica fora dos provedores externos.",
+                    "AI runs on the application server. The dossier is kept off external providers.",
+                  )
+                : tr(
+                    "Modelos gratuitos têm cotas compartilhadas. Se um falhar, outros gratuitos podem ser usados. Evite dados confidenciais.",
+                    "Free models share quotas. Other free models may be tried after a failure. Avoid confidential data.",
+                  )}
+            {!local &&
+              ai.freeModel !== "ollama:local" &&
+              configuration?.freeProvider &&
+              " " + configuration.freeProvider + "."}
+            {hypothesis &&
+              ai.generation === "auto" &&
+              !ai.freeModel &&
+              tr(
+                " Se nenhuma IA concluir um relatório válido, você receberá uma hipótese bibliométrica identificada como sem IA.",
+                " If no AI completes a valid report, you will receive a clearly labeled non-AI bibliometric hypothesis.",
+              )}{" "}
             <a
               className="text-primary underline"
               href="https://github.com/mnfst/awesome-free-llm-apis"
@@ -343,6 +383,28 @@ export function AiSettingsPanel({
             </form>
           )}
         </>
+      )}
+      {hypothesis && !local && (
+        <label className="flex items-start gap-2 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={ai.generation === "dialogue"}
+            onChange={(e) =>
+              change({
+                generation: e.target.checked
+                  ? "dialogue"
+                  : ai.mode === "free" && !ai.freeModel
+                    ? "auto"
+                    : "direct",
+              })
+            }
+          />
+          {tr(
+            "Pedir um rascunho antes da revisão. Usa duas etapas de IA e pode aumentar o custo e o tempo de espera.",
+            "Request a draft before review. Uses two AI stages and may increase cost and wait time.",
+          )}
+        </label>
       )}
     </section>
   );

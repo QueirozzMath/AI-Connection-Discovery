@@ -2,9 +2,22 @@
 
 The Agents page supports three modes across generation, later-literature verification and output translation. API keys and connection settings stay in React memory; only selected connections and validated outputs are persisted in sessionStorage. Provider changes remove the active credential.
 
+## Como gerar uma hipótese
+
+A versão antiga do projeto usava o [gateway do Lovable](https://docs.lovable.dev/integrations/ai). O Lovable fornecia a chave do projeto no servidor e contabilizava o uso no workspace. O [commit de migração](https://github.com/QueirozzMath/AI-Connection-Discovery/commit/0e33873) removeu essa integração. Exportar o código não transfere o serviço nem os créditos.
+
+Na aba **Agentes**, selecione uma recomendação. Aguarde a confirmação de dois PMIDs distintos com resumo utilizável por ligação e da diversidade mínima do caminho. Se houver erro na consulta ao PubMed, use **Verificar novamente**. Se os artigos forem insuficientes, mude a ponte ou o período. A troca de provedor não resolve falta de evidência.
+
+- **Gratuito → Automático** tenta gerar o parecer em uma etapa. A opção de rascunho ativa duas etapas e pode consumir mais cota. Quando o conjunto gratuito se esgota no modo automático de uma etapa, o servidor cria uma previsão bibliométrica separada e mostra os motivos das tentativas. Um parecer científico válido que rejeite a hipótese é preservado.
+- **Gratuito → Bibliométrica** dispensa a IA e consulta o PubMed. A hipótese prevê se a coindexação futura dos extremos será mais frequente com a ponte do que sem ela. Os resumos permitem contar registros exclusivos, identificar sobreposição de PMIDs e selecionar citações literais. O mesmo conjunto gera a mesma previsão. Não há estimativa de confiança ou novidade, inferência mecanística nem veredito automático. A comparação proposta requer contagens independentes. A investigação experimental P0 é uma ação separada e continua usando IA.
+- **Gratuito → Ollama** aparece quando o servidor tem um modelo local configurado. Use um computador que execute o servidor da aplicação e o [Ollama](https://docs.ollama.com/faq) juntos. Instale um modelo compatível com [saída estruturada](https://docs.ollama.com/capabilities/structured-outputs), por exemplo com `ollama pull qwen3:8b`. Configure `OLLAMA_NO_CLOUD=1` e um contexto adequado ao dossiê, por exemplo `OLLAMA_CONTEXT_LENGTH=65536`, no serviço do Ollama. Inicie a aplicação com `AI_OLLAMA_MODEL=qwen3:8b npm run dev`. O computador precisa de memória e velocidade suficientes. A aplicação verifica o modelo em `127.0.0.1:11434/api/show` antes de enviar os artigos. O endereço é fixo e a falha não transfere a solicitação a outra IA. Um Worker hospedado não acessa o Ollama de quem está visitando a página.
+- **Minha IA** usa o modelo e a chave da conta selecionada. Confira o acesso ao modelo e a cota diretamente no provedor. A assinatura de um aplicativo de chat pode não incluir créditos de API. Nunca copie chaves para o código ou para variáveis `VITE_*`.
+
+Os provedores remotos recebem o dossiê. Evite dados confidenciais. A bibliometria e o Ollama ainda dependem das fontes de literatura e da rede do atlas. O botão principal, a verificação posterior e a investigação P0 têm finalidades diferentes.
+
 ## Free default
 
-Without secrets, the server calls OVHcloud's anonymous OpenAI-compatible endpoint with `Meta-Llama-3_3-70B-Instruct`. Anonymous access is subject to the provider's shared per-IP, per-model quota (currently two requests/minute); this is not unlimited production capacity.
+The anonymous pool includes OVHcloud's anonymous OpenAI-compatible endpoint with `Meta-Llama-3_3-70B-Instruct`. The optional Kilo gateway uses only anonymous free routes when enabled (`AI_DISABLE_KILO=0`, use `1` to disable). Its quota is shared. Anonymous OVHcloud access is subject to the provider's shared per-IP, per-model quota (currently two requests/minute); this is not unlimited production capacity.
 
 An optional server-side `OPENROUTER_API_KEY` enables `openrouter/free`, constrained to zero prompt/completion price, followed by OVHcloud on failure. Both automatic mode and manual free-model preference fall back to other catalogued free language models on quota, unavailable model, malformed response, or transient failure. At most six non-quota inference attempts and twelve total HTTP requests fit in one 170-second deadline (or a shorter stage-specific budget); HTTP 429 gates do not consume the inference allowance, but every request is bounded and each independent quota is respected; the same full evidence dossier is retained. Per-model OVHcloud cooldowns honor Retry-After; the OpenRouter shared free-tier cooldown covers all of its free aliases. Catalog outage uses a conservative list of previously observed anonymous models. No personal/paid API is called. Prioritization is heuristic, not a comparative benchmark. The user's key is never used in this pool. There is no paid fallback. Actual response model and attempt metadata accompany successful scientific outputs. The policy prioritizes JSON-capable text generation and verified availability; it is not a claim of benchmarked biomedical superiority.
 
@@ -12,7 +25,7 @@ Provider availability and a small anonymous JSON generation were verified on 202
 
 ## Personal APIs
 
-Select Gemini, OpenAI, Anthropic/Claude or OpenRouter, enter the exact model ID and an API key. The key goes only to that provider. Personal requests never fall back to another service. HTTP status errors distinguish quota, credentials, model access, credits and transient service failures. Personal calls have a 120-second response deadline; a quick transient network/5xx failure may be retried once, with the same context. Quota, invalid credentials and timeout do not trigger repeated paid requests.
+Select Gemini, OpenAI, Anthropic/Claude or OpenRouter, enter the exact model ID and an API key. The key goes only to that provider. Personal requests never fall back to another service. HTTP status errors distinguish quota, credentials, model access, credits and transient service failures. Personal calls have a 120-second response deadline per attempt. A 503 or an explicit schema rejection can trigger one more call within the same budget to the same model. Schema recovery requires server-side validation. Ambiguous network errors, incomplete outputs, quota, invalid credentials and timeouts are never automatically retried on paid routes. The optional two-stage workflow stops if the draft fails.
 
 ## Custom API / LiteLLM
 
@@ -24,9 +37,17 @@ Custom and personal models must support text Chat Completions with JSON output; 
 
 ## Evidence and validation
 
-All providers share the existing bibliographic gate, temporal cutoff, citation whitelist, per-arm citations, output schema, and translation checks. Duplicate presentations of the same first/last-arm abstracts were removed from prompts; the full assessed dossier is retained. Truncated, malformed and ungrounded outputs are rejected. Safe error codes and elapsed times are logged without prompts, keys, provider error bodies or custom endpoint URLs.
+Each abstract offers short QUOTE_ identifiers bound to its PMID. The server resolves a chosen identifier to its original passage and verifies the reading against the specified article and edge. Unknown or mismatched identifiers fail validation. All providers share the existing bibliographic gate, temporal cutoff, citation whitelist, per-arm citations, output schema, and translation checks. Duplicate presentations of the same first/last-arm abstracts were removed from prompts; the full assessed dossier is retained. Truncated, malformed and ungrounded outputs are rejected. Safe error codes and elapsed times are logged without prompts, keys, provider error bodies or custom endpoint URLs.
 
 ## Sources
+
+- https://docs.lovable.dev/tips-tricks/self-hosting
+- https://github.com/open-webui/open-webui
+- https://github.com/langchain-ai/local-deep-researcher
+- https://kilo.ai/docs/gateway/authentication
+- https://ai.google.dev/gemini-api/docs/structured-output
+- https://ai.google.dev/gemini-api/docs/deprecations
+- https://platform.claude.com/docs/en/about-claude/model-deprecations
 
 - https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started
 - https://openrouter.ai/docs/guides/routing/routers/free-router

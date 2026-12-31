@@ -98,39 +98,72 @@ export function HypothesisReport({
               }
             />
           </Badge>
-          <Badge variant="outline">
-            <Localized value={" Confiança estimada pelo agente: "} />
-            <Localized value={(result.confidence * 100).toFixed(0)} />
-            <Localized value={"% "} />
-          </Badge>
-          <Badge variant="outline">
-            <Localized value={"Novidade estimada: "} />
-            <Localized value={result.novelty} />
-          </Badge>
+          {result.confidence !== undefined && (
+            <>
+              <Badge variant="outline">
+                <Localized value={" Confiança estimada pelo agente: "} />
+                <Localized value={(result.confidence * 100).toFixed(0)} />
+                <Localized value={"% "} />
+              </Badge>
+              <Badge variant="outline">
+                <Localized value={"Novidade estimada: "} />
+                <Localized value={result.novelty} />
+              </Badge>
+            </>
+          )}
           <Badge variant="secondary">
             <Localized
               value={result.ai ? `${result.ai.provider} · ${result.model}` : result.model}
             />
           </Badge>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          <Localized value={articles.size} />{" "}
-          <Localized
-            value={articles.size === 1 ? "referência fornecida" : "referências fornecidas"}
-          />
-          <Localized value={" "} />
-          <Localized value={"ao agente · "} />
-          <Localized value={abstracts} />
-          <Localized value={" com resumo utilizável · corte "} />
-          <Localized value={result.cutoff_year} />
-        </p>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          <Localized
-            value={
-              " A confiança não é uma probabilidade calibrada de acerto. A novidade estimada não comprova ineditismo na literatura. "
-            }
-          />
-        </p>
+        {result.bibliometric ? (
+          <p role="status" className="mt-3 text-sm leading-relaxed">
+            {result.bibliometric === "fallback" &&
+              (_uiLanguage === "en"
+                ? "Free models could not complete a validated report. "
+                : "Os modelos gratuitos não concluíram um relatório válido. ")}
+            {_uiLanguage === "en"
+              ? "This prediction uses bibliographic rules and PubMed abstracts. It tests co-indexing, without inferring a biological mechanism. Use the proposed comparison to evaluate it."
+              : "Esta previsão usa regras bibliométricas e resumos do PubMed. Ela trata da coindexação de descritores, sem inferir um mecanismo biológico. Para avaliá-la, use a comparação proposta."}
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 text-xs text-muted-foreground">
+              <Localized value={articles.size} />{" "}
+              <Localized
+                value={articles.size === 1 ? "referência fornecida" : "referências fornecidas"}
+              />
+              <Localized value={" "} />
+              <Localized value={"ao agente · "} />
+              <Localized value={abstracts} />
+              <Localized value={" com resumo utilizável · corte "} />
+              <Localized value={result.cutoff_year} />
+            </p>
+            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              <Localized
+                value={
+                  " A confiança não é uma probabilidade calibrada de acerto. A novidade estimada não comprova ineditismo na literatura. "
+                }
+              />
+            </p>
+          </>
+        )}
+        {!!result.failedAttempts?.length && (
+          <details className="mt-3 text-xs text-muted-foreground">
+            <summary className="cursor-pointer">
+              {_uiLanguage === "en" ? "AI attempts" : "Tentativas de IA"}
+            </summary>
+            <ul>
+              {result.failedAttempts.map((attempt, index) => (
+                <li key={index}>
+                  {attempt.provider} · {attempt.model} · {attempt.outcome} ·{" "}
+                  {(attempt.elapsedMs / 1000).toFixed(1)} s
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </header>
       <ReportSection title={t("Descoberta")} icon={Lightbulb}>
         <Localized value={field("Hipótese central", result.hypothesis)} />
@@ -228,7 +261,16 @@ export function HypothesisReport({
           value={field("Contradições e explicações alternativas", result.contradictions)}
         />
         <Localized value={field("Limitações", result.evidence_limitations)} />
-        <Localized value={field("Parecer do agente cético", result.skeptic_critique)} />
+        <Localized
+          value={field(
+            result.bibliometric
+              ? _uiLanguage === "en"
+                ? "Selection bias"
+                : "Viés de seleção"
+              : "Parecer do agente cético",
+            result.skeptic_critique,
+          )}
+        />
       </ReportSection>
       <ReportSection title={t("Validação experimental")} icon={FlaskConical}>
         <Localized value={field("Previsões testáveis", result.testable_prediction)} />
@@ -242,14 +284,38 @@ export function HypothesisReport({
       </ReportSection>
       {!!result.dialogue?.length && (
         <section className="panel space-y-3 p-5" aria-label={t("Conversa entre agentes")}>
-          <h3 className="font-display text-lg font-semibold">{_uiLanguage === "en" ? "Agent conversation" : "Conversa entre agentes"}</h3>
-          <p className="text-xs text-muted-foreground">{_uiLanguage === "en" ? "Public scientific messages generated in separate calls, with the model actually used." : "Mensagens científicas produzidas em chamadas separadas, com o modelo efetivamente utilizado."}</p>
-          {result.dialogue_notice && <p role="status" className="text-sm text-muted-foreground">{result.dialogue_notice}</p>}
-          {result.dialogue.map((message, i) => <div key={i} className="rounded-lg border p-4">
-            <h4 className="font-semibold">{message.role === "proposer" ? (_uiLanguage === "en" ? "Formulating agent" : "Agente formulador") : (_uiLanguage === "en" ? "Critical review and synthesis" : "Agente revisor e síntese")}</h4>
-            <div className="mb-2 text-xs text-muted-foreground">{message.provider} · {message.model}</div>
-            <p className="whitespace-pre-line text-sm leading-relaxed"><CitationText text={message.text} pmids={ids}/></p>
-          </div>)}
+          <h3 className="font-display text-lg font-semibold">
+            {_uiLanguage === "en" ? "Agent conversation" : "Conversa entre agentes"}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {_uiLanguage === "en"
+              ? "Public scientific messages generated in separate calls, with the model actually used."
+              : "Mensagens científicas produzidas em chamadas separadas, com o modelo efetivamente utilizado."}
+          </p>
+          {result.dialogue_notice && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {result.dialogue_notice}
+            </p>
+          )}
+          {result.dialogue.map((message, i) => (
+            <div key={i} className="rounded-lg border p-4">
+              <h4 className="font-semibold">
+                {message.role === "proposer"
+                  ? _uiLanguage === "en"
+                    ? "Formulating agent"
+                    : "Agente formulador"
+                  : _uiLanguage === "en"
+                    ? "Critical review and synthesis"
+                    : "Agente revisor e síntese"}
+              </h4>
+              <div className="mb-2 text-xs text-muted-foreground">
+                {message.provider} · {message.model}
+              </div>
+              <p className="whitespace-pre-line text-sm leading-relaxed">
+                <CitationText text={message.text} pmids={ids} />
+              </p>
+            </div>
+          ))}
         </section>
       )}
       <NeuricoPanel result={result} onUpdate={onUpdate} />

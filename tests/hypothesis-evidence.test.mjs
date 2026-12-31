@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
 const require = createRequire(import.meta.url);
+class FreePoolError extends Error { attempts = [{provider:"test",model:"test",outcome:"quota",elapsedMs:2}]; }
 const source = readFileSync(new URL("../src/lib/hypothesis.functions.ts", import.meta.url), "utf8");
 const js = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -102,6 +103,7 @@ function load(status = "ready", response = output, verificationArticles = [], pm
             return builder;
           },
         };
+      if (id === "./bibliometric") return require("../src/lib/bibliometric.ts");
       if (id === "./pmc-evidence") return require("../src/lib/pmc-evidence.ts");
       if (id === "./pmc-evidence.server") return { createPmcReader: () => async () => pmc };
       if (id === "./hypothesis-schema") return require("../src/lib/hypothesis-schema.ts");
@@ -109,10 +111,12 @@ function load(status = "ready", response = output, verificationArticles = [], pm
       if (id === "./ai-settings") return require("../src/lib/ai-settings.ts");
       if (id === "./ai.server")
         return {
+          FreePoolError,
           resolveGeminiKey: () => "test-key",
           geminiConfiguration: () => ({ model: "test-model" }),
           askAiJson: async (system, prompt) => {
             calls++;
+            if (response instanceof Error) throw response;
             lastSystem = system;
             lastPrompt = prompt;
             if (!system.includes("avaliador científico")) assert.match(system, /INTERNAL/);
@@ -155,7 +159,7 @@ test("generation rechecks the evidence gate on the server before calling the LLM
 });
 test("a generated proposal retains verified paths, modality and allowed references", async () => {
   const app = load();
-  const r = await app.fn(input);
+  const r = await app.fn({ ...input, ai: { mode: "free", generation: "dialogue" } });
   assert.equal(r.evidence_assessment.status, "ready");
   assert.equal(r.model, "test-model");
   assert.equal(app.calls(), 2);
@@ -320,3 +324,75 @@ test("PMC excerpts are sent and validated while full-text passages stay off the 
   assert.equal(app.evidenceArgs()[2],2000);
   await assert.rejects(app.fn({...data,cutoffYear:2020}), /Período ou extremos/);
  });
+
+test("direct reports spend no inference on a preliminary draft", async () => {
+  for (const mode of ["free", "personal", "custom"]) {
+    const app = load();
+    const report = await app.fn({ ...input, ai: { mode, generation: "auto" } });
+    assert.equal(report.model, "test-model");
+    assert.equal(report.confidence, 0.3);
+    assert.equal(report.dialogue.length, 0);
+    assert.equal(app.calls(), 1);
+  }
+});
+
+test("quota failure yields an independent bibliometric prediction only in automatic free mode", async () => {
+  const app = load("ready", new FreePoolError("quota"));
+  const report = await app.fn({ ...input, ai: { mode: "free", generation: "auto" } });
+  assert.equal(report.bibliometric, "fallback");
+  assert.equal(report.failedAttempts[0].outcome, "quota");
+  await assert.rejects(load("ready", new Error("refusal")).fn({ ...input, ai: { mode: "free", generation: "auto" } }), /refusal/);
+  assert.equal(report.ai, undefined);
+  assert.equal(report.novelty, undefined);
+  assert.equal(report.confidence, undefined);
+  assert.match(report.hypothesis, /2014.*Alpha.*Omega.*Beta/);
+  assert.equal(report.readings.length, 2);
+  assert.equal(app.calls(), 1);
+  for (const ai of [
+    { mode: "personal", generation: "auto" },
+    { mode: "custom", generation: "auto" },
+    { mode: "free", generation: "auto", freeModel: "ollama:local" },
+    { mode: "free", generation: "direct" },
+    { mode: "personal", generation: "dialogue" },
+  ]) {
+    const failed = load("ready", new FreePoolError("quota"));
+    await assert.rejects(failed.fn({ ...input, ai }), /quota/);
+    assert.equal(failed.calls(), 1);
+  }
+});
+
+test("bibliometric mode rechecks evidence, cites each edge and supports repeated keyless use", async () => {
+  const data = { ...input, apiKey: undefined, language: "en", ai: { mode: "free", generation: "bibliometric" } };
+  const app = load();
+  const first = await app.fn(data);
+  const second = await app.fn(data);
+  assert.equal(app.calls(), 0);
+  assert.equal(first.bibliometric, "selected");
+  assert.equal(first.hypothesis, second.hypothesis);
+  assert.match(first.hypothesis, /co-indexing/);
+  for (const reading of first.readings) {
+    const record = assessment.arms[reading.arm - 1].articles.find(a => a.pmid === reading.pmid);
+    assert.ok(record.abstract.includes(reading.excerpt));
+    assert.ok(first.references.includes(record.pmid));
+  }
+  await assert.rejects(load("pending").fn(data));
+});
+
+test("normalizes numeric reading PMIDs while still rejecting blank prose", async () => {
+  const readings = output.readings.map(r => ({ ...r, pmid: Number(r.pmid) }));
+  const result = await load("ready", { ...output, readings }).fn(input);
+  assert.equal(result.readings[0].pmid, "123456");
+  await assert.rejects(load("ready", { ...output, mechanism: "  " }).fn(input), /mechanism/);
+});
+
+test("quote identifiers expand only under the matching PMID and arm", async () => {
+  const readings = output.readings.map(r => ({ ...r, excerpt: "QUOTE_" + r.pmid + "_1" }));
+  const app = load("ready", { ...output, readings });
+  const report = await app.fn(input);
+  assert.match(app.prompt(), /QUOTE_123456_1 = Evidence/);
+  assert.equal(report.readings[0].excerpt, "Evidence ".repeat(16).trim());
+  readings[0].excerpt = "QUOTE_123457_1";
+  await assert.rejects(app.fn(input), /readings.0.excerpt/);
+  readings[0].excerpt = "QUOTE_123456_4";
+  await assert.rejects(app.fn(input), /readings.0.excerpt/);
+});
