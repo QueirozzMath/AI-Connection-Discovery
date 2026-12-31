@@ -35,13 +35,13 @@ const unavailableModels = new Map<string, number>();
 const FREE_BUDGET_MS = 170_000;
 const FREE_PREFERENCE = [
   FREE_MODEL,
+  "gemma-4-26b-a4b",
   "Mistral-Small-3.2-24B-Instruct-2506",
   "Qwen3.5-397B-A17B",
   "gpt-oss-120b",
   "DeepSeek-V4.1-Flash-1017",
   "Qwen3.6-27B",
   "qwen3.6-35b-a3b",
-  "gemma-4-26b-a4b",
   "gpt-oss-20b",
 ];
 let cachedCatalog: { expires: number; models: { id: string; label: string }[] } | undefined;
