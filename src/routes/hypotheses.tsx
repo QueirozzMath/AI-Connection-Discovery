@@ -340,7 +340,7 @@ function HypothesesPage() {
   const result = translated?.result ?? originalResult;
   const check = translated?.check ?? originalCheck;
   const needsTranslation = Boolean(
-    (originalResult && (originalResult.language ?? "pt") !== language && !translated?.result) ||
+    (originalResult && !originalResult.bibliometric && (originalResult.language ?? "pt") !== language && !translated?.result) ||
     (originalCheck && (originalCheck.language ?? "pt") !== language && !translated?.check),
   );
   const translating = session.pending[`translate:${translationKey}`] ?? false;
@@ -869,12 +869,12 @@ function HypothesesPage() {
                 }
               />
             </section>
-            <AiSettingsPanel configuration={aiConfiguration} />
+            <AiSettingsPanel hypothesis configuration={aiConfiguration} />
             <div className="mt-4 flex flex-wrap gap-2">
               <Button
                 onClick={generate}
                 disabled={
-                  loading || !aiReady || configurationPending || !pair.a || !pair.c || !canGenerate
+                  loading || verifying || !aiReady || !pair.a || !pair.c || !canGenerate
                 }
               >
                 <Localized
@@ -897,8 +897,8 @@ function HypothesesPage() {
               <Localized
                 value={
                   result &&
-                  result.decision !== "reject" && (
-                    <Button variant="secondary" onClick={verify} disabled={verifying || !aiReady}>
+                  result.decision !== "reject" && !result.bibliometric && (
+                    <Button variant="secondary" onClick={verify} disabled={loading || verifying || !aiReady}>
                       <Localized
                         value={
                           verifying ? (

@@ -16,9 +16,13 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
     text: result.pair.join(" → ") + " · " + result.cutoff_year + " · " + result.model,
   });
   blocks.push({
-    text: en
-      ? "Exploratory assessment. Agent confidence and novelty estimates require independent review."
-      : "Parecer exploratório. Confiança e novidade estimadas pelo agente exigem revisão independente.",
+    text: result.bibliometric
+      ? en
+        ? "Bibliometric prediction based on abstracts. No AI assessment."
+        : "Previsão bibliométrica baseada em resumos. Sem parecer de IA."
+      : en
+        ? "Exploratory assessment. Agent confidence and novelty estimates require independent review."
+        : "Parecer exploratório. Confiança e novidade estimadas pelo agente exigem revisão independente.",
   });
   for (const [pt, english, key] of [
     ["Hipótese central", "Central hypothesis", "hypothesis"],

@@ -9,38 +9,70 @@ export const ReadingSchema = z.object({
 export const HypothesisSchema = z.object({
   readings: z.array(ReadingSchema).max(8).optional(),
   decision: z.enum(["propose", "reject"]),
-  documented_evidence: z.string(),
-  extrapolations: z.string(),
-  context_compatibility: z.string(),
-  contradictions: z.string(),
+  documented_evidence: z.string().trim().min(1),
+  extrapolations: z.string().trim().min(1),
+  context_compatibility: z.string().trim().min(1),
+  contradictions: z.string().trim().min(1),
   references: z.array(z.string().regex(/^\d{1,10}$/)).min(1),
-  title: z.string(),
-  hypothesis: z.string(),
-  mechanism: z.string(),
-  bridge_reasoning: z.string(),
-  testable_prediction: z.string(),
-  experiment: z.string().min(1),
-  potential_applications: z.string().min(1),
-  next_steps: z.string().min(1),
-  skeptic_critique: z.string(),
+  title: z.string().trim().min(1),
+  hypothesis: z.string().trim().min(1),
+  mechanism: z.string().trim().min(1),
+  bridge_reasoning: z.string().trim().min(1),
+  testable_prediction: z.string().trim().min(1),
+  experiment: z.string().trim().min(1),
+  potential_applications: z.string().trim().min(1),
+  next_steps: z.string().trim().min(1),
+  skeptic_critique: z.string().trim().min(1),
   confidence: z.number().min(0).max(1),
   novelty: z.enum(["alta", "media", "baixa"]),
-  innovation_value: z.string(),
-  falsification: z.string(),
-  evidence_limitations: z.string(),
-  research_plan: z.string().min(1).optional(),
+  innovation_value: z.string().trim().min(1),
+  falsification: z.string().trim().min(1),
+  evidence_limitations: z.string().trim().min(1),
+  research_plan: z.string().trim().min(1).optional(),
 });
 
-export function normalizeHypothesis(value: unknown): unknown {
+// Offer short, addressable passages. Only the server expands their identifiers,
+// and the result still has to match the selected arm, PMID and original abstract.
+export function abstractQuotes(pmid: string, abstract: string) {
+  const text = abstract.slice(0, 5000).trim().replace(/\s+/g, " ");
+  const sentences = text.split(/(?<=[.!?]) +/);
+  const candidates = sentences
+    .map((sentence) => sentence.split(" ").slice(0, 16).join(" "))
+    .filter(
+      (quote) =>
+        quote.length >= 10 &&
+        quote.length <= 220 &&
+        quote.split(" ").length >= 5 &&
+        !/\bPMID\b|https?:/i.test(quote),
+    );
+  return [...new Set(candidates.slice(-3))].map((quote, index) => ({
+    id: `QUOTE_${pmid}_${index + 1}`,
+    quote,
+  }));
+}
+
+export function normalizeHypothesis(value: unknown, quotes?: ReadonlyMap<string, string>): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const out = { ...value } as Record<string, unknown>;
-  if (Array.isArray(out["references"]))
-    out["references"] = out["references"].map((v) =>
-      typeof v === "number" && Number.isSafeInteger(v)
-        ? String(v)
-        : typeof v === "string"
-          ? v.replace(/^PMID\s*:?\s*/i, "").trim()
-          : v,
+  const pmid = (v: unknown) =>
+    typeof v === "number" && Number.isSafeInteger(v)
+      ? String(v)
+      : typeof v === "string"
+        ? v.replace(/^PMID\s*:?\s*/i, "").trim()
+        : v;
+  if (Array.isArray(out["references"])) out["references"] = out["references"].map(pmid);
+  if (Array.isArray(out["readings"]))
+    out["readings"] = out["readings"].map((r) =>
+      r && typeof r === "object"
+        ? {
+            ...r,
+            pmid: pmid(r.pmid),
+            excerpt:
+              typeof r.excerpt === "string" && r.excerpt.startsWith("QUOTE_")
+                ? (quotes?.get(pmid(r.pmid) + ":" + r.excerpt) ?? "")
+                : r.excerpt,
+          }
+        : r,
     );
   if (typeof out["confidence"] === "string" && /^\d+(?:\.\d+)?%$/.test(out["confidence"]))
     out["confidence"] = Number(out["confidence"].slice(0, -1)) / 100;
@@ -68,7 +100,12 @@ const properties = Object.fromEntries(
             properties: {
               arm: { type: "integer", minimum: 1, maximum: 4 },
               pmid: { type: "string" },
-              excerpt: { type: "string", minLength: 10, maxLength: 220 },
+              excerpt: {
+                type: "string",
+                description:
+                  "Copy a QUOTE_ identifier for this exact PMID, or a verbatim passage of 5 to 16 words.",
+                maxLength: 220,
+              },
               observation: { type: "string" },
               limitation: { type: "string" },
             },
