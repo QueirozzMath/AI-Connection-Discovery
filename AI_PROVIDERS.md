@@ -63,3 +63,9 @@ Anonymous calls now use bounded SSE transport, with complete-output and JSON val
 ## Validation update
 
 A complete live browser run recovered 11 usable abstracts for Alzheimer Disease → tau Proteins → WW Domains, but generation was blocked by independent OVHcloud model quotas and a rejected scientific response. The P0 graph-adaptive run returned 17 verified articles across six literature queries, including four PMC sources, with no validated proposal; it remained inconclusive. The system retains retrieval receipts and distinguishes quota, unavailable models and invalid scientific output. Subsequent regression tests exercise complete and provider-failed P0 flows with simulated adapters, and three/four-edge paths beyond the renderer cap. These are not a claim of live model reliability.
+
+## Verificação de ponta a ponta
+
+Em 31 de dezembro de 2026, uma execução com o corte de 2025 recuperou nove registros para Alzheimer Disease → tau Proteins → WW Domains. O gerador recebeu duas propostas válidas em execuções separadas, uma com `reflection/beam-contributor` pelo Kilo e outra com `gemma-4-26b-a4b` pela OVHcloud, ambas com nove referências e leituras dos dois braços. Também houve respostas 429, prazos excedidos e respostas recusadas pela validação. A prioridade dos modelos é heurística. A disponibilidade dos serviços e a qualidade científica não são garantidas.
+
+O modo automático de uma etapa reserva 100 segundos para as tentativas de inferência gratuita, além da recuperação bibliográfica. Modelos escolhidos manualmente usam o orçamento de até 125 segundos do relatório e preservam o erro se nenhum modelo concluir. A seleção do Ollama é exclusiva. O processamento local não transfere a inferência para a nuvem. Os testes de regressão dos provedores pessoais e do Ollama usam respostas simuladas.
