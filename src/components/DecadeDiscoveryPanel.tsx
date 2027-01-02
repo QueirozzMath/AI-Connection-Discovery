@@ -1,3 +1,4 @@
+import { edgeFindings, labels } from "../lib/edge-findings";
 import { compareEvidence, evidenceRank, placement } from "../lib/discovery-ranking";
 import type { EvidenceAssessment } from "../lib/evidence";
 import { useEffect, useMemo, useState } from "react";
@@ -266,6 +267,23 @@ function AuditedReport({
                 ))}
           </p>
           <EvidenceThreshold />
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">
+              {tr("Como interpretar o apoio", "How to read support")}
+            </summary>
+            <p>
+              {tr(
+                "Triagem automática por regras em resumos em inglês. A ligação representa associação, inclusive inversa. Resultado nulo reduz a prioridade menos que refutação explícita. Menções não pontuam. A ligação mais fraca pesa 80% e a média pesa 20%, com ajustes por repetição de PMIDs, falhas e extensão do caminho. A geração continua disponível pelo limiar documental mesmo sem apoio direto.",
+                "Rule-based screening of English abstracts. Inverse associations count as links. Null findings weigh less against a link than explicit rebuttals. Mentions earn no points. The weakest link weighs 80% and the mean 20%, adjusted for duplicate PMIDs, failed searches and length. Generation uses the document threshold even without direct support.",
+              )}
+            </p>
+            <p>
+              {tr(
+                "Pesos exploratórios por desenho (PubMed ou MeSH). Meta-análise 1,4 · revisão sistemática ou ensaio randomizado 1,3 · ensaio clínico 1,15 · observacional 1 · animal 0,8 · indeterminado 0,75 · revisão narrativa 0,65 · caso 0,5. Confira o contexto e possíveis vieses. A triagem pode perder sinônimos e não estabelece causalidade.",
+                "Exploratory design weights (PubMed or MeSH). Meta-analysis 1.4 · systematic review or randomized trial 1.3 · clinical trial 1.15 · observational 1 · animal 0.8 · unknown 0.75 · narrative review 0.65 · case 0.5. Check context and bias. Screening may miss synonyms and cannot establish causality.",
+              )}
+            </p>
+          </details>
           {assessment?.arms.map((arm, i) => (
             <div key={i} className="border-t border-border pt-2 text-xs">
               <p className="font-medium">
@@ -277,20 +295,36 @@ function AuditedReport({
                 {tr("com resumo", "with abstract")} · {arm.method}
               </p>
               {arm.error && <p role="alert">{arm.error}</p>}
-              <div className="mt-1 flex flex-wrap gap-2">
-                {arm.articles.map((p) => (
-                  <a
-                    key={p.pmid}
-                    href={`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={p.title}
-                    className="text-primary underline"
-                  >
-                    PMID {p.pmid} ({p.year})
-                  </a>
-                ))}
-              </div>
+              <details className="my-2">
+                <summary className="cursor-pointer font-medium text-primary">
+                  {tr("Apoio direto", "Direct support")} · {edgeFindings(arm).count}{" "}
+                  {tr("PMIDs · Conferir estudos e trechos", "PMIDs · Review studies and excerpts")}
+                </summary>
+                {edgeFindings(arm).rows.map((row) => {
+                  const article = arm.articles.find((p) => p.pmid === row.pmid)!;
+                  return (
+                    <div key={row.pmid} className="mt-2 rounded border p-3 space-y-1">
+                      <p className="font-semibold">
+                        {row.name[en ? 1 : 0]} · {labels[row.verdict][en ? 1 : 0]}{" "}
+                        {row.weight === 0 && tr("(sem peso)", "(unweighted)")}
+                      </p>
+                      <a
+                        className="text-primary underline"
+                        href={`https://pubmed.ncbi.nlm.nih.gov/${row.pmid}/`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        PMID {row.pmid} ({article.year}) · {article.title}
+                      </a>
+                      {Object.entries(row.excerpts).map(([kind, quote]) => (
+                        <blockquote key={kind} className="border-l-2 pl-2 leading-relaxed">
+                          “{quote}”
+                        </blockquote>
+                      ))}
+                    </div>
+                  );
+                })}
+              </details>
             </div>
           ))}
           <div className="flex flex-wrap gap-2">
@@ -704,7 +738,9 @@ export function DecadeDiscoveryPanel({
                             : tr("Suporte insuficiente", "Insufficient support")}{" "}
                     · A–B {fmt(p.supports[0]!)} · B–C {fmt(p.supports[1]!)}
                     {rank(p.ids) &&
-                      " · " + tr("resumos ", "abstracts ") + rank(p.ids)!.counts.join(" / ")}
+                      " · " +
+                        tr("apoio direto ", "direct support ") +
+                        rank(p.ids)!.support.join(" / ")}
                   </p>
                 </button>
               </li>
@@ -932,8 +968,8 @@ export function DecadeDiscoveryPanel({
                           {p.supports.map(fmt).join(" / ")}
                           {" · "}
                           {rank(p.id.split("|"))
-                            ? tr("resumos ", "abstracts ") +
-                              rank(p.id.split("|"))!.counts.join(" / ")
+                            ? tr("apoio direto ", "direct support ") +
+                              rank(p.id.split("|"))!.support.join(" / ")
                             : tr("Não verificado", "Unchecked")}
                         </option>
                       ))}
