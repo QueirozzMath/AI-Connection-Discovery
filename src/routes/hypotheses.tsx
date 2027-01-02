@@ -1,3 +1,5 @@
+import {Registry} from "../components/Registry";
+import {register} from "../lib/preregistration";
 import { LiveGraph } from "../components/LiveGraph";
 import {
   researchIntents,
@@ -461,6 +463,11 @@ function HypothesesPage() {
     if (!result) return;
     session.setPending(`verify:${outputKey}`, true);
     try {
+      const {snapshot}=await register({
+        cutoff,revision:"legacy",path:[],labels:[pair.a,...pair.intermediaries,pair.c],
+        hypothesis:result.hypothesis,mechanism:result.mechanism,prediction:result.testable_prediction,
+        terms:pair.intermediaries.slice(0,4),model:"legacy",selection:"legacy",pmids:[],references:result.references,
+      });
       const res = await runVerify({
         data: {
           ai,
@@ -469,10 +476,10 @@ function HypothesesPage() {
           a: pair.a,
           c: pair.c,
           cutoffYear: cutoff,
-          hypothesis: result.hypothesis,
-          mechanism: result.mechanism,
-          prediction: result.testable_prediction,
-          searchTerms: pair.intermediaries.slice(0, 4),
+          hypothesis: snapshot.hypothesis,
+          mechanism: snapshot.mechanism,
+          prediction: snapshot.prediction,
+          searchTerms: snapshot.terms,
         },
       });
       setChecks((c) => ({ ...c, [outputKey]: res }));
@@ -910,7 +917,7 @@ function HypothesesPage() {
                           ) : (
                             <>
                               <SearchCheck className="size-4" />
-                              <Localized value={" Verificar no PubMed pós-"} />
+                              <Localized value={" Registrar e verificar no PubMed pós-"} />
                               <Localized value={cutoff} />
                             </>
                           )
@@ -921,6 +928,7 @@ function HypothesesPage() {
                 }
               />
             </div>
+            <Registry en={language==="en"} />
           </section>
 
           <InvestigationPanel

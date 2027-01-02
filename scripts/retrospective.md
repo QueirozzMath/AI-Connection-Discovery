@@ -46,3 +46,24 @@ O indicador primário é coindexação A–C nos cinco anos seguintes. Os PMIDs 
 O benchmark de referência usa quatro benefícios e quatro controles de benefício não demonstrado, escolhidos manualmente. A data de corte é o ano anterior à publicação, considerando a data eletrônica se disponível. A presença do par na lista desse ano é verificada separadamente do teste de leitura. Um par já observado não é candidato de descoberta inédita. Zero ocorrências na amostra não implica novidade mundial. Os trechos selecionados são confrontados com as previsões em inglês pelo DeBERTa sem fornecer a etiqueta esperada ao modelo. O limiar de 0,90 é exploratório. Dois controles vêm do VITAL. Abstenção não é acerto e um efeito nulo não equivale a um efeito oposto. A avaliação não estima a precisão do provedor generativo escolhido pelo usuário.
 
 Para hipóteses novas, a revisão em tempo de execução exige correspondência literal da afirmação ao campo de origem e do trecho ao resumo do PMID. A avaliação de correspondência semântica depende do provedor, com segunda leitura opcional pelo NLI. PMIDs não são garantia de amostras independentes. Os resultados requerem conferência humana.
+
+## Versão 47 · seleção, leitura e registro pré-busca
+
+Use o cache da versão 46. Os pesos de SciVerify são baixados do repositório [hitenn577/sciverify-nli-scifact-onnx](https://huggingface.co/hitenn577/sciverify-nli-scifact-onnx/tree/18e9127613efc7f6925e0cbca5df8539ab756e85), revisão 18e9127613efc7f6925e0cbca5df8539ab756e85, sem redistribuição. MiniLM ajustado por SciVerify sobre SciFact do Allen Institute for AI. Uso não comercial sob [CC BY-NC 2.0](https://creativecommons.org/licenses/by-nc/2.0/). Baixe config.json, tokenizer.json, tokenizer_config.json e onnx/model_quantized.onnx, preservando os caminhos em /tmp/sci.
+
+```sh
+node scripts/mesh-roles.mjs
+node scripts/audit-claims.mjs /tmp/retro46 /tmp/sci > /tmp/claims47
+node scripts/retro.mjs /tmp/retro46 /tmp/sci > /tmp/pure47
+node scripts/retro.mjs /tmp/retro46 /tmp/sci --roles > /tmp/retro47
+node --max-old-space-size=3500 scripts/selection-benchmark.mjs > /tmp/pools47
+node scripts/summarize-comparison.mjs /tmp/pure47 /tmp/retro47 /tmp/claims47 /tmp/pools47 > /tmp/comparison.json
+```
+
+Os oito ensaios usam exatamente os mesmos trechos e afirmações, limiar 0,90 e leitura local q8. Os 1845 pares já selecionados usam os mesmos cortes e desfechos da versão 46. O desempate por função dá preferência a caminhos com menos termos metodológicos, incluindo os extremos. Esse teste mantém fixa a lista de candidatos. As três associações espúrias ou indiretas já sinalizadas na auditoria anterior também foram sinalizadas pelo SciVerify. Nenhum dos modelos substitui a leitura humana.
+
+A regeneração de candidatos é um teste separado. Em cada ano, construa o grafo cumulativo da amostra. A referência explora duas pontes. A opção biológica prioriza pontes sem rótulo metodológico, explora quatro e aplica o fator (0,7 + 0,3 × raiz do suporte mínimo dividido pelo máximo, com a razão dentro da raiz) × 0,35 elevado ao número de termos metodológicos. Os fatores são heurísticos. O script mesh-roles usa ramos MeSH de diagnóstico, investigação, equipamento e informação, preservando descritores também classificados em domínios biológicos ou terapêuticos. O rótulo pode errar em contextos específicos.
+
+Cada conceito que oferece dez candidatos em ambos os modos contribui dez posições por modo. A unidade é posição por âncora e ano. Um par pode aparecer em mais de uma lista. Esta análise estrutural antecede a leitura de resumos. O desfecho é coindexação em cinco anos. A verificação dos oito ensaios procura o desfecho entre os 80 primeiros a partir da primeira âncora, respeitando o corte do ensaio. Uma posição ausente não comprova falta de relação. As comparações reutilizam a mesma amostra histórica e não são prospectivas.
+
+Antes da verificação interativa, uma transação IndexedDB adiciona uma entrada com UUID, horário do dispositivo, versão do grafo, caminho, hipótese, mecanismo, previsão, termos e referências. A busca aguarda a conclusão da transação. Repetições criam entradas adicionais. O SHA-256 cobre o JSON UTF-8 de {id,created,snapshot} nessa ordem, antes da adição do hash. O arquivo exportado permite conferir versões. Não há carimbo de tempo independente, sincronização entre dispositivos, garantia contra manipulação local ou prevenção de consulta prévia por outros meios.

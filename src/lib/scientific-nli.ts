@@ -3,6 +3,7 @@ import type { EvidenceAssessment } from "./evidence";
 
 import { contexts, usableText } from "./edge-findings.ts";
 export const modelId = "Xenova/nli-deberta-v3-xsmall";
+export const sciId = "hitenn577/sciverify-nli-scifact-onnx";
 export async function loadNli(id = modelId) {
   if (typeof window !== "undefined") {
     env.allowLocalModels = false;
@@ -11,8 +12,10 @@ export async function loadNli(id = modelId) {
       env.backends.onnx.wasm.numThreads = 1;
     }
   }
-  const tokenizer = await AutoTokenizer.from_pretrained(id);
+  const revision = id === sciId ? "18e9127613efc7f6925e0cbca5df8539ab756e85" : "main";
+  const tokenizer = await AutoTokenizer.from_pretrained(id, { revision });
   const model = await AutoModelForSequenceClassification.from_pretrained(id, {
+    revision,
     dtype: "q8",
     session_options: { intraOpNumThreads: 1 },
   });
@@ -32,10 +35,23 @@ export async function loadNli(id = modelId) {
     return { label, score: scores[index]!, premise, claim };
   };
 }
-let session: ReturnType<typeof loadNli> | undefined;
+const sessions = new Map<string, ReturnType<typeof loadNli>>();
+function session(science: boolean) {
+  const id = science ? sciId : modelId;
+  if (!sessions.has(id))
+    sessions.set(
+      id,
+      loadNli(id).catch((error) => {
+        sessions.delete(id);
+        throw error;
+      }),
+    );
+  return sessions.get(id)!;
+}
 export async function inferEdges(
   data: EvidenceAssessment,
   run?: Awaited<ReturnType<typeof loadNli>>,
+  science = false,
 ) {
   const copy = structuredClone(data);
   for (const arm of copy.arms) {
@@ -44,12 +60,7 @@ export async function inferEdges(
       const relevant = contexts(arm, p).windows;
       if (!relevant.length) continue;
       const premise = relevant.slice(-3).join(" […] ");
-      const predict =
-        run ??
-        (await (session ??= loadNli().catch((error) => {
-          session = undefined;
-          throw error;
-        })));
+      const predict = run ?? (await session(science));
       const result = await predict(
         premise,
         `There is an association between ${arm.from} and ${arm.to}.`,
@@ -60,10 +71,6 @@ export async function inferEdges(
   return copy;
 }
 
-export async function checkClaim(premise: string, claim: string) {
-  const predict = await (session ??= loadNli().catch((error) => {
-    session = undefined;
-    throw error;
-  }));
-  return predict(premise, claim);
+export async function checkClaim(premise: string, claim: string, science = false) {
+  return (await session(science))(premise, claim);
 }

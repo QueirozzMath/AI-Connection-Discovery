@@ -1,3 +1,4 @@
+import { methodCount } from "../src/lib/candidate-priority.ts";
 // node scripts/retro.mjs <cache from collect-retrospective.py> [local model directory]
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -44,6 +45,11 @@ const stats = {
   extra: [...docs.values()].filter((p) => p.europe).length,
 };
 console.error(stats);
+const byName = new Map(
+  JSON.parse(gunzipSync(readFileSync("public/data/mesh-vocabulary.json.gz"))).descriptors.map(
+    (d) => [d[1], d[0]],
+  ),
+);
 const run = await loadNli(process.argv[3] ?? modelId);
 const results = [];
 for (const c of read("paths.json")) {
@@ -58,6 +64,7 @@ for (const c of read("paths.json")) {
   );
   const enhanced = await inferEdges(sample, run);
   results.push({
+    tools: methodCount(c.names.map((n) => byName.get(n))),
     y: c.y,
     hit: c.hit,
     nli: enhanced.arms.some((a) => a.articles.some((p) => p.nli)),
@@ -75,13 +82,20 @@ for (const y of [...new Set(results.map((r) => r.y))].sort()) {
     hits = pool.filter((r) => r.hit).length;
   const metrics = {};
   for (const key of ["original", "current", "flat", "mean", "minimum", "hybrid"]) {
-    const sorted = pool.slice().sort((a, b) => compareEvidence(a[key], b[key]));
+    const sorted = pool
+      .slice()
+      .sort(
+        (a, b) =>
+          compareEvidence(a[key], b[key]) ||
+          (process.argv.includes("--roles") ? a.tools - b.tools : 0),
+      );
     let n = 0,
       ap = 0;
     sorted.forEach((x, i) => {
       if (x.hit) ap += ++n / (i + 1);
     });
     metrics[key] = {
+      methods: sorted.slice(0, 50).filter((r) => r.tools > 0).length,
       ap: hits ? +(ap / hits).toFixed(5) : null,
       top50: sorted.slice(0, 50).filter((r) => r.hit).length,
     };

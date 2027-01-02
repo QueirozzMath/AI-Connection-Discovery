@@ -1,3 +1,4 @@
+import comparison from "../lib/comparison.json";
 import history from "../lib/history.json";
 import audit from "../lib/landmarks.json";
 export function HistoryAudit({ en }: { en: boolean }) {
@@ -19,6 +20,10 @@ export function HistoryAudit({ en }: { en: boolean }) {
       : r === "opposite"
         ? tr("Sentido oposto", "Opposite")
         : tr("Incerto", "Uncertain");
+  const selection = comparison.selection.results;
+  const count = (key: "hits" | "methods", i: number) =>
+    selection.reduce((sum, r) => sum + r[key][i]!, 0);
+  const slots = selection.reduce((s, r) => s + r.anchors * 10, 0);
   const total = history.reduce((sum, r) => sum + r.size, 0);
   return (
     <details className="mt-4 text-xs space-y-3">
@@ -37,24 +42,61 @@ export function HistoryAudit({ en }: { en: boolean }) {
             <th>{tr("Corte", "Cutoff")}</th>
             <th>{tr("Pares", "Pairs")}</th>
             <th>{tr("Original", "Original")}</th>
-            <th>80/20</th>
-            <th>+ NLI</th>
+            <th>DeB.</th>
+            <th>Sci.</th>
+            <th>Sci.+</th>
           </tr>
         </thead>
         <tbody>
-          {history.map((r) => (
+          {history.map((r, i) => (
             <tr className="border-t" key={r.y}>
               <td>{r.y}</td>
               <td>
                 {r.hits}/{r.size}
               </td>
               <td>{r.metrics.original.top50}</td>
-              <td>{r.metrics.current.top50}</td>
+
               <td>{r.metrics.hybrid.top50}</td>
+              <td>{comparison.rows[i]!.sci.top50}</td>
+              <td>{comparison.rows[i]!.focus.top50}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <p>
+        {tr(
+          "Pares fixos · DeBERTa (8 acertos), SciVerify (10) e SciVerify com desempate por função MeSH (11). Os cortes já foram avaliados. A diferença não estabelece superioridade.",
+          "Fixed pairs · DeBERTa (8 hits), SciVerify (10) and SciVerify with MeSH role tie-break (11). Reused cohorts do not establish superiority.",
+        )}
+      </p>
+      <details>
+        <summary className="cursor-pointer">
+          {tr("Teste da seleção desde o início", "Candidate retrieval from scratch")}
+        </summary>
+        <p>
+          {tr(
+            "Dez candidatos por conceito que teve ao menos dez opções nos dois modos. Contagens de posições, com repetições entre listas. Ordem original → prioridade biológica.",
+            "Ten candidates per anchor with at least ten options in both modes. Positions may repeat across lists. Original → biological priority.",
+          )}
+        </p>
+        <p>
+          {slots} {tr("posições por modo", "slots per mode")}
+        </p>
+        <p>
+          {tr("Métodos ou instrumentos", "Methods or tools")} · {count("methods", 0)} →{" "}
+          {count("methods", 1)}
+        </p>
+        <p>
+          {tr("Coindexações em cinco anos", "Five-year co-indexing")} · {count("hits", 0)} →{" "}
+          {count("hits", 1)}
+        </p>
+        <p>
+          {tr(
+            "Menos métodos também vieram com menos coindexações. A amostra não representa todo o PubMed. O modo é opcional.",
+            "Fewer methods also came with fewer co-indexings. The sample does not represent all PubMed. This mode is optional.",
+          )}
+        </p>
+      </details>
       <p>
         {tr(
           "48 pares apareceram juntos. O modelo sinalizou três associações. Nenhum desses trechos demonstra o mecanismo via ponte. Sem previsão textual histórica, não se pode medir confirmação.",
@@ -87,8 +129,8 @@ export function HistoryAudit({ en }: { en: boolean }) {
       </h3>
       <p>
         {tr(
-          "Quatro benefícios e quatro resultados sem benefício demonstrado para o desfecho indicado. O NLI reconheceu 1 de 4 benefícios e não marcou apoio em nenhum controle. Errou o sentido do SPRINT. Os trechos foram selecionados manualmente. O teste de leitura é separado da recuperação do par.",
-          "Four benefits and four outcomes without demonstrated benefit. NLI recognized one benefit and supported no controls. It reversed SPRINT. Passages were hand-selected. Reading and pair retrieval are separate tests.",
+          "Quatro benefícios e quatro resultados sem benefício demonstrado para o desfecho indicado. DeBERTa reconheceu um benefício e SciVerify reconheceu dois. Nenhum apoiou os controles. SciVerify ficou incerto no SPRINT. Os trechos foram selecionados manualmente. O teste de leitura é separado da recuperação do par.",
+          "Four benefits and four outcomes without demonstrated benefit. DeBERTa identified one benefit and SciVerify two. Neither supported any controls. SciVerify abstained on SPRINT. Passages were hand-selected. Reading and pair retrieval are separate tests.",
         )}
       </p>
       {audit.cases.map((c) => (
@@ -100,7 +142,19 @@ export function HistoryAudit({ en }: { en: boolean }) {
           <p className="my-1">{c.claim}</p>
           {pmid(c.pmid)} · {c.year}
           <blockquote className="my-2 border-l pl-2">“{c.quote}”</blockquote>
-          <p>NLI · {label(c.result)}</p>
+          <p>DeBERTa · {label(c.result)}</p>
+          <p>SciVerify · {label(comparison.labels[c.pmid as keyof typeof comparison.labels])}</p>
+          <p>
+            {tr(
+              "Posição entre 80 por âncora, original → biológica",
+              "Anchor rank in top 80, original → biological",
+            )}{" "}
+            ·{" "}
+            {comparison.selection.trials
+              .find((t) => t.pmid === c.pmid)
+              ?.ranks.map((r) => r ?? "—")
+              .join(" → ")}
+          </p>
           <p>
             {c.direct === null
               ? tr("Descritor ausente", "Missing descriptor")

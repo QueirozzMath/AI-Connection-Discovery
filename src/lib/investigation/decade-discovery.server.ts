@@ -1,3 +1,4 @@
+import {orderFrontier,pathFactor} from "../candidate-priority.ts";
 import { periodsThrough } from "../discovery-ranking.ts";
 import { compressedJson } from "../bundled-articles.ts";
 import {
@@ -122,7 +123,7 @@ async function openPeriod(start: number, a: string, c: string) {
   return { info, counts, left, right, term };
 }
 
-export async function discoverDecade(start: number, a: string, c: string, maxEdges=2, frontierOffset=0, preferredBridge?:string) {
+export async function discoverDecade(start: number, a: string, c: string, maxEdges=2, frontierOffset=0, preferredBridge?:string,focus=false) {
   const { info, counts, left, right, term } = await openPeriod(start,a,c);
   const vocab=await dictionary();
   const ar=vocab.descriptors.findIndex(([id])=>id===a), cr=vocab.descriptors.findIndex(([id])=>id===c);
@@ -136,6 +137,8 @@ export async function discoverDecade(start: number, a: string, c: string, maxEdg
     for(const [rank,row] of data.rows)rows.set(rank,row);
   }
   const paths=enumerateClosed(ar,cr,rows,counts,info.records,l,r,maxEdges);
+  if(focus)for(const p of paths)p.score*=pathFactor(p.ranks.map(i=>term(i).id),p.supports);
+  paths.sort((x,y)=>y.score-x.score);
   const ablation=bridgeAblation(ar,cr,rows,counts,info.records);
   const short=paths.filter(p=>p.ranks.length===3), limit=maxEdges===2?40:20;
   const preferred=preferredBridge?short.find(p=>term(p.ranks[1]!).id===preferredBridge):undefined;
@@ -147,15 +150,17 @@ export async function discoverDecade(start: number, a: string, c: string, maxEdg
   };
 }
 
-export async function discoverOpenDecade(start:number,a:string,frontierOffset=0) {
+export async function discoverOpenDecade(start:number,a:string,frontierOffset=0,focus=false) {
   const vocab=await dictionary();const ar=vocab.descriptors.findIndex(([id])=>id===a);
   if(ar<0)throw new Error("Unknown descriptor");
   const base=await exactPeriod(start,[ar], true), row=base.rows.get(ar)!;
-  const frontier=rankFrontier(row,ar,base.counts,base.records,new Set([ar])).slice(frontierOffset,frontierOffset+2);
+  const id=(rank:number)=>vocab.descriptors[rank]![0];
+  const ranked=rankFrontier(row,ar,base.counts,base.records,new Set([ar]));
+  const frontier=(focus?orderFrontier(ranked,id):ranked).slice(frontierOffset,frontierOffset+(focus?4:2));
   if(!frontier.length)return {paths:[],visualPaths:[],candidateCount:0,visualCandidateCount:0,frontierCount:0,falseNovelCount:0};
   const expanded=await exactPeriod(start,frontier, true);
   expanded.rows.set(ar,row);
-  const paths=enumerateOpen(ar,expanded.rows,base.counts,base.records,frontier);
+  const paths=enumerateOpen(ar,expanded.rows,base.counts,base.records,frontier,focus?(r,w)=>pathFactor(r.map(id),w):undefined);
   const reduced=new Map([...expanded.rows].map(([rank,items])=>[rank,topVisual(items,x=>x[1],x=>x[0])]));
   const reducedFrontier=frontier.filter(rank=>reduced.get(ar)!.some(([n])=>n===rank));
   const visualPaths=enumerateOpen(ar,reduced,base.counts,base.records,reducedFrontier);

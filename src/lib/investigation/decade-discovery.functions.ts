@@ -12,10 +12,10 @@ export const queryDecadeNeighborhood = createServerFn({ method: "GET" })
   });
 
 export const discoverDecadePaths = createServerFn({ method: "POST" })
-  .validator(z.object({ start: Start, a: MeSH, c: MeSH, preferredBridge: MeSH.optional(), maxEdges: z.number().int().min(2).max(4).optional(), frontierOffset: z.number().int().min(0).max(100).optional() }).refine((input) => input.a !== input.c))
+  .validator(z.object({ start: Start, a: MeSH, c: MeSH, preferredBridge: MeSH.optional(), maxEdges: z.number().int().min(2).max(4).optional(), focus:z.boolean().optional(),frontierOffset: z.number().int().min(0).max(100).optional() }).refine((input) => input.a !== input.c))
   .handler(async ({ data }) => {
     const { discoverDecade } = await import("./decade-discovery.server.ts");
-    return discoverDecade(data.start, data.a, data.c, data.maxEdges, data.frontierOffset, data.preferredBridge);
+    return discoverDecade(data.start, data.a, data.c, data.maxEdges, data.frontierOffset, data.preferredBridge,data.focus);
   });
 
 export const validateTemporalPair = createServerFn({ method: "POST" })
@@ -26,8 +26,8 @@ export const validateTemporalPair = createServerFn({ method: "POST" })
   });
 
 export const discoverOpenPaths = createServerFn({ method: "POST" })
-  .validator(z.object({ start: Start, a: MeSH, frontierOffset: z.number().int().min(0).max(100).optional() }))
+  .validator(z.object({ start: Start, a: MeSH, focus:z.boolean().optional(),frontierOffset: z.number().int().min(0).max(100).optional() }))
   .handler(async ({data}) => {
     const { discoverOpenDecade } = await import("./decade-discovery.server.ts");
-    return discoverOpenDecade(data.start,data.a,data.frontierOffset);
+    return discoverOpenDecade(data.start,data.a,data.frontierOffset,data.focus);
   });

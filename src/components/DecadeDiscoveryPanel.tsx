@@ -1,8 +1,12 @@
+import { Registry } from "./Registry";
+import { register } from "../lib/preregistration";
+import { methodCount } from "../lib/candidate-priority";
+type Mode = false | "general" | "science";
 import { HistoryAudit } from "./HistoryAudit";
 import { reading } from "../lib/claim-audit";
 import { RetroResults } from "./RetroResults";
 let aliasLookup: ReturnType<typeof meshIndex> | undefined;
-async function screenNli(data: EvidenceAssessment, enabled: boolean) {
+async function screenNli(data: EvidenceAssessment, enabled: Mode) {
   try {
     const index = (aliasLookup ??= meshIndex((await meshVocabulary()).descriptors));
     data = { ...data, arms: data.arms.map((a) => withAliases(a, index)) };
@@ -12,7 +16,7 @@ async function screenNli(data: EvidenceAssessment, enabled: boolean) {
   if (!enabled) return data;
   try {
     const { inferEdges } = await import("../lib/scientific-nli");
-    return await inferEdges(data);
+    return await inferEdges(data, undefined, enabled === "science");
   } catch {
     return { ...data, nliFailed: true };
   }
@@ -130,6 +134,7 @@ const format = (n: number, en: boolean) => n.toLocaleString(en ? "en-US" : "pt-B
 
 function AuditedReport({
   nli,
+  focus,
   result,
   bridge,
   bridgeRank,
@@ -138,7 +143,8 @@ function AuditedReport({
   onExpand,
   expanding,
 }: {
-  nli: boolean;
+  nli: Mode;
+  focus: boolean;
   result: DiscoveryResult;
   bridge: Bridge;
   bridgeRank: string;
@@ -171,15 +177,17 @@ function AuditedReport({
   };
   const key = JSON.stringify(["cumulative", plan, language, intent]);
   const storageKey = "acd-audited-report:" + key;
-  const [saved, setSaved] = useState<{ report?: HypothesisResult; check?: VerificationResult }>(
-    () => {
-      try {
-        return JSON.parse(sessionStorage.getItem(storageKey) || "{}");
-      } catch {
-        return {};
-      }
-    },
-  );
+  const [saved, setSaved] = useState<{
+    report?: HypothesisResult;
+    check?: VerificationResult;
+    receipt?: { created: string; sha256: string; id: string };
+  }>(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(storageKey) || "{}");
+    } catch {
+      return {};
+    }
+  });
   const save = (value: typeof saved) => {
     setSaved(value);
     try {
@@ -218,6 +226,39 @@ function AuditedReport({
   const [searchTerms, setSearchTerms] = useState("");
   const verify = useMutation({
     mutationFn: async () => {
+      const terms = [
+        ...new Set([
+          ...searchTerms
+            .split(",")
+            .map((term) => term.trim())
+            .filter(Boolean),
+          ...bridge.nodes.slice(1, -1).map((node) => node.label),
+        ]),
+      ]
+        .slice(0, 4)
+        .map((term) => term.slice(0, 160));
+      const report = saved.report!;
+      const receipt = await register({
+        cutoff: input.cutoffYear,
+        revision: plan.revision,
+        path: plan.path,
+        labels: bridge.nodes.map((n) => n.label),
+        hypothesis: report.hypothesis,
+        mechanism: report.mechanism,
+        prediction: report.testable_prediction,
+        terms,
+        references: report.references,
+        model: nli || "rules",
+        selection: focus ? "focus" : "original",
+        pmids: assessment?.arms.map((a) => a.articles.map((p) => p.pmid)) ?? [],
+      }).catch(() => {
+        throw Error(
+          tr(
+            "Não foi possível salvar o registro local. A busca não foi iniciada.",
+            "Local registration failed. Search was not started.",
+          ),
+        );
+      });
       const check = await verifyHypothesis({
         data: {
           a: input.a,
@@ -226,20 +267,10 @@ function AuditedReport({
           ai,
           apiKey: ai.mode === "free" ? undefined : apiKey || undefined,
           language,
-          hypothesis: saved.report!.hypothesis,
-          mechanism: saved.report!.mechanism,
-          prediction: saved.report!.testable_prediction,
-          searchTerms: [
-            ...new Set([
-              ...searchTerms
-                .split(",")
-                .map((term) => term.trim())
-                .filter(Boolean),
-              ...bridge.nodes.slice(1, -1).map((node) => node.label),
-            ]),
-          ]
-            .slice(0, 4)
-            .map((term) => term.slice(0, 160)),
+          hypothesis: receipt.snapshot.hypothesis,
+          mechanism: receipt.snapshot.mechanism,
+          prediction: receipt.snapshot.prediction,
+          searchTerms: receipt.snapshot.terms,
         },
       });
       if (nli && check.later) {
@@ -247,7 +278,7 @@ function AuditedReport({
           if (!f.claim || (f.kind !== "support" && f.kind !== "contradiction")) continue;
           try {
             const { checkClaim } = await import("../lib/scientific-nli");
-            const result = reading(await checkClaim(f.excerpt, f.claim));
+            const result = reading(await checkClaim(f.excerpt, f.claim, nli === "science"));
             f.crossCheck =
               result === "uncertain"
                 ? "uncertain"
@@ -259,9 +290,13 @@ function AuditedReport({
           }
         }
       }
-      return check;
+      return {
+        report,
+        check,
+        receipt: { id: receipt.id, sha256: receipt.sha256, created: receipt.created },
+      };
     },
-    onSuccess: (check) => save({ ...saved, check }),
+    onSuccess: (value) => save(value),
   });
   const assessment: EvidenceAssessment | undefined = evidence.data;
   useEffect(() => {
@@ -460,7 +495,7 @@ function AuditedReport({
               <SearchCheck className="size-4" />{" "}
               {verify.isPending
                 ? tr("Verificando…", "Checking…")
-                : tr("Verificar literatura pós-corte", "Check post-cutoff literature")}
+                : tr("Registrar e verificar pós-corte", "Register and verify")}
             </Button>
           )}
         </div>
@@ -483,6 +518,12 @@ function AuditedReport({
               className="mt-1 w-full rounded border bg-background p-2"
             />
           </label>
+        )}
+        {saved.receipt && (
+          <p className="mt-2 break-all text-xs">
+            {tr("Registro pré-busca", "Pre-search record")} · {saved.receipt.created} · SHA-256{" "}
+            {saved.receipt.sha256}
+          </p>
         )}
         {saved.check && !saved.check.later && (
           <p className="text-sm">
@@ -507,7 +548,15 @@ function AuditedReport({
         <HypothesisReport
           result={saved.report}
           check={saved.check}
-          onUpdate={(report) => save({ ...saved, report })}
+          onUpdate={(report) =>
+            save(
+              report.hypothesis === saved.report?.hypothesis &&
+                report.mechanism === saved.report.mechanism &&
+                report.testable_prediction === saved.report.testable_prediction
+                ? { ...saved, report }
+                : { report },
+            )
+          }
         />
       )}
     </>
@@ -571,7 +620,8 @@ export function DecadeDiscoveryPanel({
   const [frontierOffset, setFrontierOffset] = useState(0);
   const [intent, setIntent] = useState<ResearchIntent | "all">("all");
   const [evidenceFilter, setEvidenceFilter] = useState("all");
-  const [nli, setNli] = useState(false);
+  const [nli, setNli] = useState<Mode>(false);
+  const [focus, setFocus] = useState(false);
   const [ratings, setRatings] = useState<Record<string, ReturnType<typeof evidenceRank>>>({});
   const record = (ids: string[], assessment: EvidenceAssessment) =>
     setRatings((old) => ({ ...old, [statusKey(ids)]: evidenceRank(assessment) }));
@@ -600,8 +650,8 @@ export function DecadeDiscoveryPanel({
     return researchIntents(toNode(ai), toNode(ci));
   };
   const open = useQuery({
-    queryKey: ["audited-candidates", start, anchor, frontierOffset],
-    queryFn: () => discoverOpenPaths({ data: { start, a: anchor, frontierOffset } }),
+    queryKey: ["audited-candidates", start, anchor, frontierOffset, focus],
+    queryFn: () => discoverOpenPaths({ data: { start, a: anchor, frontierOffset, focus } }),
     enabled: !!vocab.data && validId(anchor),
     retry: false,
     staleTime: 300000,
@@ -621,6 +671,7 @@ export function DecadeDiscoveryPanel({
         c: ci,
         maxEdges: edges,
         frontierOffset: offset,
+        focus,
         preferredBridge: b && validId(b) ? b : undefined,
       },
     });
@@ -633,7 +684,8 @@ export function DecadeDiscoveryPanel({
     result?.paths.find((p) => p.id === selected) ??
     (maxEdges > 2 ? result?.paths.find((p) => p.nodes.length > 3) : undefined) ??
     result?.paths[0];
-  const statusKey = (ids: string[]) => String(nli) + ":" + start + ":" + ids.join("|");
+  const statusKey = (ids: string[]) =>
+    String(focus) + ":" + String(nli) + ":" + start + ":" + ids.join("|");
   const rank = (ids: string[]) => ratings[statusKey(ids)];
   const bridges = [...(result?.paths ?? [])].sort(
     (x, y) => compareEvidence(rank(x.id.split("|")), rank(y.id.split("|"))) || y.score - x.score,
@@ -646,7 +698,12 @@ export function DecadeDiscoveryPanel({
           (evidenceFilter === "all" ||
             (ratings[statusKey(p.ids)]?.status ?? "pending") === evidenceFilter),
       )
-      .sort((x, y) => compareEvidence(rank(x.ids), rank(y.ids)) || y.score - x.score) ?? [];
+      .sort(
+        (x, y) =>
+          compareEvidence(rank(x.ids), rank(y.ids)) ||
+          (focus ? methodCount(x.ids) - methodCount(y.ids) : 0) ||
+          y.score - x.score,
+      ) ?? [];
   useEffect(() => {
     if (!c && !search.isPending && paths[0]) {
       const p = paths[0];
@@ -741,19 +798,70 @@ export function DecadeDiscoveryPanel({
         <label className="mt-3 block text-xs">
           <input
             type="checkbox"
-            checked={nli}
+            disabled={checking || search.isPending}
+            checked={focus}
+            onChange={(e) => {
+              setFocus(e.target.checked);
+              search.reset();
+              setC("");
+              select("");
+            }}
+          />{" "}
+          {tr("Priorizar conexões biológicas", "Prioritize biological connections")}
+        </label>
+        <p className="text-[11px] text-muted-foreground">
+          {tr(
+            "Experimental · explora quatro pontes e reduz a prioridade de instrumentos e métodos MeSH. Pode perder conexões clínicas.",
+            "Experimental · explores four bridges and downweights MeSH tools and methods. May miss clinical links.",
+          )}
+        </p>
+        <label className="block mt-3 text-xs">
+          Scientific NLI
+          <select
+            className="w-full bg-background p-2 border rounded"
+            value={nli || "off"}
             disabled={checking}
-            onChange={(e) => setNli(e.target.checked)}
-            className="mr-2"
-          />
-          Scientific NLI · {tr("local e gratuito", "free and local")}
+            onChange={(e) =>
+              setNli(
+                e.target.value === "off"
+                  ? false
+                  : e.target.value === "science"
+                    ? "science"
+                    : "general",
+              )
+            }
+          >
+            <option value="off">{tr("Somente regras", "Rules only")}</option>
+            <option value="general">DeBERTa · {tr("geral", "general")}</option>
+            <option value="science">
+              SciVerify · SciFact · {tr("não comercial", "non-commercial")}
+            </option>
+          </select>
         </label>
         <p className="mt-1 text-[11px] text-muted-foreground">
           {tr(
-            "DeBERTa geral · download inicial de ~120 MB. Analisa até três trechos com sinônimos MeSH, siglas definidas e frases adjacentes com referência explícita. Limiar de 90% e filtros de incerteza. Refaça os lotes ao trocar de modo.",
-            "General DeBERTa · ~120 MB initial download. Up to three passages with MeSH synonyms, defined abbreviations and linked adjacent sentences. 90% threshold and uncertainty filters. Recheck batches after switching.",
+            "Inferência local gratuita · ~110 MB por modelo. Refaça os lotes ao trocar. ",
+            "Free local inference · ~110 MB per model. Recheck batches after switching. ",
           )}
+          <a
+            className="underline"
+            target="_blank"
+            rel="noreferrer"
+            href="https://huggingface.co/hitenn577/sciverify-nli-scifact-onnx"
+          >
+            SciVerify · hitenn577
+          </a>{" "}
+          ·{" "}
+          <a
+            className="underline"
+            target="_blank"
+            rel="noreferrer"
+            href="https://creativecommons.org/licenses/by-nc/2.0/"
+          >
+            CC BY-NC 2.0
+          </a>
         </p>
+        <Registry en={en} />
         <HistoryAudit en={en} />
         <RetroResults en={en} />
         <label className="mt-3 block text-xs">
@@ -829,7 +937,10 @@ export function DecadeDiscoveryPanel({
                   <div className="flex justify-between font-mono text-[11px] text-muted-foreground">
                     <span>{placement(i, paths.length, en)}</span>
                   </div>
-                  <p className="mt-1 leading-snug">{p.ids.map(label).join(" → ")}</p>
+                  <p className="mt-1 leading-snug">
+                    {p.ids.map(label).join(" → ")}
+                    {methodCount(p.ids) > 0 && tr(" · Método ou instrumento", " · Method or tool")}
+                  </p>
                   <p className="mt-1 text-[10px] text-muted-foreground">
                     {ratings[statusKey(p.ids)]?.status === "ready"
                       ? tr("Pronta para gerar", "Ready to generate")
@@ -858,6 +969,7 @@ export function DecadeDiscoveryPanel({
           {result && bridge ? (
             <AuditedReport
               nli={nli}
+              focus={focus}
               key={JSON.stringify([
                 result.periodKey,
                 result.revision,

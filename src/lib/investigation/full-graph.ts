@@ -33,11 +33,11 @@ export function enumerateClosed(a:number,c:number,rows:Map<number,Row>,counts:Ma
   }
   return paths.sort((x,y)=>y.score-x.score||x.ranks.join(":").localeCompare(y.ranks.join(":")));
 }
-export function enumerateOpen(a:number,rows:Map<number,Row>,counts:Map<number,number>,records:number,frontier:number[]){
+export function enumerateOpen(a:number,rows:Map<number,Row>,counts:Map<number,number>,records:number,frontier:number[],factor?:(r:number[],w:number[])=>number){
   const left=new Map(rows.get(a)!);const byEnd=new Map<number,Path>();
   for(const b of frontier)for(const [c,bc] of rows.get(b)??[]){
     if(c===a||c===b||left.has(c)||bc<2)continue;
-    const ranks=[a,b,c],supports=[left.get(b)!,bc],score=pathScore(ranks,supports,counts,records);
+    const ranks=[a,b,c],supports=[left.get(b)!,bc],score=pathScore(ranks,supports,counts,records)*(factor?.(ranks,supports)??1);
     if(!byEnd.has(c)||score>byEnd.get(c)!.score)byEnd.set(c,{ranks,supports,score});
   }
   return [...byEnd.values()].sort((x,y)=>y.score-x.score||x.ranks[2]!-y.ranks[2]!);

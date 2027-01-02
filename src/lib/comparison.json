@@ -1,0 +1,251 @@
+{
+  "labels": {
+    "1677062": "uncertain",
+    "7968073": "support",
+    "11832527": "support",
+    "15769967": "uncertain",
+    "26551272": "uncertain",
+    "30221597": "opposite",
+    "30415629": "uncertain",
+    "30415637": "uncertain"
+  },
+  "rows": [
+    {
+      "y": 1990,
+      "sci": {
+        "methods": 20,
+        "ap": 0.12531,
+        "top50": 5
+      },
+      "focus": {
+        "methods": 0,
+        "ap": 0.12468,
+        "top50": 5
+      }
+    },
+    {
+      "y": 1995,
+      "sci": {
+        "methods": 8,
+        "ap": 0.01505,
+        "top50": 0
+      },
+      "focus": {
+        "methods": 1,
+        "ap": 0.01593,
+        "top50": 0
+      }
+    },
+    {
+      "y": 2000,
+      "sci": {
+        "methods": 24,
+        "ap": 0.2,
+        "top50": 2
+      },
+      "focus": {
+        "methods": 3,
+        "ap": 0.21014,
+        "top50": 2
+      }
+    },
+    {
+      "y": 2005,
+      "sci": {
+        "methods": 27,
+        "ap": 0.02158,
+        "top50": 0
+      },
+      "focus": {
+        "methods": 6,
+        "ap": 0.03372,
+        "top50": 2
+      }
+    },
+    {
+      "y": 2010,
+      "sci": {
+        "methods": 20,
+        "ap": 0.01118,
+        "top50": 0
+      },
+      "focus": {
+        "methods": 5,
+        "ap": 0.00933,
+        "top50": 0
+      }
+    },
+    {
+      "y": 2015,
+      "sci": {
+        "methods": 21,
+        "ap": 0.01487,
+        "top50": 1
+      },
+      "focus": {
+        "methods": 2,
+        "ap": 0.0061,
+        "top50": 0
+      }
+    },
+    {
+      "y": 2020,
+      "sci": {
+        "methods": 25,
+        "ap": 0.17136,
+        "top50": 2
+      },
+      "focus": {
+        "methods": 4,
+        "ap": 0.17988,
+        "top50": 2
+      }
+    }
+  ],
+  "selection": {
+    "results": [
+      {
+        "year": 1990,
+        "anchors": 3632,
+        "hits": [
+          2297,
+          1786
+        ],
+        "methods": [
+          10804,
+          6284
+        ]
+      },
+      {
+        "year": 1995,
+        "anchors": 5401,
+        "hits": [
+          2069,
+          1672
+        ],
+        "methods": [
+          15495,
+          8665
+        ]
+      },
+      {
+        "year": 2000,
+        "anchors": 6640,
+        "hits": [
+          1988,
+          1681
+        ],
+        "methods": [
+          17985,
+          10363
+        ]
+      },
+      {
+        "year": 2005,
+        "anchors": 7603,
+        "hits": [
+          1836,
+          1463
+        ],
+        "methods": [
+          20826,
+          11735
+        ]
+      },
+      {
+        "year": 2010,
+        "anchors": 8372,
+        "hits": [
+          1533,
+          1239
+        ],
+        "methods": [
+          23158,
+          12746
+        ]
+      },
+      {
+        "year": 2015,
+        "anchors": 9090,
+        "hits": [
+          1567,
+          1242
+        ],
+        "methods": [
+          24922,
+          13644
+        ]
+      },
+      {
+        "year": 2020,
+        "anchors": 9937,
+        "hits": [
+          1096,
+          926
+        ],
+        "methods": [
+          27302,
+          14711
+        ]
+      }
+    ],
+    "trials": [
+      {
+        "pmid": "1677062",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "7968073",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "11832527",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "15769967",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "26551272",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "30221597",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "30415629",
+        "ranks": [
+          null,
+          null
+        ]
+      },
+      {
+        "pmid": "30415637",
+        "ranks": [
+          null,
+          null
+        ]
+      }
+    ]
+  }
+}
