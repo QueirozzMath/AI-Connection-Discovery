@@ -1,0 +1,64 @@
+import { AutoTokenizer, AutoModelForSequenceClassification, env } from "@huggingface/transformers";
+import type { EvidenceAssessment } from "./evidence";
+import { usableEvidence } from "./evidence-quality.ts";
+import { term } from "./edge-findings.ts";
+export const modelId = "Xenova/nli-deberta-v3-xsmall";
+export async function loadNli(id = modelId) {
+  if (typeof window !== "undefined") {
+    env.allowLocalModels = false;
+    if (env.backends.onnx.wasm) {
+      delete env.backends.onnx.wasm.wasmPaths;
+      env.backends.onnx.wasm.numThreads = 1;
+    }
+  }
+  const tokenizer = await AutoTokenizer.from_pretrained(id);
+  const model = await AutoModelForSequenceClassification.from_pretrained(id, {
+    dtype: "q8",
+    session_options: { intraOpNumThreads: 1 },
+  });
+  return async (premise: string, claim: string) => {
+    const input = tokenizer(premise, { text_pair: claim });
+    if (input.input_ids.dims[1]! > 512) return;
+    const { logits } = await model(input);
+    const raw = Array.from(logits.data as Float32Array);
+    const ex = raw.map((v) => Math.exp(v - Math.max(...raw)));
+    const scores = ex.map((v) => v / ex.reduce((a, b) => a + b, 0));
+    const index = scores.indexOf(Math.max(...scores));
+    const label = String(
+      (model.config as { id2label?: Record<number, string> }).id2label?.[index],
+    ).toLowerCase();
+    if (!["entailment", "contradiction", "neutral"].includes(label))
+      throw Error("Unknown NLI labels");
+    return { label, score: scores[index]!, premise, claim };
+  };
+}
+let session: ReturnType<typeof loadNli> | undefined;
+export async function inferEdges(
+  data: EvidenceAssessment,
+  run?: Awaited<ReturnType<typeof loadNli>>,
+) {
+  const copy = structuredClone(data);
+  for (const arm of copy.arms) {
+    const a = new RegExp(term(arm.from), "iu"),
+      b = new RegExp(term(arm.to), "iu");
+    for (const p of arm.articles) {
+      if (!usableEvidence(p)) continue;
+      const sentences = p.abstract.split(/(?<=[.!?])\s+|\n+/);
+      const relevant = sentences.filter((s) => a.test(s) && b.test(s));
+      if (!relevant.length) continue;
+      const premise = relevant.slice(-3).join(" ");
+      const predict =
+        run ??
+        (await (session ??= loadNli().catch((error) => {
+          session = undefined;
+          throw error;
+        })));
+      const result = await predict(
+        premise,
+        `There is an association between ${arm.from} and ${arm.to}.`,
+      );
+      if (result) p.nli = result;
+    }
+  }
+  return copy;
+}

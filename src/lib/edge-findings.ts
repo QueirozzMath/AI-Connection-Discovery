@@ -38,7 +38,7 @@ export const labels = {
   excluded: ["Fora do ranking", "Excluded"],
 };
 type Verdict = keyof typeof labels;
-function term(label: string) {
+export function term(label: string) {
   const parts = label.split(", ").reverse().join(" ");
   const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[ -]+/g, "[ -]+");
   return "(?<![\\p{L}\\d])(?:" + [label, parts].map(escape).join("|") + ")(?![\\p{L}\\d])";
@@ -109,13 +109,45 @@ function judge(p: EvidenceArticle, pair: RegExp) {
   if (verdict !== "mention") delete excerpts.mention;
   return { verdict, excerpts };
 }
-export function edgeFindings(arm: EvidenceArm) {
+export function edgeFindings(arm: EvidenceArm, weighted = true) {
   const a = term(arm.from),
     b = term(arm.to);
   const pair = new RegExp("(?:" + a + "(.{0,100}?)" + b + "|" + b + "(.{0,100}?)" + a + ")", "iu");
   const rows = [...new Map(arm.articles.map((p) => [p.pmid, p])).values()].map((p) => {
     const result = judge(p, pair);
-    return { pmid: p.pmid, ...design(p), ...result };
+    const d = design(p);
+    if (!weighted && d.weight) d.weight = 1;
+    const n = p.nli;
+    if (
+      n &&
+      result.verdict !== "excluded" &&
+      result.verdict !== "null" &&
+      result.verdict !== "mixed"
+    ) {
+      const confident =
+        n.score >= 0.9 &&
+        !/\b(may|might|could|whether|hypothes\w*|aims?|objectives?|methods|background|investigate|unclear|suggest\w*)\b|[?]/i.test(
+          n.premise,
+        );
+      const prediction =
+        confident && n.label === "entailment" && !/\b(no|not|without|neither)\b/i.test(n.premise)
+          ? "support"
+          : confident && n.label === "contradiction"
+            ? "against"
+            : undefined;
+      if (prediction) {
+        result.verdict =
+          (result.verdict === "support" || result.verdict === "against") &&
+          result.verdict !== prediction
+            ? "mixed"
+            : prediction;
+        result.excerpts = { [result.verdict]: n.premise };
+      } else if (result.verdict === "support" || result.verdict === "against") {
+        result.verdict = "mention";
+        result.excerpts = { mention: n.premise };
+      }
+    }
+    return { pmid: p.pmid, ...d, ...result };
   });
   let support = 0,
     opposition = 0,

@@ -12,6 +12,7 @@ export type EvidencePlan = {
   score: number;
 };
 export type EvidenceArticle = {
+  nli?: { label: string; score: number; premise: string; claim: string };
   pmid: string;
   year: number | null;
   title: string;
@@ -29,6 +30,7 @@ export type EvidenceArm = {
   error: string | null;
 };
 export type EvidenceAssessment = {
+  nliFailed?: boolean;
   status: "ready" | "expanded" | "pending";
   arms: EvidenceArm[];
   checkedAt: string;

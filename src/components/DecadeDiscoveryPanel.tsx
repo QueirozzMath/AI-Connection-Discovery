@@ -1,3 +1,13 @@
+import { RetroResults } from "./RetroResults";
+async function screenNli(data: EvidenceAssessment, enabled: boolean) {
+  if (!enabled) return data;
+  try {
+    const { inferEdges } = await import("../lib/scientific-nli");
+    return await inferEdges(data);
+  } catch {
+    return { ...data, nliFailed: true };
+  }
+}
 import { edgeFindings, labels } from "../lib/edge-findings";
 import { compareEvidence, evidenceRank, placement } from "../lib/discovery-ranking";
 import type { EvidenceAssessment } from "../lib/evidence";
@@ -110,6 +120,7 @@ const validId = (id: string) => meshId.test(id);
 const format = (n: number, en: boolean) => n.toLocaleString(en ? "en-US" : "pt-BR");
 
 function AuditedReport({
+  nli,
   result,
   bridge,
   bridgeRank,
@@ -118,6 +129,7 @@ function AuditedReport({
   onExpand,
   expanding,
 }: {
+  nli: boolean;
   result: DiscoveryResult;
   bridge: Bridge;
   bridgeRank: string;
@@ -174,8 +186,8 @@ function AuditedReport({
     expanded: bridge.nodes.length > 3,
   };
   const evidence = useQuery({
-    queryKey: ["audited-evidence", plan],
-    queryFn: () => checkEvidence({ data: input }),
+    queryKey: ["audited-evidence", plan, nli],
+    queryFn: async () => screenNli(await checkEvidence({ data: input }), nli),
     retry: false,
     staleTime: 240000,
   });
@@ -223,7 +235,7 @@ function AuditedReport({
       }),
     onSuccess: (check) => save({ ...saved, check }),
   });
-  const assessment = evidence.data;
+  const assessment: EvidenceAssessment | undefined = evidence.data;
   useEffect(() => {
     if (assessment) onAssessment(assessment);
   }, [assessment]);
@@ -267,6 +279,17 @@ function AuditedReport({
                 ))}
           </p>
           <EvidenceThreshold />
+          {nli && assessment && (
+            <p className="text-xs" role="status">
+              {assessment.nliFailed
+                ? tr("Modelo indisponível. Triagem por regras.", "Model unavailable. Using rules.")
+                : tr("Resumos processados por NLI", "Abstracts processed by NLI") +
+                  " · " +
+                  assessment.arms.flatMap((a) => a.articles).filter((p) => p.nli).length +
+                  " · " +
+                  tr("Demais registros por regras", "Remaining records use rules")}
+            </p>
+          )}
           <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer">
               {tr("Como interpretar o apoio", "How to read support")}
@@ -316,6 +339,18 @@ function AuditedReport({
                       >
                         PMID {row.pmid} ({article.year}) · {article.title}
                       </a>
+                      {article.nli && (
+                        <div className="rounded bg-secondary p-2">
+                          <p>{article.nli.claim}</p>
+                          <p>
+                            NLI · {article.nli.label} · {(100 * article.nli.score).toFixed(1)}%{" "}
+                            {tr("(saída do modelo, sem calibração)", "(uncalibrated model output)")}
+                          </p>
+                          {!Object.values(row.excerpts).includes(article.nli.premise) && (
+                            <blockquote>“{article.nli.premise}”</blockquote>
+                          )}
+                        </div>
+                      )}
                       {Object.entries(row.excerpts).map(([kind, quote]) => (
                         <blockquote key={kind} className="border-l-2 pl-2 leading-relaxed">
                           “{quote}”
@@ -486,6 +521,7 @@ export function DecadeDiscoveryPanel({
   const [frontierOffset, setFrontierOffset] = useState(0);
   const [intent, setIntent] = useState<ResearchIntent | "all">("all");
   const [evidenceFilter, setEvidenceFilter] = useState("all");
+  const [nli, setNli] = useState(false);
   const [ratings, setRatings] = useState<Record<string, ReturnType<typeof evidenceRank>>>({});
   const record = (ids: string[], assessment: EvidenceAssessment) =>
     setRatings((old) => ({ ...old, [statusKey(ids)]: evidenceRank(assessment) }));
@@ -547,7 +583,7 @@ export function DecadeDiscoveryPanel({
     result?.paths.find((p) => p.id === selected) ??
     (maxEdges > 2 ? result?.paths.find((p) => p.nodes.length > 3) : undefined) ??
     result?.paths[0];
-  const statusKey = (ids: string[]) => start + ":" + ids.join("|");
+  const statusKey = (ids: string[]) => String(nli) + ":" + start + ":" + ids.join("|");
   const rank = (ids: string[]) => ratings[statusKey(ids)];
   const bridges = [...(result?.paths ?? [])].sort(
     (x, y) => compareEvidence(rank(x.id.split("|")), rank(y.id.split("|"))) || y.score - x.score,
@@ -590,7 +626,7 @@ export function DecadeDiscoveryPanel({
               decadePlan: { start, revision: decadeManifest.revision, path: p.ids },
             },
           });
-          record(p.ids, assessment);
+          record(p.ids, await screenNli(assessment, nli));
         } catch {
           continue;
         }
@@ -652,6 +688,23 @@ export function DecadeDiscoveryPanel({
             "Cumulative from 1800. Check recommendations to prioritize paths with usable abstracts on each edge and distinct PMIDs. Percentiles refer to the filtered list.",
           )}
         </p>
+        <label className="mt-3 block text-xs">
+          <input
+            type="checkbox"
+            checked={nli}
+            disabled={checking}
+            onChange={(e) => setNli(e.target.checked)}
+            className="mr-2"
+          />
+          Scientific NLI · {tr("local e gratuito", "free and local")}
+        </label>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {tr(
+            "DeBERTa geral · download inicial de ~120 MB. Analisa até três frases com ambos os termos. Limiar de 90% e filtros de incerteza. Refaça os lotes ao trocar de modo.",
+            "General DeBERTa · ~120 MB initial download. Up to three sentences containing both terms. 90% threshold and uncertainty filters. Recheck batches after switching.",
+          )}
+        </p>
+        <RetroResults en={en} />
         <label className="mt-3 block text-xs">
           {tr("Objetivo da pesquisa", "Research objective")}
           <select
@@ -741,6 +794,7 @@ export function DecadeDiscoveryPanel({
                       " · " +
                         tr("apoio direto ", "direct support ") +
                         rank(p.ids)!.support.join(" / ")}
+                    {rank(p.ids)?.nliFailed && tr(" · NLI indisponível", " · NLI unavailable")}
                   </p>
                 </button>
               </li>
@@ -752,6 +806,7 @@ export function DecadeDiscoveryPanel({
         <div className="w-full space-y-5">
           {result && bridge ? (
             <AuditedReport
+              nli={nli}
               key={JSON.stringify([
                 result.periodKey,
                 result.revision,
