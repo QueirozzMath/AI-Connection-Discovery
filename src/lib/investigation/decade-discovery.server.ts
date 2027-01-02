@@ -1,3 +1,4 @@
+import { periodsThrough } from "../discovery-ranking.ts";
 import { compressedJson } from "../bundled-articles.ts";
 import {
   auditedPeriods,
@@ -48,8 +49,8 @@ export function mergeRows(parts: Iterable<Iterable<[number, number]>>) {
   return [...merged].sort(([a], [b]) => a - b);
 }
 
-async function exactPeriod(start: number, ranks: number[]) {
-  const periods =
+async function exactPeriod(start: number, ranks: number[], cumulative = false) {
+  const periods = cumulative ? periodsThrough(auditedPeriods, start) :
     start === 0
       ? auditedPeriods.filter((p) => p.edges > 0)
       : [decadeByStart(start)].filter((p): p is NonNullable<typeof p> => !!p);
@@ -72,9 +73,9 @@ async function exactPeriod(start: number, ranks: number[]) {
   }
   return {
     revision: decadeManifest.revision,
-    start: start === 0 ? archiveCatalog.start : periods[0]!.start,
-    end: start === 0 ? archiveCatalog.end : periods[0]!.end,
-    records: start === 0 ? archiveCatalog.articles : periods[0]!.records,
+    start: cumulative || start === 0 ? archiveCatalog.start : periods[0]!.start,
+    end: start === 0 ? archiveCatalog.end : decadeByStart(start)!.end,
+    records: start === 0 ? archiveCatalog.articles : periods.reduce((sum,p)=>sum+p.records,0),
     counts,
     rows: new Map(ranks.map((rank) => [rank, mergeRows(parts.get(rank)!)])),
   };
@@ -99,7 +100,7 @@ async function openPeriod(start: number, a: string, c: string) {
   const aRank = vocab.descriptors.findIndex(([id]) => id === a);
   const cRank = vocab.descriptors.findIndex(([id]) => id === c);
   if (aRank < 0 || cRank < 0) throw new Error("Unknown descriptor");
-  const summary = await exactPeriod(start, [aRank, cRank]);
+  const summary = await exactPeriod(start, [aRank, cRank], true);
   const { counts, rows } = summary;
   const left = rows.get(aRank)!;
   const right = new Map(rows.get(cRank)!);
@@ -109,6 +110,7 @@ async function openPeriod(start: number, a: string, c: string) {
   };
   const info = {
     revision: summary.revision,
+    periodKey: start,
     start: summary.start,
     end: summary.end,
     records: summary.records,
@@ -130,7 +132,7 @@ export async function discoverDecade(start: number, a: string, c: string, maxEdg
   const r=maxEdges>2?rankFrontier([...right],cr,counts,info.records,excluded).slice(frontierOffset,frontierOffset+1):[];
   const frontier=[...new Set([...l,...r])];
   if(frontier.length){
-    const data=await exactPeriod(start,frontier);
+    const data=await exactPeriod(start,frontier, true);
     for(const [rank,row] of data.rows)rows.set(rank,row);
   }
   const paths=enumerateClosed(ar,cr,rows,counts,info.records,l,r,maxEdges);
@@ -148,10 +150,10 @@ export async function discoverDecade(start: number, a: string, c: string, maxEdg
 export async function discoverOpenDecade(start:number,a:string,frontierOffset=0) {
   const vocab=await dictionary();const ar=vocab.descriptors.findIndex(([id])=>id===a);
   if(ar<0)throw new Error("Unknown descriptor");
-  const base=await exactPeriod(start,[ar]), row=base.rows.get(ar)!;
+  const base=await exactPeriod(start,[ar], true), row=base.rows.get(ar)!;
   const frontier=rankFrontier(row,ar,base.counts,base.records,new Set([ar])).slice(frontierOffset,frontierOffset+2);
   if(!frontier.length)return {paths:[],visualPaths:[],candidateCount:0,visualCandidateCount:0,frontierCount:0,falseNovelCount:0};
-  const expanded=await exactPeriod(start,frontier);
+  const expanded=await exactPeriod(start,frontier, true);
   expanded.rows.set(ar,row);
   const paths=enumerateOpen(ar,expanded.rows,base.counts,base.records,frontier);
   const reduced=new Map([...expanded.rows].map(([rank,items])=>[rank,topVisual(items,x=>x[1],x=>x[0])]));
@@ -171,7 +173,7 @@ export async function validateDecadePath(ref: DecadePathRef) {
   const ranks=ref.path.map(id=>vocab.descriptors.findIndex(([d])=>d===id));
   if(ranks.some(r=>r<0))throw new Error("Unknown descriptor");
   // Every edge is checked against exact rows; include last endpoint to check A–C.
-  const summary=await exactPeriod(ref.start,ranks.slice(0,-1));
+  const summary=await exactPeriod(ref.start,ranks.slice(0,-1), true);
   const supports=ranks.slice(1).map((r,i)=>new Map(summary.rows.get(ranks[i]!)!).get(r)??0);
   if(supports.some(w=>w<2))throw new Error("Path lacks two co-indexed records per arm");
   const nodes=ranks.map(r=>({id:vocab.descriptors[r]![0],label:vocab.descriptors[r]![1],aliases:[]}));
