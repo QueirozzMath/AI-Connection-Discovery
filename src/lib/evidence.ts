@@ -12,6 +12,9 @@ export type EvidencePlan = {
   score: number;
 };
 export type EvidenceArticle = {
+  body?: string;
+  pmcid?: string;
+  europe?: boolean;
   nli?: { label: string; score: number; premise: string; claim: string };
   pmid: string;
   year: number | null;
@@ -21,6 +24,7 @@ export type EvidenceArticle = {
   publication_types?: string[];
 };
 export type EvidenceArm = {
+  aliases?: string[][];
   from: string;
   to: string;
   articles: EvidenceArticle[];

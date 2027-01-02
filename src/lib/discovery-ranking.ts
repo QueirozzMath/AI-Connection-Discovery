@@ -1,6 +1,6 @@
 import { edgeFindings } from "./edge-findings.ts";
 import type { EvidenceAssessment } from "./evidence";
-import { usableEvidence } from "./evidence-quality.ts";
+import { usableText } from "./edge-findings.ts";
 
 export function periodsThrough<T extends { start: number; end: number; edges: number }>(
   periods: T[],
@@ -13,7 +13,7 @@ export function periodsThrough<T extends { start: number; end: number; edges: nu
 
 export function evidenceRank(assessment: EvidenceAssessment, weakestWeight = 0.8, weighted = true) {
   const sets = assessment.arms.map(
-    (arm) => new Set(arm.articles.filter(usableEvidence).map((p) => p.pmid)),
+    (arm) => new Set(arm.articles.filter(usableText).map((p) => p.pmid)),
   );
   const unique = new Set(sets.flatMap((s) => [...s]));
   const total = sets.reduce((sum, s) => sum + s.size, 0);

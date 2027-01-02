@@ -1,5 +1,5 @@
 // node scripts/retro.mjs <cache from collect-retrospective.py> [local model directory]
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { inferEdges, loadNli, modelId } from "../src/lib/scientific-nli.ts";
 import { evidenceRank, compareEvidence } from "../src/lib/discovery-ranking.ts";
@@ -15,6 +15,35 @@ const docs = new Map(
 for (const [id, year] of JSON.parse(gunzipSync(readFileSync("public/data/corpus.json.gz")))
   .articles)
   if (docs.has(id)) docs.get(id).year = year;
+import { meshIndex, withAliases, usableText } from "../src/lib/edge-findings.ts";
+import { mergeOpen } from "../src/lib/open-text.server.ts";
+const index = meshIndex(
+  JSON.parse(gunzipSync(readFileSync("public/data/mesh-vocabulary.json.gz"))).descriptors,
+);
+const records = new Map(
+  readdirSync(dir + "/open")
+    .filter((f) => f.endsWith(".json"))
+    .flatMap((f) => read("open/" + f))
+    .map((m) => [m.pmid, m]),
+);
+for (const p of docs.values()) {
+  const m = records.get(p.pmid);
+  if (!m) continue;
+  const file = dir + "/open/" + m.pmcid + ".xml";
+  try {
+    mergeOpen(p, m, p.year, existsSync(file) ? readFileSync(file, "utf8") : undefined);
+  } catch {
+    console.error("Skipped XML", p.pmid);
+  }
+}
+const stats = {
+  abstracts: [...docs.values()].filter((p) => p.abstract.trim().length >= 80).length,
+  papers: docs.size,
+  texts: [...docs.values()].filter(usableText).length,
+  oa: [...docs.values()].filter((p) => p.body).length,
+  extra: [...docs.values()].filter((p) => p.europe).length,
+};
+console.error(stats);
 const run = await loadNli(process.argv[3] ?? modelId);
 const results = [];
 for (const c of read("paths.json")) {
@@ -23,7 +52,10 @@ for (const c of read("paths.json")) {
     to: c.names[i + 1],
     articles: ids.map((id) => docs.get(id)).filter((p) => p && p.year <= c.y),
   }));
-  const sample = assessArms(arms, "");
+  const sample = assessArms(
+    arms.map((a) => withAliases(a, index)),
+    "",
+  );
   const enhanced = await inferEdges(sample, run);
   results.push({
     y: c.y,
@@ -54,6 +86,13 @@ for (const y of [2010, 2015, 2020]) {
       top50: sorted.slice(0, 50).filter((r) => r.hit).length,
     };
   }
-  report.push({ y, size: pool.length, hits, nli: pool.filter((r) => r.nli).length, metrics });
+  report.push({
+    stats,
+    y,
+    size: pool.length,
+    hits,
+    nli: pool.filter((r) => r.nli).length,
+    metrics,
+  });
 }
 console.log(JSON.stringify(report, null, 2));

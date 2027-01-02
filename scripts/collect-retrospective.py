@@ -22,7 +22,7 @@ for y in [2010,2015,2020]:
                 if pair in edges: edges[pair].append((year,pmid))
     for names,l,r,ac in paths:
         if ac in seen or any(t<=y for t,_ in edges[ac]):continue
-        arms=[[pid for t,pid in sorted(edges[k],reverse=True) if t<=y][:8] for k in (l,r)]
+        arms=[[pid for t,pid in sorted(edges[k],reverse=True) if t<=y][:24] for k in (l,r)]
         if min(map(len,arms))<2:continue
         seen.add(ac)
         needed.update(sum(arms,[]))

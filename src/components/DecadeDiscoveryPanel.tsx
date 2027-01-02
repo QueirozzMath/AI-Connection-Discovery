@@ -1,5 +1,12 @@
 import { RetroResults } from "./RetroResults";
+let aliasLookup: ReturnType<typeof meshIndex> | undefined;
 async function screenNli(data: EvidenceAssessment, enabled: boolean) {
+  try {
+    const index = (aliasLookup ??= meshIndex((await meshVocabulary()).descriptors));
+    data = { ...data, arms: data.arms.map((a) => withAliases(a, index)) };
+  } catch {
+    /* Canonical labels remain usable during vocabulary outages. */
+  }
   if (!enabled) return data;
   try {
     const { inferEdges } = await import("../lib/scientific-nli");
@@ -8,7 +15,7 @@ async function screenNli(data: EvidenceAssessment, enabled: boolean) {
     return { ...data, nliFailed: true };
   }
 }
-import { edgeFindings, labels } from "../lib/edge-findings";
+import { edgeFindings, labels, meshIndex, withAliases } from "../lib/edge-findings";
 import { compareEvidence, evidenceRank, placement } from "../lib/discovery-ranking";
 import type { EvidenceAssessment } from "../lib/evidence";
 import { useEffect, useMemo, useState } from "react";
@@ -296,8 +303,8 @@ function AuditedReport({
             </summary>
             <p>
               {tr(
-                "Triagem automática por regras em resumos em inglês. A ligação representa associação, inclusive inversa. Resultado nulo reduz a prioridade menos que refutação explícita. Menções não pontuam. A ligação mais fraca pesa 80% e a média pesa 20%, com ajustes por repetição de PMIDs, falhas e extensão do caminho. A geração continua disponível pelo limiar documental mesmo sem apoio direto.",
-                "Rule-based screening of English abstracts. Inverse associations count as links. Null findings weigh less against a link than explicit rebuttals. Mentions earn no points. The weakest link weighs 80% and the mean 20%, adjusted for duplicate PMIDs, failed searches and length. Generation uses the document threshold even without direct support.",
+                "Triagem automática por regras em resumos e trechos abertos em inglês. A ligação representa associação, inclusive inversa. Resultado nulo reduz a prioridade menos que refutação explícita. Menções não pontuam. A ligação mais fraca pesa 80% e a média pesa 20%, com ajustes por repetição de PMIDs, falhas e extensão do caminho. A geração continua disponível pelo limiar documental mesmo sem apoio direto.",
+                "Rule-based screening of English abstracts and open passages. Inverse associations count as links. Null findings weigh less against a link than explicit rebuttals. Mentions earn no points. The weakest link weighs 80% and the mean 20%, adjusted for duplicate PMIDs, failed searches and length. Generation uses the document threshold even without direct support.",
               )}
             </p>
             <p>
@@ -315,7 +322,8 @@ function AuditedReport({
               <p className="text-muted-foreground">
                 {arm.articles.length} {tr("registros", "records")} ·{" "}
                 {arm.articles.filter((x) => x.abstract.length >= 80).length}{" "}
-                {tr("com resumo", "with abstract")} · {arm.method}
+                {tr("com resumo", "with abstract")} · {arm.articles.filter((x) => x.body).length}{" "}
+                {tr("com trechos de texto integral", "with full-text passages")} · {arm.method}
               </p>
               {arm.error && <p role="alert">{arm.error}</p>}
               <details className="my-2">
@@ -339,6 +347,23 @@ function AuditedReport({
                       >
                         PMID {row.pmid} ({article.year}) · {article.title}
                       </a>
+                      <p className="text-muted-foreground">
+                        {article.europe
+                          ? "Europe PMC"
+                          : article.abstract
+                            ? "PubMed"
+                            : tr("Sem resumo", "No abstract")}
+                        {article.pmcid && (
+                          <a
+                            className="ml-2 underline"
+                            target="_blank"
+                            rel="noreferrer"
+                            href={`https://europepmc.org/articles/${article.pmcid}`}
+                          >
+                            {tr("Texto aberto", "Open text")} · {article.pmcid}
+                          </a>
+                        )}
+                      </p>
                       {article.nli && (
                         <div className="rounded bg-secondary p-2">
                           <p>{article.nli.claim}</p>
@@ -353,6 +378,10 @@ function AuditedReport({
                       )}
                       {Object.entries(row.excerpts).map(([kind, quote]) => (
                         <blockquote key={kind} className="border-l-2 pl-2 leading-relaxed">
+                          {article.body &&
+                          quote?.split(" […] ").some((part) => article.body?.includes(part))
+                            ? "PMC · "
+                            : ""}
                           “{quote}”
                         </blockquote>
                       ))}
@@ -700,8 +729,8 @@ export function DecadeDiscoveryPanel({
         </label>
         <p className="mt-1 text-[11px] text-muted-foreground">
           {tr(
-            "DeBERTa geral · download inicial de ~120 MB. Analisa até três frases com ambos os termos. Limiar de 90% e filtros de incerteza. Refaça os lotes ao trocar de modo.",
-            "General DeBERTa · ~120 MB initial download. Up to three sentences containing both terms. 90% threshold and uncertainty filters. Recheck batches after switching.",
+            "DeBERTa geral · download inicial de ~120 MB. Analisa até três trechos com sinônimos MeSH, siglas definidas e frases adjacentes com referência explícita. Limiar de 90% e filtros de incerteza. Refaça os lotes ao trocar de modo.",
+            "General DeBERTa · ~120 MB initial download. Up to three passages with MeSH synonyms, defined abbreviations and linked adjacent sentences. 90% threshold and uncertainty filters. Recheck batches after switching.",
           )}
         </p>
         <RetroResults en={en} />

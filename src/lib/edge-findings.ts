@@ -43,10 +43,82 @@ export function term(label: string) {
   const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[ -]+/g, "[ -]+");
   return "(?<![\\p{L}\\d])(?:" + [label, parts].map(escape).join("|") + ")(?![\\p{L}\\d])";
 }
-function judge(p: EvidenceArticle, pair: RegExp) {
+export function meshIndex(descriptors: [string, string, string[], string[]][]) {
+  return new Map(
+    descriptors.map(([, name, , aliases]) => [
+      name,
+      aliases.filter((x) => x.length > 3 && !/^[A-Z0-9-]+$/.test(x)).slice(0, 32),
+    ]),
+  );
+}
+export function withAliases(arm: EvidenceArm, index: Map<string, string[]>) {
+  return { ...arm, aliases: [index.get(arm.from) ?? [], index.get(arm.to) ?? []] };
+}
+export function contexts(arm: EvidenceArm, p: EvidenceArticle) {
+  const text = [p.abstract, p.body].filter(Boolean).join("\n");
+  const patterns = [arm.from, arm.to].map((name, i) => {
+    const names = [name, ...(arm.aliases?.[i] ?? [])].filter((x) => x.trim());
+    const base = names.map(term).join("|");
+    const short = new Set<string>();
+    for (const m of text.matchAll(
+      new RegExp("(" + base + ")\\s*\\(([A-Z][A-Z0-9-]{1,9})\\)", "giu"),
+    )) {
+      const acronym = m[2]!;
+      if (
+        /^[A-Z][A-Z0-9-]+$/.test(acronym) &&
+        acronym.replace(/-/g, "") ===
+          m[1]!
+            .split(/[ -]+/)
+            .map((w) => w[0])
+            .join("")
+            .toUpperCase()
+      )
+        short.add(acronym);
+    }
+    return "(?:" + [base, ...Array.from(short, term)].join("|") + ")";
+  });
+  const [a, b] = patterns.map((x) => new RegExp(x, "iu")) as [RegExp, RegExp];
+  const pair = new RegExp(
+    "(?:" +
+      patterns[0] +
+      "(.{0,100}?)" +
+      patterns[1] +
+      "|" +
+      patterns[1] +
+      "(.{0,100}?)" +
+      patterns[0] +
+      ")",
+    "iu",
+  );
+  const windows: string[] = [];
+  for (const para of text.split(/\n+/)) {
+    const sentences = para.split(/(?<=[.!?])\s+/);
+    sentences.forEach((s, i) => {
+      if (a.test(s) && b.test(s)) windows.push(s);
+      else if (
+        i &&
+        /^(?:this (?:exposure|treatment|intervention|condition|factor|effect|association|drug|compound|change)|it|these (?:changes|findings|results|patients)|in these patients)\b/i.test(
+          s,
+        )
+      ) {
+        const prev = sentences[i - 1]!;
+        if ((a.test(prev) && b.test(s)) || (b.test(prev) && a.test(s)))
+          windows.push(prev + " " + s);
+      }
+    });
+  }
+  return { text, pair, windows };
+}
+export function usableText(p: EvidenceArticle) {
+  return usableEvidence({
+    ...p,
+    abstract: p.abstract.trim().length >= 80 ? p.abstract : (p.body ?? ""),
+  });
+}
+function judge(p: EvidenceArticle, pair: RegExp, text: string) {
   const excerpts: Partial<Record<Verdict, string>> = {};
-  if (!usableEvidence(p)) return { verdict: "excluded" as Verdict, excerpts };
-  for (const sentence of p.abstract.split(/(?<=[.!?])\s+|\n+/)) {
+  if (!usableText(p)) return { verdict: "excluded" as Verdict, excerpts };
+  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
     const match = pair.exec(sentence);
     if (!match) continue;
     excerpts.mention ??= sentence;
@@ -110,11 +182,13 @@ function judge(p: EvidenceArticle, pair: RegExp) {
   return { verdict, excerpts };
 }
 export function edgeFindings(arm: EvidenceArm, weighted = true) {
-  const a = term(arm.from),
-    b = term(arm.to);
-  const pair = new RegExp("(?:" + a + "(.{0,100}?)" + b + "|" + b + "(.{0,100}?)" + a + ")", "iu");
   const rows = [...new Map(arm.articles.map((p) => [p.pmid, p])).values()].map((p) => {
-    const result = judge(p, pair);
+    const { text, pair, windows } = contexts(arm, p);
+    const result = judge(p, pair, text);
+    if (result.verdict === "unclear" && windows.length) {
+      result.verdict = "mention";
+      result.excerpts.mention = windows[0]!;
+    }
     const d = design(p);
     if (!weighted && d.weight) d.weight = 1;
     const n = p.nli;

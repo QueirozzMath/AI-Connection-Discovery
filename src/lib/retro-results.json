@@ -1,9 +1,16 @@
 [
   {
+    "stats": {
+      "abstracts": 1238,
+      "papers": 4220,
+      "texts": 1253,
+      "oa": 36,
+      "extra": 1
+    },
     "y": 2010,
     "size": 300,
     "hits": 3,
-    "nli": 14,
+    "nli": 43,
     "metrics": {
       "original": {
         "ap": 0.01263,
@@ -26,16 +33,23 @@
         "top50": 0
       },
       "hybrid": {
-        "ap": 0.01137,
+        "ap": 0.01007,
         "top50": 0
       }
     }
   },
   {
+    "stats": {
+      "abstracts": 1238,
+      "papers": 4220,
+      "texts": 1253,
+      "oa": 36,
+      "extra": 1
+    },
     "y": 2015,
     "size": 278,
     "hits": 2,
-    "nli": 7,
+    "nli": 33,
     "metrics": {
       "original": {
         "ap": 0.01794,
@@ -58,16 +72,23 @@
         "top50": 1
       },
       "hybrid": {
-        "ap": 0.01653,
-        "top50": 1
+        "ap": 0.01342,
+        "top50": 0
       }
     }
   },
   {
+    "stats": {
+      "abstracts": 1238,
+      "papers": 4220,
+      "texts": 1253,
+      "oa": 36,
+      "extra": 1
+    },
     "y": 2020,
     "size": 284,
     "hits": 7,
-    "nli": 22,
+    "nli": 53,
     "metrics": {
       "original": {
         "ap": 0.03645,
@@ -90,7 +111,7 @@
         "top50": 2
       },
       "hybrid": {
-        "ap": 0.03198,
+        "ap": 0.04069,
         "top50": 2
       }
     }

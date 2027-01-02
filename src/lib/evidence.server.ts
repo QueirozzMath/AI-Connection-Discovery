@@ -1,3 +1,4 @@
+import { enrichOpen } from "./open-text.server.ts";
 import { efetch, esearch } from "./pubmed.server.ts";
 import { isRetracted, usableEvidence } from "./evidence-quality.ts";
 import {
@@ -75,7 +76,10 @@ export async function retrieveArm(
     if (usable() >= 4) break;
     try {
       queries.push(query + ' AND ("' + start + '"[dp] : "' + cutoff + '"[dp])');
-      const ids = await esearch(`${query} AND ("${start}"[dp] : "${cutoff}"[dp])`, 8);
+      const ids = await esearch(
+        `${query} AND ("${start}"[dp] : "${cutoff}"[dp])`,
+        audited ? 24 : 8,
+      );
       const rows = await efetch(ids);
       add(
         audited ? rows.filter((r) => ids.includes(r.pmid) && hasTerm(r, a) && hasTerm(r, b)) : rows,
@@ -85,6 +89,14 @@ export async function retrieveArm(
       failed = true;
     }
   }
+  if (audited && articles.length) {
+    try {
+      await enrichOpen(articles, cutoff);
+      if (articles.some((p) => "body" in p || "europe" in p)) methods.add("Europe PMC");
+    } catch {
+      methods.add("Europe PMC indisponível");
+    }
+  }
   articles = articles
     .sort(
       (x, y) =>
@@ -92,7 +104,7 @@ export async function retrieveArm(
         Number(Boolean(x.publication_types?.includes("Review"))) -
           Number(Boolean(y.publication_types?.includes("Review"))),
     )
-    .slice(0, 8);
+    .slice(0, audited ? 24 : 8);
   const value: EvidenceArm = {
     from: a.label,
     to: b.label,

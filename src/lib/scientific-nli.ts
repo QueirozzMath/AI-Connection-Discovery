@@ -1,7 +1,7 @@
 import { AutoTokenizer, AutoModelForSequenceClassification, env } from "@huggingface/transformers";
 import type { EvidenceAssessment } from "./evidence";
-import { usableEvidence } from "./evidence-quality.ts";
-import { term } from "./edge-findings.ts";
+
+import { contexts, usableText } from "./edge-findings.ts";
 export const modelId = "Xenova/nli-deberta-v3-xsmall";
 export async function loadNli(id = modelId) {
   if (typeof window !== "undefined") {
@@ -39,14 +39,11 @@ export async function inferEdges(
 ) {
   const copy = structuredClone(data);
   for (const arm of copy.arms) {
-    const a = new RegExp(term(arm.from), "iu"),
-      b = new RegExp(term(arm.to), "iu");
     for (const p of arm.articles) {
-      if (!usableEvidence(p)) continue;
-      const sentences = p.abstract.split(/(?<=[.!?])\s+|\n+/);
-      const relevant = sentences.filter((s) => a.test(s) && b.test(s));
+      if (!usableText(p)) continue;
+      const relevant = contexts(arm, p).windows;
       if (!relevant.length) continue;
-      const premise = relevant.slice(-3).join(" ");
+      const premise = relevant.slice(-3).join(" […] ");
       const predict =
         run ??
         (await (session ??= loadNli().catch((error) => {
