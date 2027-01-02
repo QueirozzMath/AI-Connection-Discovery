@@ -1,3 +1,6 @@
+import { edgeFindings, labels } from "../lib/edge-findings";
+import { compareEvidence, evidenceRank, placement } from "../lib/discovery-ranking";
+import type { EvidenceAssessment } from "../lib/evidence";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAgentSession } from "./AgentSessionProvider";
@@ -109,6 +112,7 @@ const format = (n: number, en: boolean) => n.toLocaleString(en ? "en-US" : "pt-B
 function AuditedReport({
   result,
   bridge,
+  bridgeRank,
   intent,
   onAssessment,
   onExpand,
@@ -116,8 +120,9 @@ function AuditedReport({
 }: {
   result: DiscoveryResult;
   bridge: Bridge;
+  bridgeRank: string;
   intent: ResearchIntent;
-  onAssessment: (status: "ready" | "expanded" | "pending") => void;
+  onAssessment: (assessment: EvidenceAssessment) => void;
   onExpand: () => void;
   expanding: boolean;
 }) {
@@ -139,12 +144,11 @@ function AuditedReport({
         : apiKey),
     );
   const plan: DecadePathRef = {
-    start:
-      result.start === archiveCatalog.start && result.end === archiveCatalog.end ? 0 : result.start,
+    start: result.periodKey,
     revision: result.revision,
     path: bridge.nodes.map((n) => n.id),
   };
-  const key = JSON.stringify([plan, language, intent]);
+  const key = JSON.stringify(["cumulative", plan, language, intent]);
   const storageKey = "acd-audited-report:" + key;
   const [saved, setSaved] = useState<{ report?: HypothesisResult; check?: VerificationResult }>(
     () => {
@@ -190,6 +194,7 @@ function AuditedReport({
       }),
     onSuccess: (report) => save({ report }),
   });
+  const [searchTerms, setSearchTerms] = useState("");
   const verify = useMutation({
     mutationFn: () =>
       verifyHypothesis({
@@ -203,13 +208,24 @@ function AuditedReport({
           hypothesis: saved.report!.hypothesis,
           mechanism: saved.report!.mechanism,
           prediction: saved.report!.testable_prediction,
+          searchTerms: [
+            ...new Set([
+              ...searchTerms
+                .split(",")
+                .map((term) => term.trim())
+                .filter(Boolean),
+              ...bridge.nodes.slice(1, -1).map((node) => node.label),
+            ]),
+          ]
+            .slice(0, 4)
+            .map((term) => term.slice(0, 160)),
         },
       }),
     onSuccess: (check) => save({ ...saved, check }),
   });
   const assessment = evidence.data;
   useEffect(() => {
-    if (assessment) onAssessment(assessment.status);
+    if (assessment) onAssessment(assessment);
   }, [assessment]);
   const canGenerate = assessment && assessment.status !== "pending";
   return (
@@ -219,9 +235,17 @@ function AuditedReport({
           a={result.from.label}
           c={result.to.label}
           intermediaries={bridge.nodes.slice(1, -1).map((n) => n.label)}
-          score={bridge.score}
           intent={intent}
         />
+        <p className="mt-3 text-sm font-medium">
+          {tr("Caminho", "Path")} {bridgeRank}
+        </p>
+        {bridge.supports.map((count, i) => (
+          <p className="text-sm" key={i}>
+            {bridge.nodes[i]!.label} → {bridge.nodes[i + 1]!.label} · {format(count, en)}{" "}
+            {tr("coocorrências", "co-occurrences")}
+          </p>
+        ))}
         <section
           className="mt-4 space-y-3 rounded-lg border border-border p-4"
           aria-label={tr("Checagem de evidências", "Evidence check")}
@@ -243,6 +267,23 @@ function AuditedReport({
                 ))}
           </p>
           <EvidenceThreshold />
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">
+              {tr("Como interpretar o apoio", "How to read support")}
+            </summary>
+            <p>
+              {tr(
+                "Triagem automática por regras em resumos em inglês. A ligação representa associação, inclusive inversa. Resultado nulo reduz a prioridade menos que refutação explícita. Menções não pontuam. A ligação mais fraca pesa 80% e a média pesa 20%, com ajustes por repetição de PMIDs, falhas e extensão do caminho. A geração continua disponível pelo limiar documental mesmo sem apoio direto.",
+                "Rule-based screening of English abstracts. Inverse associations count as links. Null findings weigh less against a link than explicit rebuttals. Mentions earn no points. The weakest link weighs 80% and the mean 20%, adjusted for duplicate PMIDs, failed searches and length. Generation uses the document threshold even without direct support.",
+              )}
+            </p>
+            <p>
+              {tr(
+                "Pesos exploratórios por desenho (PubMed ou MeSH). Meta-análise 1,4 · revisão sistemática ou ensaio randomizado 1,3 · ensaio clínico 1,15 · observacional 1 · animal 0,8 · indeterminado 0,75 · revisão narrativa 0,65 · caso 0,5. Confira o contexto e possíveis vieses. A triagem pode perder sinônimos e não estabelece causalidade.",
+                "Exploratory design weights (PubMed or MeSH). Meta-analysis 1.4 · systematic review or randomized trial 1.3 · clinical trial 1.15 · observational 1 · animal 0.8 · unknown 0.75 · narrative review 0.65 · case 0.5. Check context and bias. Screening may miss synonyms and cannot establish causality.",
+              )}
+            </p>
+          </details>
           {assessment?.arms.map((arm, i) => (
             <div key={i} className="border-t border-border pt-2 text-xs">
               <p className="font-medium">
@@ -254,20 +295,36 @@ function AuditedReport({
                 {tr("com resumo", "with abstract")} · {arm.method}
               </p>
               {arm.error && <p role="alert">{arm.error}</p>}
-              <div className="mt-1 flex flex-wrap gap-2">
-                {arm.articles.map((p) => (
-                  <a
-                    key={p.pmid}
-                    href={`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={p.title}
-                    className="text-primary underline"
-                  >
-                    PMID {p.pmid} ({p.year})
-                  </a>
-                ))}
-              </div>
+              <details className="my-2">
+                <summary className="cursor-pointer font-medium text-primary">
+                  {tr("Apoio direto", "Direct support")} · {edgeFindings(arm).count}{" "}
+                  {tr("PMIDs · Conferir estudos e trechos", "PMIDs · Review studies and excerpts")}
+                </summary>
+                {edgeFindings(arm).rows.map((row) => {
+                  const article = arm.articles.find((p) => p.pmid === row.pmid)!;
+                  return (
+                    <div key={row.pmid} className="mt-2 rounded border p-3 space-y-1">
+                      <p className="font-semibold">
+                        {row.name[en ? 1 : 0]} · {labels[row.verdict][en ? 1 : 0]}{" "}
+                        {row.weight === 0 && tr("(sem peso)", "(unweighted)")}
+                      </p>
+                      <a
+                        className="text-primary underline"
+                        href={`https://pubmed.ncbi.nlm.nih.gov/${row.pmid}/`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        PMID {row.pmid} ({article.year}) · {article.title}
+                      </a>
+                      {Object.entries(row.excerpts).map(([kind, quote]) => (
+                        <blockquote key={kind} className="border-l-2 pl-2 leading-relaxed">
+                          “{quote}”
+                        </blockquote>
+                      ))}
+                    </div>
+                  );
+                })}
+              </details>
             </div>
           ))}
           <div className="flex flex-wrap gap-2">
@@ -286,10 +343,16 @@ function AuditedReport({
             </Button>
           </div>
         </section>
-        <AiSettingsPanel configuration={cfg.data} />
+        <AiSettingsPanel hypothesis configuration={cfg.data} />
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
-            disabled={!ready || !canGenerate || generate.isPending || evidence.isFetching}
+            disabled={
+              !ready ||
+              !canGenerate ||
+              generate.isPending ||
+              verify.isPending ||
+              evidence.isFetching
+            }
             onClick={() => generate.mutate()}
           >
             {generate.isPending ? (
@@ -303,19 +366,18 @@ function AuditedReport({
                 ? tr("Regerar hipótese", "Regenerate hypothesis")
                 : tr("Gerar hipótese", "Generate hypothesis")}
           </Button>
-          {saved.report &&
-            saved.report.decision !== "reject" &&
-            result.end < new Date().getFullYear() && (
-              <Button
-                variant="secondary"
-                disabled={!ready || verify.isPending}
-                onClick={() => verify.mutate()}
-              >
-                <SearchCheck className="size-4" />{" "}
-                {tr("Verificar no PubMed pós-", "Verify in PubMed after ")}
-                {result.end}
-              </Button>
-            )}
+          {saved.report && saved.report.decision !== "reject" && !saved.report.bibliometric && (
+            <Button
+              variant="secondary"
+              disabled={!ready || verify.isPending || generate.isPending}
+              onClick={() => verify.mutate()}
+            >
+              <SearchCheck className="size-4" />{" "}
+              {verify.isPending
+                ? tr("Verificando…", "Checking…")
+                : tr("Verificar literatura pós-corte", "Check post-cutoff literature")}
+            </Button>
+          )}
         </div>
         {(generate.isError || verify.isError) && (
           <p role="alert" className="text-sm text-destructive">
@@ -323,7 +385,21 @@ function AuditedReport({
               tr("Falha do provedor. Tente novamente.", "Provider unavailable. Try again.")}
           </p>
         )}
-        {saved.check && (
+        {saved.report && saved.report.decision !== "reject" && !saved.report.bibliometric && (
+          <label className="mt-3 block text-sm">
+            {tr(
+              "Termos do mecanismo ou sinônimos para a busca, separados por vírgula (opcional)",
+              "Mechanism terms or synonyms for the search, separated by commas (optional)",
+            )}
+            <input
+              value={searchTerms}
+              onChange={(event) => setSearchTerms(event.target.value)}
+              maxLength={640}
+              className="mt-1 w-full rounded border bg-background p-2"
+            />
+          </label>
+        )}
+        {saved.check && !saved.check.later && (
           <p className="text-sm">
             {tr("Veredito na literatura posterior", "Later literature verdict")}:{" "}
             {saved.check.verdict} · {saved.check.n_articles} {tr("artigos", "papers")}
@@ -367,13 +443,11 @@ function PairHeading({
   a,
   c,
   intermediaries,
-  score,
   intent,
 }: {
   a: string;
   c: string;
   intermediaries: string[];
-  score: number;
   intent: ResearchIntent;
 }) {
   const en = useLanguage().language === "en";
@@ -389,12 +463,6 @@ function PairHeading({
           {intermediaries.join(", ")}
         </p>
       )}
-      <Progress value={Math.max(0, Math.min(100, score * 100))} className="mt-4" />
-      <p className="mt-2 text-xs text-muted-foreground">
-        {en
-          ? "Ranking by bridge specificity, support of both arms and thematic distance. The score does not measure therapeutic success; absence of A–C does not establish novelty."
-          : "Ranking por especificidade das pontes, suporte dos dois braços e distância temática. O escore não mede sucesso terapêutico; ausência de A–C no recorte não comprova ineditismo."}
-      </p>
     </>
   );
 }
@@ -418,7 +486,9 @@ export function DecadeDiscoveryPanel({
   const [frontierOffset, setFrontierOffset] = useState(0);
   const [intent, setIntent] = useState<ResearchIntent | "all">("all");
   const [evidenceFilter, setEvidenceFilter] = useState("all");
-  const [statuses, setStatuses] = useState<Record<string, string>>({});
+  const [ratings, setRatings] = useState<Record<string, ReturnType<typeof evidenceRank>>>({});
+  const record = (ids: string[], assessment: EvidenceAssessment) =>
+    setRatings((old) => ({ ...old, [statusKey(ids)]: evidenceRank(assessment) }));
   const [checking, setChecking] = useState(false);
   const vocab = useQuery({
     queryKey: ["mesh-vocabulary"],
@@ -478,12 +548,19 @@ export function DecadeDiscoveryPanel({
     (maxEdges > 2 ? result?.paths.find((p) => p.nodes.length > 3) : undefined) ??
     result?.paths[0];
   const statusKey = (ids: string[]) => start + ":" + ids.join("|");
+  const rank = (ids: string[]) => ratings[statusKey(ids)];
+  const bridges = [...(result?.paths ?? [])].sort(
+    (x, y) => compareEvidence(rank(x.id.split("|")), rank(y.id.split("|"))) || y.score - x.score,
+  );
   const paths =
-    open.data?.paths.filter(
-      (p) =>
-        (intent === "all" || intentsFor(p.ids[0]!, p.ids[2]!).includes(intent)) &&
-        (evidenceFilter === "all" || (statuses[statusKey(p.ids)] ?? "pending") === evidenceFilter),
-    ) ?? [];
+    open.data?.paths
+      .filter(
+        (p) =>
+          (intent === "all" || intentsFor(p.ids[0]!, p.ids[2]!).includes(intent)) &&
+          (evidenceFilter === "all" ||
+            (ratings[statusKey(p.ids)]?.status ?? "pending") === evidenceFilter),
+      )
+      .sort((x, y) => compareEvidence(rank(x.ids), rank(y.ids)) || y.score - x.score) ?? [];
   useEffect(() => {
     if (!c && !search.isPending && paths[0]) {
       const p = paths[0];
@@ -492,28 +569,30 @@ export function DecadeDiscoveryPanel({
   }, [open.data, start, c]);
   const currentCandidate = paths.find((p) => p.ids[0] === a && p.ids[2] === c);
   const { ai, apiKey } = useAgentSession();
-  const verifyRecommendations = async () => {
+  const needsCheck = (p: { ids: string[] }) => !rank(p.ids) || rank(p.ids)?.unavailable;
+  const bridgeItems = bridges.map((p) => ({ ids: p.id.split("|") }));
+  const verifyRecommendations = async (items: { ids: string[] }[] = paths) => {
     if (checking) return;
     setChecking(true);
     const end =
       start === 0 ? archiveCatalog.end : auditedPeriods.find((p) => p.start === start)?.end;
     try {
       if (end === undefined) return;
-      for (const p of paths.slice(0, 5)) {
+      for (const p of items.filter(needsCheck).slice(0, 5)) {
         try {
           const assessment = await checkEvidence({
             data: {
               a: label(p.ids[0]!),
-              c: label(p.ids[2]!),
+              c: label(p.ids.at(-1)!),
               cutoffYear: end,
               plans: [],
-              expanded: false,
+              expanded: p.ids.length > 3,
               decadePlan: { start, revision: decadeManifest.revision, path: p.ids },
             },
           });
-          setStatuses((old) => ({ ...old, [statusKey(p.ids)]: assessment.status }));
+          record(p.ids, assessment);
         } catch {
-          setStatuses((old) => ({ ...old, [statusKey(p.ids)]: "pending" }));
+          continue;
         }
       }
     } finally {
@@ -562,15 +641,15 @@ export function DecadeDiscoveryPanel({
             </SelectItem>
             {auditedPeriods.map((p) => (
               <SelectItem key={p.start} value={String(p.start)}>
-                {p.start}–{p.end}
+                {tr("Até", "Through")} {p.end} · 1800–{p.end}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <p className="mt-3 text-xs text-muted-foreground">
           {tr(
-            "Ordenação por escore estrutural e suporte de coocorrência na rede completa, sem usar artigos posteriores ao corte.",
-            "Ranking by structural score and co-occurrence support in the complete graph, without papers after the cutoff.",
+            "Corte cumulativo desde 1800. Verifique as recomendações para priorizar caminhos com resumos utilizáveis em cada ligação e PMIDs distintos. O percentil é relativo à lista filtrada.",
+            "Cumulative from 1800. Check recommendations to prioritize paths with usable abstracts on each edge and distinct PMIDs. Percentiles refer to the filtered list.",
           )}
         </p>
         <label className="mt-3 block text-xs">
@@ -607,7 +686,7 @@ export function DecadeDiscoveryPanel({
           variant="outline"
           size="sm"
           className="mt-2 w-full"
-          disabled={checking || !paths.length}
+          disabled={checking || !paths.some(needsCheck)}
           onClick={() => void verifyRecommendations()}
         >
           {checking
@@ -644,22 +723,24 @@ export function DecadeDiscoveryPanel({
                   onClick={() => run(p.ids[0]!, p.ids[2]!, p.ids[1]!, 2)}
                 >
                   <div className="flex justify-between font-mono text-[11px] text-muted-foreground">
-                    <span>#{i + 1}</span>
-                    <span className="text-primary">
-                      {tr("prioridade", "priority")}{" "}
-                      {(p.score * 100).toFixed(p.score * 100 < 0.1 ? 3 : 1)}/100
-                    </span>
+                    <span>{placement(i, paths.length, en)}</span>
                   </div>
-                  <p className="mt-1 leading-snug">
-                    {label(p.ids[0]!)} ⇢ {label(p.ids[2]!)}
-                  </p>
+                  <p className="mt-1 leading-snug">{p.ids.map(label).join(" → ")}</p>
                   <p className="mt-1 text-[10px] text-muted-foreground">
-                    {statuses[statusKey(p.ids)] === "ready"
+                    {ratings[statusKey(p.ids)]?.status === "ready"
                       ? tr("Pronta para gerar", "Ready to generate")
-                      : statuses[statusKey(p.ids)] === "expanded"
+                      : ratings[statusKey(p.ids)]?.status === "expanded"
                         ? tr("Exploração ampliada", "Expanded exploration")
-                        : tr("Evidência pendente", "Evidence pending")}{" "}
-                    · {tr("suporte de coocorrência encontrado", "co-occurrence support found")}
+                        : !rank(p.ids)
+                          ? tr("Não verificada", "Unchecked")
+                          : rank(p.ids)?.unavailable
+                            ? tr("Busca incompleta", "Incomplete search")
+                            : tr("Suporte insuficiente", "Insufficient support")}{" "}
+                    · A–B {fmt(p.supports[0]!)} · B–C {fmt(p.supports[1]!)}
+                    {rank(p.ids) &&
+                      " · " +
+                        tr("apoio direto ", "direct support ") +
+                        rank(p.ids)!.support.join(" / ")}
                   </p>
                 </button>
               </li>
@@ -672,7 +753,7 @@ export function DecadeDiscoveryPanel({
           {result && bridge ? (
             <AuditedReport
               key={JSON.stringify([
-                result.start,
+                result.periodKey,
                 result.revision,
                 bridge.id,
                 language,
@@ -680,14 +761,15 @@ export function DecadeDiscoveryPanel({
               ])}
               result={result}
               bridge={bridge}
+              bridgeRank={placement(bridges.indexOf(bridge), bridges.length, en)}
               intent={currentIntent}
               expanding={search.isPending}
               onExpand={() => run(a, c, undefined, result.maxEdges === 2 ? 4 : 2)}
-              onAssessment={(status) =>
-                setStatuses((old) => ({
-                  ...old,
-                  [statusKey(bridge.nodes.map((n) => n.id))]: status,
-                }))
+              onAssessment={(assessment) =>
+                record(
+                  bridge.nodes.map((n) => n.id),
+                  assessment,
+                )
               }
             />
           ) : (
@@ -697,7 +779,6 @@ export function DecadeDiscoveryPanel({
                   a={c ? label(a) : tr("Selecione uma recomendação", "Select a recommendation")}
                   c={c ? label(c) : ""}
                   intermediaries={currentCandidate ? [label(currentCandidate.ids[1]!)] : []}
-                  score={currentCandidate?.score ?? 0}
                   intent={c ? (intentsFor(a, c)[0] ?? "exploratory") : "exploratory"}
                 />
                 <section className="mt-4 space-y-3 rounded-lg border border-border p-4">
@@ -740,7 +821,7 @@ export function DecadeDiscoveryPanel({
                     </Button>
                   </div>
                 </section>
-                <AiSettingsPanel configuration={config.data} />
+                <AiSettingsPanel hypothesis configuration={config.data} />
                 <Button className="mt-4" disabled>
                   <BrainCircuit className="size-4" />
                   {tr("Gerar hipótese", "Generate hypothesis")}
@@ -880,16 +961,32 @@ export function DecadeDiscoveryPanel({
                       value={bridge.id}
                       onChange={(e) => select(e.target.value)}
                     >
-                      {result.paths.map((p) => (
+                      {bridges.map((p, i) => (
                         <option key={p.id} value={p.id}>
+                          {placement(i, bridges.length, en)} ·{" "}
                           {p.nodes.map((n) => n.label).join(" → ")} ·{" "}
                           {p.supports.map(fmt).join(" / ")}
+                          {" · "}
+                          {rank(p.id.split("|"))
+                            ? tr("apoio direto ", "direct support ") +
+                              rank(p.id.split("|"))!.support.join(" / ")
+                            : tr("Não verificado", "Unchecked")}
                         </option>
                       ))}
                     </select>
                   </label>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={checking || search.isPending || !bridgeItems.some(needsCheck)}
+                    onClick={() => void verifyRecommendations(bridgeItems)}
+                  >
+                    {checking
+                      ? tr("Verificando…", "Checking…")
+                      : tr("Verificar até 5 caminhos", "Check up to 5 paths")}
+                  </Button>
                   <Button
                     size="sm"
                     variant="outline"

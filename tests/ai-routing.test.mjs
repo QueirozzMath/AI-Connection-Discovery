@@ -17,7 +17,7 @@ function load(fetcher, env = {}) {
     exports: m.exports,
     module: m,
     require: (id) => (id === "./ai-settings" ? settings : require(id)),
-    process: { env },
+    process: { env: { AI_DISABLE_KILO: "1", ...env } },
     fetch: fetcher,
     URL,
     Response,
@@ -451,4 +451,37 @@ test("preserves validation failure diagnosis even if a later model is rate limit
     return model===roster[0]?chat(model):new Response("",{status:429,headers:{"Retry-After":"120"}});
   });
   await assert.rejects(app.askAiJson("S","dossier",undefined,undefined,undefined,()=>{throw Error("Missing validated citation")}),/rejeitada pela validação científica.*scientific_validation.*quota/);
+});
+
+
+test("Kilo free model is anonymous; shared 429 switches to OVH without calling other Kilo models", async () => {
+  const calls = [];
+  const app = load(async (url, init) => {
+    calls.push(url);
+    if (url.includes("kilo.ai")) {
+      assert.equal(init.headers.Authorization, undefined);
+      assert.equal(JSON.parse(init.body).model, "kilo-auto/free");
+      return new Response("", { status: 429, headers: { "retry-after": "120" } });
+    }
+    assert.match(url, /ovh/);
+    return chat();
+  }, { AI_DISABLE_KILO: "0" });
+  for (let i=0;i<2;i++) assert.equal((await app.askAiJson("S", "public evidence")).provenance.provider, "ovhcloud");
+  assert.equal(calls.filter(x=>x.includes("kilo.ai")).length, 1);
+});
+test("Kilo free inference honors zero-cost model and scientific validator", async () => {
+  const app = load(async (url, init) => {
+    assert.match(url, /ai-gateway.kilo.ai/);
+    const body = JSON.parse(init.body);
+    assert.equal(body.model, "kilo-auto/free");
+    assert.equal(init.headers.Authorization, undefined);
+    assert.equal(body.response_format, undefined);
+    assert.equal(body.stream, false);
+    return chat("prime-intellect/intellect-4:free");
+  }, { AI_DISABLE_KILO: "0" });
+  const r = await app.askAiJson("S", "public evidence", undefined, "do-not-send", {type:"object"}, data => {
+    assert.equal(data.ok,true); return data;
+  });
+  assert.equal(r.provenance.provider, "kilo");
+  await assert.rejects(app.askAiJson("S", "P", {mode:"free", freeModel:"kilo:kilo-auto/paid"}), /Modelo gratuito/);
 });

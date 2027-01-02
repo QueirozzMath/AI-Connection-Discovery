@@ -16,9 +16,13 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
     text: result.pair.join(" → ") + " · " + result.cutoff_year + " · " + result.model,
   });
   blocks.push({
-    text: en
-      ? "Exploratory assessment. Agent confidence and novelty estimates require independent review."
-      : "Parecer exploratório. Confiança e novidade estimadas pelo agente exigem revisão independente.",
+    text: result.bibliometric
+      ? en
+        ? "Bibliometric prediction based on abstracts. No AI assessment."
+        : "Previsão bibliométrica baseada em resumos. Sem parecer de IA."
+      : en
+        ? "Exploratory assessment. Agent confidence and novelty estimates require independent review."
+        : "Parecer exploratório. Confiança e novidade estimadas pelo agente exigem revisão independente.",
   });
   for (const [pt, english, key] of [
     ["Hipótese central", "Central hypothesis", "hypothesis"],
@@ -71,7 +75,29 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
         sourceSuffix(a.pmid, result.evidence_sources),
       url: `https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`,
     });
-  if (check) {
+  if (check?.later) {
+    const later = check.later;
+    add(
+      en ? "Post-cutoff search" : "Busca pós-corte",
+      `${later.cutoff} → ${later.through} · ${later.status} · ${check.n_articles} PubMed`,
+    );
+    const labels = {
+      precedent: en ? "Precedent" : "Precedência",
+      support: en ? "Support" : "Apoio",
+      contradiction: en ? "Contradiction" : "Contradição",
+    };
+    for (const finding of later.findings)
+      blocks.push({
+        title: labels[finding.kind] + " · PMID " + finding.pmid,
+        text: finding.excerpt + "\n" + finding.explanation,
+        url: "https://pubmed.ncbi.nlm.nih.gov/" + finding.pmid,
+      });
+    add(en ? "Unanswered questions" : "Questões em aberto", later.unanswered.join("\n"));
+    add(
+      en ? "PubMed queries" : "Consultas PubMed",
+      later.queries.map((q) => q.query + " · " + (q.retrieved ?? "—")).join("\n"),
+    );
+  } else if (check) {
     add(
       en ? "Later literature assessment" : "Veredito na literatura posterior",
       check.verdict + "\n" + check.rationale,

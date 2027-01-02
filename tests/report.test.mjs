@@ -44,6 +44,7 @@ const { EvidenceSourceNote } = component("../src/components/EvidenceSourceNote.t
 });
 const { HypothesisReport } = component("../src/components/HypothesisReport.tsx", {
   "./NeuricoPanel": { NeuricoPanel },
+  "./LaterLiterature": component("../src/components/LaterLiterature.tsx"),
   "./EvidenceSourceNote": { EvidenceSourceNote },
   "@/lib/report-pdf": { downloadReportPdf: () => {} },
   "./CitationText": { CitationText },
@@ -145,3 +146,18 @@ if (process.argv.includes("--preview"))
     new URL("../public/__report_qa.html", import.meta.url),
     `<!doctype html><html lang="pt-BR" class="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script type="module">import '/src/styles.css';</script><body><main style="max-width:850px;margin:32px auto;padding:16px">${html}</main></body></html>`,
   );
+
+test("bibliometric fallback identifies the failed AI stage and omits agent scores", () => {
+  const result = {
+    ...fixture,
+    bibliometric: "fallback",
+    model: "Regras bibliométricas · sem IA",
+    confidence: undefined,
+    novelty: undefined,
+    failedAttempts: [{provider:"ovhcloud", model:"test", outcome:"quota", elapsedMs:300}],
+  };
+  const page = renderToStaticMarkup(React.createElement(HypothesisReport, { result }));
+  assert.match(page, /Os modelos gratuitos não concluíram/);
+  assert.match(page, /Regras bibliométricas/);
+  assert.doesNotMatch(page, /Confiança estimada|Novidade estimada|NaN/);
+});
