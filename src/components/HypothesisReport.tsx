@@ -1,3 +1,4 @@
+import { LaterLiterature } from "./LaterLiterature";
 import { EvidenceSourceNote } from "./EvidenceSourceNote";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -318,6 +319,7 @@ export function HypothesisReport({
           ))}
         </section>
       )}
+      {check?.later && <LaterLiterature check={check} />}
       <NeuricoPanel result={result} onUpdate={onUpdate} />
     </article>
   );

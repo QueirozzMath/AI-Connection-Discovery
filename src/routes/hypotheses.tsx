@@ -472,6 +472,7 @@ function HypothesesPage() {
           hypothesis: result.hypothesis,
           mechanism: result.mechanism,
           prediction: result.testable_prediction,
+          searchTerms: pair.intermediaries.slice(0, 4),
         },
       });
       setChecks((c) => ({ ...c, [outputKey]: res }));
@@ -972,7 +973,7 @@ function HypothesesPage() {
 
           <Localized
             value={
-              check && (
+              check && !check.later && (
                 <section id="literature-verdict" className="panel p-5">
                   <h3 className="flex items-center gap-2 font-display text-base font-semibold">
                     <SearchCheck className="size-4 text-primary" />

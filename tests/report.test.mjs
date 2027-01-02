@@ -44,6 +44,7 @@ const { EvidenceSourceNote } = component("../src/components/EvidenceSourceNote.t
 });
 const { HypothesisReport } = component("../src/components/HypothesisReport.tsx", {
   "./NeuricoPanel": { NeuricoPanel },
+  "./LaterLiterature": component("../src/components/LaterLiterature.tsx"),
   "./EvidenceSourceNote": { EvidenceSourceNote },
   "@/lib/report-pdf": { downloadReportPdf: () => {} },
   "./CitationText": { CitationText },

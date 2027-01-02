@@ -190,6 +190,7 @@ function AuditedReport({
       }),
     onSuccess: (report) => save({ report }),
   });
+  const [searchTerms, setSearchTerms] = useState("");
   const verify = useMutation({
     mutationFn: () =>
       verifyHypothesis({
@@ -203,6 +204,10 @@ function AuditedReport({
           hypothesis: saved.report!.hypothesis,
           mechanism: saved.report!.mechanism,
           prediction: saved.report!.testable_prediction,
+          searchTerms: [...new Set([
+            ...searchTerms.split(",").map(term => term.trim()).filter(Boolean),
+            ...bridge.nodes.slice(1, -1).map(node => node.label),
+          ])].slice(0, 4).map(term => term.slice(0, 160)),
         },
       }),
     onSuccess: (check) => save({ ...saved, check }),
@@ -305,15 +310,14 @@ function AuditedReport({
           </Button>
           {saved.report &&
             saved.report.decision !== "reject" && !saved.report.bibliometric &&
-            result.end < new Date().getFullYear() && (
+            (
               <Button
                 variant="secondary"
                 disabled={!ready || verify.isPending || generate.isPending}
                 onClick={() => verify.mutate()}
               >
                 <SearchCheck className="size-4" />{" "}
-                {tr("Verificar no PubMed pós-", "Verify in PubMed after ")}
-                {result.end}
+                {verify.isPending ? tr("Verificando…", "Checking…") : tr("Verificar literatura pós-corte", "Check post-cutoff literature")}
               </Button>
             )}
         </div>
@@ -323,7 +327,14 @@ function AuditedReport({
               tr("Falha do provedor. Tente novamente.", "Provider unavailable. Try again.")}
           </p>
         )}
-        {saved.check && (
+        {saved.report && saved.report.decision !== "reject" && !saved.report.bibliometric && (
+          <label className="mt-3 block text-sm">
+            {tr("Termos do mecanismo ou sinônimos para a busca, separados por vírgula (opcional)", "Mechanism terms or synonyms for the search, separated by commas (optional)")}
+            <input value={searchTerms} onChange={event => setSearchTerms(event.target.value)}
+              maxLength={640} className="mt-1 w-full rounded border bg-background p-2" />
+          </label>
+        )}
+        {saved.check && !saved.check.later && (
           <p className="text-sm">
             {tr("Veredito na literatura posterior", "Later literature verdict")}:{" "}
             {saved.check.verdict} · {saved.check.n_articles} {tr("artigos", "papers")}

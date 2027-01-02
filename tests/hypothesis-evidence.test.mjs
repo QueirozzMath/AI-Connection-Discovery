@@ -119,7 +119,7 @@ function load(status = "ready", response = output, verificationArticles = [], pm
             if (response instanceof Error) throw response;
             lastSystem = system;
             lastPrompt = prompt;
-            if (!system.includes("avaliador científico")) assert.match(system, /INTERNAL/);
+            if (!system.includes("avaliador científico") && !system.startsWith("Assess only")) assert.match(system, /INTERNAL/);
             assert.match(prompt, /123456/);
             return {
               data: system.includes("FIRST AGENT:") ? { text: "Proposta preliminar: PMID 123456, hipótese condicional." } : response,
@@ -128,6 +128,7 @@ function load(status = "ready", response = output, verificationArticles = [], pm
           },
         };
       if (id === "./evidence-quality.ts") return require("../src/lib/evidence-quality.ts");
+      if (id === "./later-literature.server") return { laterLiterature: async () => ({ articles: verificationArticles, status: "searched", through: "2026-12-31", queries: [] }) };
       if (id === "./pubmed.server")
         return { coOccurrenceArticles: async () => verificationArticles };
       if (id === "./discovery-manifesto.server")
@@ -395,4 +396,19 @@ test("quote identifiers expand only under the matching PMID and arm", async () =
   await assert.rejects(app.fn(input), /readings.0.excerpt/);
   readings[0].excerpt = "QUOTE_123456_4";
   await assert.rejects(app.fn(input), /readings.0.excerpt/);
+});
+
+test("post-cutoff findings require literal excerpts from the cited PMID", async () => {
+  const finding = {kind:"precedent", pmid:"123456", excerpt:"Evidence Evidence", explanation:"The same idea is discussed."};
+  const input = {...verificationInput, searchTerms:["Beta"]};
+  const response = {findings:[finding], unanswered:["Does the effect generalize?"]};
+  const result = await load("ready", response, laterArticles).verify(input);
+  assert.equal(result.later.findings[0].pmid, "123456");
+  assert.equal(result.later.unanswered[0], "Does the effect generalize?");
+  for (const bad of [{ ...finding, pmid:"123999" }, { ...finding, excerpt:"Invented quotation" }]) {
+    const rejected = await load("ready", {...response, findings:[bad]}, laterArticles).verify(input);
+    assert.equal(rejected.later.status, "review_unavailable");
+    assert.equal(rejected.later.findings.length, 0);
+    assert.equal(rejected.articles.length, 2);
+  }
 });
