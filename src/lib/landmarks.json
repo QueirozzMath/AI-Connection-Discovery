@@ -1,0 +1,764 @@
+{
+  "cases": [
+    {
+      "pmid": "1677062",
+      "year": 1991,
+      "cut": 1990,
+      "a": "Folic Acid",
+      "c": "Neural Tube Defects",
+      "positive": true,
+      "claim": "Folic acid supplementation reduces recurrence of neural tube defects in high-risk pregnancies.",
+      "quote": "27 of these had a known neural tube defect, 6 in the folic acid groups and 21 in the two other groups, a 72% protective effect (relative risk 0.28, 95% confidence interval 0.12-0.71).",
+      "direct": 0,
+      "rank": null,
+      "result": "uncertain"
+    },
+    {
+      "pmid": "11832527",
+      "year": 2002,
+      "cut": 2001,
+      "a": "Metformin",
+      "c": "Diabetes Mellitus, Type 2",
+      "positive": true,
+      "claim": "Metformin reduces the incidence of diabetes in people at high risk.",
+      "quote": "Lifestyle changes and treatment with metformin both reduced the incidence of diabetes in persons at high risk. The lifestyle intervention was more effective than metformin.",
+      "direct": 0,
+      "rank": null,
+      "result": "uncertain"
+    },
+    {
+      "pmid": "26551272",
+      "year": 2015,
+      "cut": 2014,
+      "a": "Blood Pressure",
+      "c": "Cardiovascular Diseases",
+      "positive": true,
+      "claim": "An intensive systolic blood pressure target reduces major cardiovascular events in high-risk patients without diabetes.",
+      "quote": "Among patients at high risk for cardiovascular events but without diabetes, targeting a systolic blood pressure of less than 120 mm Hg, as compared with less than 140 mm Hg, resulted in lower rates of fatal and nonfatal major cardiovascular events and death from any cause, although significantly higher rates of some adverse events were observed in the intensive-treatment group.",
+      "direct": 1,
+      "rank": null,
+      "result": "opposite"
+    },
+    {
+      "pmid": "7968073",
+      "year": 1994,
+      "cut": 1993,
+      "a": "Simvastatin",
+      "c": "Coronary Disease",
+      "positive": true,
+      "claim": "Simvastatin improves survival in patients with coronary heart disease.",
+      "quote": "This study shows that long-term treatment with simvastatin is safe and improves survival in CHD patients.",
+      "direct": 0,
+      "rank": null,
+      "result": "support"
+    },
+    {
+      "pmid": "30221597",
+      "year": 2018,
+      "cut": 2017,
+      "a": "Aspirin",
+      "c": "Cardiovascular Diseases",
+      "positive": false,
+      "claim": "Low-dose aspirin significantly reduces cardiovascular disease in healthy older adults.",
+      "quote": "The use of low-dose aspirin as a primary prevention strategy in older adults resulted in a significantly higher risk of major hemorrhage and did not result in a significantly lower risk of cardiovascular disease than placebo.",
+      "direct": 1,
+      "rank": null,
+      "result": "opposite"
+    },
+    {
+      "pmid": "30415629",
+      "year": 2018,
+      "cut": 2017,
+      "a": "Vitamin D",
+      "c": "Neoplasms",
+      "positive": false,
+      "claim": "Vitamin D supplementation reduces the incidence of invasive cancer compared with placebo.",
+      "quote": "Supplementation with vitamin D did not result in a lower incidence of invasive cancer or cardiovascular events than placebo.",
+      "direct": 0,
+      "rank": null,
+      "result": "uncertain"
+    },
+    {
+      "pmid": "30415637",
+      "year": 2018,
+      "cut": 2017,
+      "a": "Fatty Acids, Omega-3",
+      "c": "Cardiovascular Diseases",
+      "positive": false,
+      "claim": "Marine omega-3 supplementation reduces major cardiovascular events compared with placebo.",
+      "quote": "Supplementation with n-3 fatty acids did not result in a lower incidence of major cardiovascular events or cancer than placebo.",
+      "direct": null,
+      "rank": null,
+      "result": "uncertain"
+    },
+    {
+      "pmid": "15769967",
+      "year": 2005,
+      "cut": 2004,
+      "a": "Vitamin E",
+      "c": "Neoplasms",
+      "positive": false,
+      "claim": "Long-term vitamin E supplementation prevents cancer in patients with vascular disease or diabetes.",
+      "quote": "In patients with vascular disease or diabetes mellitus, long-term vitamin E supplementation does not prevent cancer or major cardiovascular events and may increase the risk for heart failure.",
+      "direct": 0,
+      "rank": null,
+      "result": "opposite"
+    }
+  ],
+  "links": [
+    {
+      "cut": 2010,
+      "names": [
+        "Plastics",
+        "Syringes",
+        "Drug Packaging"
+      ],
+      "pmids": [
+        "23866386"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 2010,
+      "names": [
+        "Genetic Linkage",
+        "Chromosome Mapping",
+        "Genome"
+      ],
+      "pmids": [
+        "25723730"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2010,
+      "names": [
+        "Cardiac Surgical Procedures",
+        "Heart Neoplasms",
+        "Vimentin"
+      ],
+      "pmids": [
+        "24532624"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2015,
+      "names": [
+        "Models, Molecular",
+        "Models, Chemical",
+        "Ligands"
+      ],
+      "pmids": [
+        "28031577"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 2015,
+      "names": [
+        "Models, Molecular",
+        "Molecular Structure",
+        "Biological Products"
+      ],
+      "pmids": [
+        "30514428"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Crowns",
+        "Dental Bonding",
+        "Dentin"
+      ],
+      "pmids": [
+        "33882135"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Bees",
+        "Pollen",
+        "Allergens"
+      ],
+      "pmids": [
+        "35482878"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Microtubules",
+        "Tubulin",
+        "Actins"
+      ],
+      "pmids": [
+        "34033777",
+        "40403063"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Wings, Animal",
+        "Flight, Animal",
+        "Birds"
+      ],
+      "pmids": [
+        "33872138",
+        "39261414"
+      ],
+      "eligible": 2,
+      "results": []
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Viruses",
+        "Bacteria",
+        "Archaea"
+      ],
+      "pmids": [
+        "40536972"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Retina",
+        "Retinal Diseases",
+        "Fluorescein Angiography"
+      ],
+      "pmids": [
+        "40736804"
+      ],
+      "eligible": 1,
+      "results": [
+        {
+          "pmid": "40736804",
+          "result": "support",
+          "excerpt": "Fluorescein angiography (FA) or Intravenous Fluorescein Angiography (IVFA) is an imaging modality used to study the circulation of the retina and choroid."
+        }
+      ]
+    },
+    {
+      "cut": 2020,
+      "names": [
+        "Testicular Neoplasms",
+        "Chorionic Gonadotropin",
+        "Pregnancy"
+      ],
+      "pmids": [
+        "34224412"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Color",
+        "Esthetics, Dental",
+        "Incisor"
+      ],
+      "pmids": [
+        "1884032"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Acrylic Resins",
+        "Dental Impression Technique",
+        "Models, Dental"
+      ],
+      "pmids": [
+        "1455353"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Diagnosis, Computer-Assisted",
+        "Artificial Intelligence",
+        "Brain"
+      ],
+      "pmids": [
+        "7889749"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Tumor Cells, Cultured",
+        "Neuroblastoma",
+        "Bone Marrow"
+      ],
+      "pmids": [
+        "1438446"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Intubation",
+        "Masks",
+        "Anesthesia, Inhalation"
+      ],
+      "pmids": [
+        "1767925",
+        "1862910"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Esthetics, Dental",
+        "Inlays",
+        "Dental Amalgam"
+      ],
+      "pmids": [
+        "1962172",
+        "8240849"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Photography",
+        "Copying Processes",
+        "X-Ray Film"
+      ],
+      "pmids": [
+        "1382384"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Acrylic Resins",
+        "Dental Equipment",
+        "Technology, Dental"
+      ],
+      "pmids": [
+        "1820804",
+        "1820961"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Horseradish Peroxidase",
+        "Synaptic Transmission",
+        "Neurotransmitter Agents"
+      ],
+      "pmids": [
+        "1376100"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Intubation",
+        "Masks",
+        "Resuscitation"
+      ],
+      "pmids": [
+        "7702161"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Horseradish Peroxidase",
+        "Synaptic Transmission",
+        "Hippocampus"
+      ],
+      "pmids": [
+        "8012015"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Color",
+        "Dental Veneers",
+        "Tooth Discoloration"
+      ],
+      "pmids": [
+        "1859586"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Prognosis",
+        "Receptors, Progesterone",
+        "Epithelium"
+      ],
+      "pmids": [
+        "8206065"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Radiotherapy",
+        "Radiotherapy Dosage",
+        "Brachytherapy"
+      ],
+      "pmids": [
+        "7668862"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Abdominal Neoplasms",
+        "Rhabdomyosarcoma",
+        "Desmin"
+      ],
+      "pmids": [
+        "7725603"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Intermediate Filaments",
+        "Neoplasms, Muscle Tissue",
+        "Schwann Cells"
+      ],
+      "pmids": [
+        "8481791"
+      ],
+      "eligible": 1,
+      "results": [
+        {
+          "pmid": "8481791",
+          "result": "support",
+          "excerpt": "Neurofilament distributions were mathematically characterized in four chicken somatic motor axons at each of four histologically distinct regions: compact myelinated regions, compact myelinated regions associated with Schwann cell nuclei, Schmidt-Lanterman clefts, and nodes of Ranvier."
+        }
+      ]
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Esthetics, Dental",
+        "Dental Veneers",
+        "Tooth Discoloration"
+      ],
+      "pmids": [
+        "1859586"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Soft Tissue Neoplasms",
+        "Rhabdomyosarcoma",
+        "Desmin"
+      ],
+      "pmids": [
+        "1621338",
+        "7684355",
+        "7520048"
+      ],
+      "eligible": 2,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Mitochondria",
+        "Endoplasmic Reticulum",
+        "Cytoplasmic Granules"
+      ],
+      "pmids": [
+        "8256294"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Esthetics, Dental",
+        "Inlays",
+        "Dental Restoration, Permanent"
+      ],
+      "pmids": [
+        "1742660",
+        "1884835",
+        "1962172",
+        "8240849"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Soft Tissue Neoplasms",
+        "Sarcoma, Ewing",
+        "Bone Neoplasms"
+      ],
+      "pmids": [
+        "1787346",
+        "8413095"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 1990,
+      "names": [
+        "Prognosis",
+        "Lymphatic Metastasis",
+        "Keratins"
+      ],
+      "pmids": [
+        "7690684",
+        "7510385"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1995,
+      "names": [
+        "Body Temperature Regulation",
+        "Body Temperature",
+        "Thermometers"
+      ],
+      "pmids": [
+        "8696025"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 1995,
+      "names": [
+        "Body Temperature Regulation",
+        "Sleep",
+        "Wakefulness"
+      ],
+      "pmids": [
+        "11025334"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 1995,
+      "names": [
+        "Surveys and Questionnaires",
+        "Cadaver",
+        "Kidney Transplantation"
+      ],
+      "pmids": [
+        "9745865"
+      ],
+      "eligible": 1,
+      "results": [
+        {
+          "pmid": "9745865",
+          "result": "support",
+          "excerpt": "A postal questionnaire on sporting activity following renal transplantation revealed that most units encouraged participation in the majority of sports, but counselled against contact sports such as rugby football, boxing, and Asian martial arts."
+        }
+      ]
+    },
+    {
+      "cut": 1995,
+      "names": [
+        "Complement C3",
+        "Immunoglobulin M",
+        "Antibodies, Heterophile"
+      ],
+      "pmids": [
+        "8623325"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1995,
+      "names": [
+        "Electrophoresis, Polyacrylamide Gel",
+        "Macromolecular Substances",
+        "Protein Conformation"
+      ],
+      "pmids": [
+        "10812606"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 1995,
+      "names": [
+        "Acute Disease",
+        "Appendicitis",
+        "Laparoscopy"
+      ],
+      "pmids": [
+        "10615200"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2000,
+      "names": [
+        "Schizosaccharomyces",
+        "Spindle Apparatus",
+        "Mitosis"
+      ],
+      "pmids": [
+        "11702774"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2000,
+      "names": [
+        "Lectins",
+        "Glycoconjugates",
+        "Ovum"
+      ],
+      "pmids": [
+        "12856416"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 2005,
+      "names": [
+        "Nuclear Proteins",
+        "Histones",
+        "Nucleosomes"
+      ],
+      "pmids": [
+        "16470339"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2005,
+      "names": [
+        "Euthanasia",
+        "Terminal Care",
+        "Adaptation, Psychological"
+      ],
+      "pmids": [
+        "20099529"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2005,
+      "names": [
+        "Physician's Role",
+        "Euthanasia, Active",
+        "Data Collection"
+      ],
+      "pmids": [
+        "18605263"
+      ],
+      "eligible": 1,
+      "results": []
+    },
+    {
+      "cut": 2005,
+      "names": [
+        "Melanoma",
+        "Nose Neoplasms",
+        "Endoscopy"
+      ],
+      "pmids": [
+        "20486749"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 2005,
+      "names": [
+        "Magnetic Resonance Imaging",
+        "Lumbar Vertebrae",
+        "Nerve Fibers"
+      ],
+      "pmids": [
+        "16421109"
+      ],
+      "eligible": 0,
+      "results": []
+    },
+    {
+      "cut": 2005,
+      "names": [
+        "Dog Diseases",
+        "Breeding",
+        "Animals, Domestic"
+      ],
+      "pmids": [
+        "18052794"
+      ],
+      "eligible": 0,
+      "results": []
+    }
+  ]
+}

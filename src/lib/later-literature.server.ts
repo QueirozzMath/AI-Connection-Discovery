@@ -47,6 +47,7 @@ export async function laterLiterature(input: {
         ids.has(a.pmid) &&
         a.year !== null &&
         a.year > input.cutoffYear &&
+        (a.onlineYear ?? a.year) > input.cutoffYear &&
         a.year <= year &&
         usableEvidence(a),
     );

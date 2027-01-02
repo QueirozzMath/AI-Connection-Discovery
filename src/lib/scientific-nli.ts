@@ -59,3 +59,11 @@ export async function inferEdges(
   }
   return copy;
 }
+
+export async function checkClaim(premise: string, claim: string) {
+  const predict = await (session ??= loadNli().catch((error) => {
+    session = undefined;
+    throw error;
+  }));
+  return predict(premise, claim);
+}

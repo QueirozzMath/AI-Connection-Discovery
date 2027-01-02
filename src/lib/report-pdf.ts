@@ -82,6 +82,8 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
       `${later.cutoff} → ${later.through} · ${later.status} · ${check.n_articles} PubMed`,
     );
     const labels = {
+      null: en ? "Null finding" : "Resultado nulo",
+      indirect: en ? "Indirect evidence" : "Evidência indireta",
       precedent: en ? "Precedent" : "Precedência",
       support: en ? "Support" : "Apoio",
       contradiction: en ? "Contradiction" : "Contradição",
@@ -89,7 +91,14 @@ export function reportPdfBlocks(result: HypothesisResult, check?: VerificationRe
     for (const finding of later.findings)
       blocks.push({
         title: labels[finding.kind] + " · PMID " + finding.pmid,
-        text: finding.excerpt + "\n" + finding.explanation,
+        text: [
+          finding.assertion,
+          finding.excerpt,
+          finding.explanation,
+          finding.crossCheck && "NLI · " + finding.crossCheck,
+        ]
+          .filter(Boolean)
+          .join("\n"),
         url: "https://pubmed.ncbi.nlm.nih.gov/" + finding.pmid,
       });
     add(en ? "Unanswered questions" : "Questões em aberto", later.unanswered.join("\n"));

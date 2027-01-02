@@ -1,3 +1,5 @@
+import { HistoryAudit } from "./HistoryAudit";
+import { reading } from "../lib/claim-audit";
 import { RetroResults } from "./RetroResults";
 let aliasLookup: ReturnType<typeof meshIndex> | undefined;
 async function screenNli(data: EvidenceAssessment, enabled: boolean) {
@@ -215,8 +217,8 @@ function AuditedReport({
   });
   const [searchTerms, setSearchTerms] = useState("");
   const verify = useMutation({
-    mutationFn: () =>
-      verifyHypothesis({
+    mutationFn: async () => {
+      const check = await verifyHypothesis({
         data: {
           a: input.a,
           c: input.c,
@@ -239,7 +241,26 @@ function AuditedReport({
             .slice(0, 4)
             .map((term) => term.slice(0, 160)),
         },
-      }),
+      });
+      if (nli && check.later) {
+        for (const f of check.later.findings) {
+          if (!f.claim || (f.kind !== "support" && f.kind !== "contradiction")) continue;
+          try {
+            const { checkClaim } = await import("../lib/scientific-nli");
+            const result = reading(await checkClaim(f.excerpt, f.claim));
+            f.crossCheck =
+              result === "uncertain"
+                ? "uncertain"
+                : (result === "support") === (f.kind === "support")
+                  ? "agrees"
+                  : "disputed";
+          } catch {
+            f.crossCheck = "unavailable";
+          }
+        }
+      }
+      return check;
+    },
     onSuccess: (check) => save({ ...saved, check }),
   });
   const assessment: EvidenceAssessment | undefined = evidence.data;
@@ -733,6 +754,7 @@ export function DecadeDiscoveryPanel({
             "General DeBERTa · ~120 MB initial download. Up to three passages with MeSH synonyms, defined abbreviations and linked adjacent sentences. 90% threshold and uncertainty filters. Recheck batches after switching.",
           )}
         </p>
+        <HistoryAudit en={en} />
         <RetroResults en={en} />
         <label className="mt-3 block text-xs">
           {tr("Objetivo da pesquisa", "Research objective")}

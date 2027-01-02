@@ -412,3 +412,15 @@ test("post-cutoff findings require literal excerpts from the cited PMID", async 
     assert.equal(rejected.articles.length, 2);
   }
 });
+
+test("post-cutoff requires both a source quote and an exact claim from the right target",async()=>{
+ const finding={kind:"support",pmid:"123456",target:"prediction",direct:true,original:true,claim:"Test prediction",assertion:"Test prediction",excerpt:"Evidence Evidence",explanation:"Direct result."};
+ const review=(change={},articles=laterArticles)=>load("ready",{findings:[{...finding,...change}],unanswered:[]},articles).verify({...verificationInput,searchTerms:["Beta"]});
+ assert.equal((await review()).supporting_pmids[0],"123456");
+ for(const change of [{target:"mechanism"},{original:false},{direct:false},{assertion:"Another prediction"}]){
+ const r=await review(change);
+ assert.equal(r.later.findings[0].kind,"indirect");assert.equal(r.supporting_pmids.length,0);
+ }
+ assert.equal((await review({},laterArticles.map(p=>({...p,publication_types:["Review"]})))).supporting_pmids.length,0);
+ assert.equal((await review({kind:"null"})).contradicting_pmids.length,0);
+});

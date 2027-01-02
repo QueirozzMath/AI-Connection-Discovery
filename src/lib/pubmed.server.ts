@@ -12,7 +12,8 @@ async function reserveNcbi(signal?: AbortSignal, retryAfter = 0) {
   signal?.throwIfAborted();
   const now = Date.now();
   const at = Math.max(now + retryAfter, nextRequestAt);
-  if (at - now > 12000) throw new Error("PubMed está ocupado. Tente novamente em alguns instantes.");
+  if (at - now > 12000)
+    throw new Error("PubMed está ocupado. Tente novamente em alguns instantes.");
   nextRequestAt = at + 350;
   if (at > now) await new Promise<void>((resolve) => setTimeout(resolve, at - now));
   signal?.throwIfAborted();
@@ -24,8 +25,12 @@ async function ncbiFetch(url: string, signal?: AbortSignal) {
   const response = await fetch(url, { signal: requestSignal() });
   if (response.status === 429 || response.status >= 500) {
     const header = response.headers.get("retry-after");
-    const wait = header && /^\d+$/.test(header) ? Number(header) * 1000 :
-      header ? Date.parse(header) - Date.now() : 1100;
+    const wait =
+      header && /^\d+$/.test(header)
+        ? Number(header) * 1000
+        : header
+          ? Date.parse(header) - Date.now()
+          : 1100;
     await response.body?.cancel();
     await reserveNcbi(signal, Math.max(1100, Number.isFinite(wait) ? wait : 1100));
     return fetch(url, { signal: requestSignal() });
@@ -35,6 +40,7 @@ async function ncbiFetch(url: string, signal?: AbortSignal) {
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 
 export interface PubmedArticle {
+  onlineYear?: number;
   pmid: string;
   year: number | null;
   title: string;
@@ -138,8 +144,12 @@ export async function efetch(pmids: string[]): Promise<PubmedArticle[]> {
     const yearRaw =
       tagText(pubDate, "Year") ||
       tagText(pubDate, "MedlineDate").match(/\b(?:18|19|20)\d{2}\b/)?.[0];
+    const online = c.match(
+      /<ArticleDate[^>]*DateType="Electronic"[^>]*>\s*<Year>(\d{4})<\/Year>/,
+    )?.[1];
     return {
       pmid: tagText(c, "PMID"),
+      ...(online ? { onlineYear: Number(online) } : {}),
       year: yearRaw ? Number(yearRaw) : null,
       title: tagText(c, "ArticleTitle"),
       abstract: (() => {

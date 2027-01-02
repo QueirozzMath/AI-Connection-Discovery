@@ -8,7 +8,7 @@ idx={c[1]:i for i,c in enumerate(data['concepts'])}
 cases=[]
 needed=set()
 seen=set()
-for y in [2010,2015,2020]:
+for y in ([2010,2015,2020,1990,1995,2000,2005] if "--expanded" in sys.argv else [2010,2015,2020]):
     paths=[]
     for p in json.load(open(f'public/data/discovery/{y}.json'))['items']:
         names=[p['a'],p['intermediaries'][0],p['c']]
@@ -26,7 +26,7 @@ for y in [2010,2015,2020]:
         if min(map(len,arms))<2:continue
         seen.add(ac)
         needed.update(sum(arms,[]))
-        cases.append(dict(y=y,names=names,ids=arms,hit=bool(edges[ac])))
+        cases.append(dict(y=y,names=names,ids=arms,hit=bool(edges[ac]),later=edges[ac]))
     print(y,len(cases),len(needed),flush=True)
 json.dump(cases,open(folder/'paths.json','w'))
 ids=sorted(needed)

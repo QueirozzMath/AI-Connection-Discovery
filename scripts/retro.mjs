@@ -70,7 +70,7 @@ for (const c of read("paths.json")) {
   });
 }
 const report = [];
-for (const y of [2010, 2015, 2020]) {
+for (const y of [...new Set(results.map((r) => r.y))].sort()) {
   const pool = results.filter((r) => r.y === y),
     hits = pool.filter((r) => r.hit).length;
   const metrics = {};

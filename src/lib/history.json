@@ -1,0 +1,275 @@
+[
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 1990,
+    "size": 172,
+    "hits": 22,
+    "nli": 19,
+    "metrics": {
+      "original": {
+        "ap": 0.12154,
+        "top50": 3
+      },
+      "current": {
+        "ap": 0.12154,
+        "top50": 3
+      },
+      "flat": {
+        "ap": 0.12154,
+        "top50": 3
+      },
+      "mean": {
+        "ap": 0.12154,
+        "top50": 3
+      },
+      "minimum": {
+        "ap": 0.12154,
+        "top50": 3
+      },
+      "hybrid": {
+        "ap": 0.11379,
+        "top50": 4
+      }
+    }
+  },
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 1995,
+    "size": 291,
+    "hits": 6,
+    "nli": 41,
+    "metrics": {
+      "original": {
+        "ap": 0.01569,
+        "top50": 0
+      },
+      "current": {
+        "ap": 0.01569,
+        "top50": 0
+      },
+      "flat": {
+        "ap": 0.01569,
+        "top50": 0
+      },
+      "mean": {
+        "ap": 0.01569,
+        "top50": 0
+      },
+      "minimum": {
+        "ap": 0.01569,
+        "top50": 0
+      },
+      "hybrid": {
+        "ap": 0.01521,
+        "top50": 0
+      }
+    }
+  },
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 2000,
+    "size": 274,
+    "hits": 2,
+    "nli": 29,
+    "metrics": {
+      "original": {
+        "ap": 0.04156,
+        "top50": 1
+      },
+      "current": {
+        "ap": 0.04156,
+        "top50": 1
+      },
+      "flat": {
+        "ap": 0.04156,
+        "top50": 1
+      },
+      "mean": {
+        "ap": 0.04156,
+        "top50": 1
+      },
+      "minimum": {
+        "ap": 0.04156,
+        "top50": 1
+      },
+      "hybrid": {
+        "ap": 0.53125,
+        "top50": 2
+      }
+    }
+  },
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 2005,
+    "size": 246,
+    "hits": 6,
+    "nli": 26,
+    "metrics": {
+      "original": {
+        "ap": 0.02315,
+        "top50": 0
+      },
+      "current": {
+        "ap": 0.02315,
+        "top50": 0
+      },
+      "flat": {
+        "ap": 0.02315,
+        "top50": 0
+      },
+      "mean": {
+        "ap": 0.02315,
+        "top50": 0
+      },
+      "minimum": {
+        "ap": 0.02315,
+        "top50": 0
+      },
+      "hybrid": {
+        "ap": 0.02143,
+        "top50": 0
+      }
+    }
+  },
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 2010,
+    "size": 300,
+    "hits": 3,
+    "nli": 43,
+    "metrics": {
+      "original": {
+        "ap": 0.01263,
+        "top50": 0
+      },
+      "current": {
+        "ap": 0.01263,
+        "top50": 0
+      },
+      "flat": {
+        "ap": 0.01263,
+        "top50": 0
+      },
+      "mean": {
+        "ap": 0.01263,
+        "top50": 0
+      },
+      "minimum": {
+        "ap": 0.01263,
+        "top50": 0
+      },
+      "hybrid": {
+        "ap": 0.01007,
+        "top50": 0
+      }
+    }
+  },
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 2015,
+    "size": 278,
+    "hits": 2,
+    "nli": 33,
+    "metrics": {
+      "original": {
+        "ap": 0.01794,
+        "top50": 1
+      },
+      "current": {
+        "ap": 0.01794,
+        "top50": 1
+      },
+      "flat": {
+        "ap": 0.01794,
+        "top50": 1
+      },
+      "mean": {
+        "ap": 0.01794,
+        "top50": 1
+      },
+      "minimum": {
+        "ap": 0.01794,
+        "top50": 1
+      },
+      "hybrid": {
+        "ap": 0.01342,
+        "top50": 0
+      }
+    }
+  },
+  {
+    "stats": {
+      "abstracts": 2047,
+      "papers": 6361,
+      "texts": 2062,
+      "oa": 40,
+      "extra": 1
+    },
+    "y": 2020,
+    "size": 284,
+    "hits": 7,
+    "nli": 53,
+    "metrics": {
+      "original": {
+        "ap": 0.03645,
+        "top50": 2
+      },
+      "current": {
+        "ap": 0.03645,
+        "top50": 2
+      },
+      "flat": {
+        "ap": 0.03645,
+        "top50": 2
+      },
+      "mean": {
+        "ap": 0.03645,
+        "top50": 2
+      },
+      "minimum": {
+        "ap": 0.03645,
+        "top50": 2
+      },
+      "hybrid": {
+        "ap": 0.04069,
+        "top50": 2
+      }
+    }
+  }
+]
